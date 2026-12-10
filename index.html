@@ -1,9 +1,57 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="vi" data-theme="dark">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Optimize Frontend for Beginner — Khóa Học Tự Học Hoàn Chỉnh</title>
+<title>Optimize Frontend for Beginner — Khóa Học Tối Ưu Hiệu Suất Web</title>
+<meta name="description" content="Khóa học tự học tối ưu hiệu suất Frontend miễn phí (6 phần • 24 bài giảng): Critical Rendering Path, Core Web Vitals (LCP, INP, CLS), Code Splitting, Event Loop, Flashcards, Quiz và Phòng Lab Chrome DevTools." />
+<meta name="keywords" content="frontend performance, tối ưu frontend, core web vitals, LCP, INP, CLS, critical rendering path, chrome devtools, code splitting, tree shaking, event loop, long task" />
+<meta name="author" content="tuanlee-tech" />
+<meta name="robots" content="index, follow" />
+<meta name="theme-color" content="#0c111d" />
+<link rel="canonical" href="https://tuanlee-tech.github.io/frontend-perf/" />
+<link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+
+<!-- Open Graph / Facebook / Zalo / Discord -->
+<meta property="og:type" content="website" />
+<meta property="og:locale" content="vi_VN" />
+<meta property="og:site_name" content="Optimize Frontend for Beginner" />
+<meta property="og:url" content="https://tuanlee-tech.github.io/frontend-perf/" />
+<meta property="og:title" content="Optimize Frontend for Beginner — Khóa Học Tối Ưu Hiệu Suất Web" />
+<meta property="og:description" content="6 phần • 24 bài giảng tương tác, Hỏi đáp Tutor, Flashcards, 20 câu Quiz và Phòng Lab Chrome DevTools (ShopFast v1 vs v2). Học miễn phí, 100% offline-ready." />
+<meta property="og:image" content="https://tuanlee-tech.github.io/frontend-perf/og-image.png" />
+<meta property="og:image:secure_url" content="https://tuanlee-tech.github.io/frontend-perf/og-image.png" />
+<meta property="og:image:type" content="image/png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="Optimize Frontend for Beginner — Khóa học tự học tối ưu hiệu suất Web" />
+
+<!-- Twitter / X Card -->
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Optimize Frontend for Beginner — Khóa Học Tối Ưu Hiệu Suất Web" />
+<meta name="twitter:description" content="6 phần • 24 bài giảng tương tác, Flashcards, 20 câu Quiz và Phòng Lab Chrome DevTools tối ưu LCP, INP, CLS." />
+<meta name="twitter:image" content="https://tuanlee-tech.github.io/frontend-perf/og-image.png" />
+<meta name="twitter:image:alt" content="Optimize Frontend for Beginner — Khóa học tự học tối ưu hiệu suất Web" />
+
+<!-- Structured Data (JSON-LD) -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Course",
+  "name": "Optimize Frontend for Beginner",
+  "description": "Khóa học tự học tối ưu hiệu suất Frontend (6 phần, 24 bài giảng): Critical Rendering Path, Core Web Vitals (LCP, INP, CLS), Code Splitting, Tree Shaking, Event Loop và Chrome DevTools Lab.",
+  "url": "https://tuanlee-tech.github.io/frontend-perf/",
+  "inLanguage": "vi",
+  "isAccessibleForFree": true,
+  "image": "https://tuanlee-tech.github.io/frontend-perf/og-image.png",
+  "educationalLevel": "Beginner to Intermediate",
+  "provider": {
+    "@type": "Person",
+    "name": "tuanlee-tech",
+    "url": "https://github.com/tuanlee-tech"
+  }
+}
+</script>
 <style>
 :root {
   color-scheme: light;
@@ -528,7 +576,7 @@ if (!state.completed) state.completed = {};
 if (!state.notes) state.notes = {};
 if (!state.masteredFc) state.masteredFc = {};
 if (!state.currentLessonId) state.currentLessonId = ALL_LESSONS[0].id;
-if (!state.theme) state.theme = 'light';
+if (!state.theme) state.theme = 'dark';
 
 function saveState() {
   localStorage.setItem(STORE_KEY, JSON.stringify(state));

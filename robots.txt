@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://tuanlee-tech.github.io/frontend-perf/sitemap.xml
