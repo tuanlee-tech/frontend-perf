@@ -1,0 +1,24 @@
+* { box-sizing: border-box; }
+body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: #f8fafc; color: #0f172a; }
+.topbar { display: flex; justify-content: space-between; align-items: center; padding: 14px 24px; background: #0f172a; color: #fff; flex-wrap: wrap; gap: 10px; }
+.brand { font-weight: 700; font-size: 1.1rem; }
+.badge { font-size: 0.78rem; padding: 3px 8px; border-radius: 99px; margin-left: 6px; }
+.badge.good { background: #16a34a; color: #fff; }
+.switch-link { color: #38bdf8; text-decoration: none; font-weight: 600; font-size: 0.9rem; }
+.container { max-width: 1080px; margin: 0 auto; padding: 20px; }
+/* Giữ sẵn chiều cao cố định để banner chèn vào không gây nhảy layout (CLS = 0) */
+.promo-slot { min-height: 56px; margin-bottom: 16px; }
+.promo-banner { background: #dcfce7; border: 1px solid #22c55e; color: #166534; padding: 14px 16px; border-radius: 10px; font-weight: 600; }
+.hero-box { display: flex; justify-content: space-between; align-items: center; gap: 24px; flex-wrap: wrap; background: linear-gradient(135deg, #0f172a, #1e3a8a); color: #fff; padding: 32px; border-radius: 14px; margin-bottom: 24px; }
+.hero-content { flex: 1; min-width: 260px; }
+.hero-box h1 { margin: 0 0 8px; font-size: 1.7rem; }
+.hero-box code { background: rgba(255,255,255,0.15); padding: 2px 6px; border-radius: 4px; }
+.hero-img { border-radius: 10px; max-width: 100%; height: auto; }
+.search-panel { background: #fff; padding: 20px; border-radius: 12px; border: 1px solid #e2e8f0; margin-bottom: 24px; }
+.search-panel input { width: 100%; padding: 12px 14px; margin-top: 8px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 1rem; }
+.stats { margin-top: 8px; font-size: 0.9rem; color: #15803d; font-weight: 500; }
+.product-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }
+.card { background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px; content-visibility: auto; contain-intrinsic-size: 260px; }
+.card img { width: 100%; height: auto; aspect-ratio: 400 / 240; display: block; border-radius: 8px; }
+.card h3 { font-size: 0.95rem; margin: 10px 0 4px; }
+.price { color: #2563eb; font-weight: 700; }

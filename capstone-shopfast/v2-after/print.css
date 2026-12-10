@@ -1,0 +1,4 @@
+@media print {
+  .topbar, .search-panel { display: none; }
+  body { background: #fff; color: #000; }
+}

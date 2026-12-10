@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ShopFast v1.0 (Trước tối ưu — Dùng để đo DevTools)</title>
+  <!-- LỖI 1: print.css thiếu media="print" nên gây Render-Blocking -->
+  <link rel="stylesheet" href="./styles.css" />
+  <link rel="stylesheet" href="./print.css" />
+  <!-- LỖI 2: Script đồng bộ đặt trong <head> gây Parser-Blocking & chờ CSSOM -->
+  <script src="./app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">ShopFast <span class="badge bad">v1.0 — Chưa tối ưu</span></div>
+    <a class="switch-link" href="../v2-after/index.html">So sánh với bản v2.0 (Đã tối ưu) →</a>
+  </header>
+
+  <main class="container">
+    <!-- LỖI 3: Banner không có kích thước dự phòng & bị chèn trễ gây CLS -->
+    <div id="promo-slot"></div>
+
+    <!-- LỖI 4: Hero hiển thị chậm qua CSS background thay vì <img> tường minh -->
+    <section class="hero-box">
+      <div class="hero-content">
+        <h1>Siêu hội Công nghệ — 20.000 sản phẩm</h1>
+        <p>Thử gõ nhanh vào ô tìm kiếm bên dưới khi bật <strong>CPU 4x slowdown</strong> trong Performance Tab để quan sát Long Task!</p>
+      </div>
+    </section>
+
+    <section class="search-panel">
+      <label for="search-input"><strong>Tìm kiếm trong 20.000 sản phẩm (Không Debounce, Long Task đồng bộ):</strong></label>
+      <input id="search-input" type="text" placeholder="Gõ 'laptop', 'phone', 'tai nghe'..." />
+      <div id="search-stats" class="stats">Chưa tìm kiếm</div>
+    </section>
+
+    <section class="grid-section">
+      <h2>Danh sách sản phẩm</h2>
+      <div id="product-grid" class="product-grid"></div>
+    </section>
+  </main>
+</body>
+</html>

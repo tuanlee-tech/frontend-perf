@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ShopFast v2.0 (Đã tối ưu — So sánh DevTools)</title>
+  <!-- TỐI ƯU 1: CSS gọn nhẹ, print.css có media="print" nên KHÔNG chặn render -->
+  <link rel="stylesheet" href="./styles.css" />
+  <link rel="stylesheet" href="./print.css" media="print" />
+  <!-- TỐI ƯU 2: Dùng defer để tải song song, KHÔNG chặn HTML Parser -->
+  <script defer src="./app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">ShopFast <span class="badge good">v2.0 — Đã tối ưu</span></div>
+    <a class="switch-link" href="../v1-before/index.html">← Quay lại bản v1.0 (Trước tối ưu)</a>
+  </header>
+
+  <main class="container">
+    <!-- TỐI ƯU 3: Đặt sẵn min-height giữ chỗ cho banner -> CLS = 0.00 -->
+    <div id="promo-slot" class="promo-slot"></div>
+
+    <!-- TỐI ƯU 4: Ảnh Hero tường minh với width/height + fetchpriority="high" -->
+    <section class="hero-box">
+      <div class="hero-content">
+        <h1>Siêu hội Công nghệ — 20.000 sản phẩm</h1>
+        <p>Đã áp dụng: <code>media="print"</code>, <code>defer</code>, giữ chỗ chống <strong>CLS</strong>, <code>loading="lazy"</code> cho ảnh dưới, và <strong>Debounce + scheduler.yield() (50ms)</strong> giúp gõ mượt ngay cả ở CPU 4x slowdown!</p>
+      </div>
+      <img
+        class="hero-img"
+        width="320"
+        height="160"
+        fetchpriority="high"
+        alt="Banner công nghệ ShopFast"
+        src="data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='160'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%230ea5e9'/%3E%3Cstop offset='1' stop-color='%236366f1'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='320' height='160' rx='12' fill='url(%23g)'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-size='20' font-weight='bold' fill='white'%3EHero LCP (High Priority)%3C/text%3E%3C/svg%3E"
+      />
+    </section>
+
+    <section class="search-panel">
+      <label for="search-input"><strong>Tìm kiếm trong 20.000 sản phẩm (Debounce 180ms + Yielding mỗi 50ms + Hủy tìm kiếm cũ):</strong></label>
+      <input id="search-input" type="text" placeholder="Gõ liên tục 'laptop', 'phone', 'tai nghe' và cảm nhận độ mượt..." />
+      <div id="search-stats" class="stats">Sẵn sàng tìm kiếm</div>
+    </section>
+
+    <section class="grid-section">
+      <h2>Danh sách sản phẩm</h2>
+      <div id="product-grid" class="product-grid"></div>
+    </section>
+  </main>
+</body>
+</html>

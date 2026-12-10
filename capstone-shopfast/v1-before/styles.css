@@ -1,0 +1,24 @@
+* { box-sizing: border-box; }
+body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: #f8fafc; color: #0f172a; }
+.topbar { display: flex; justify-content: space-between; align-items: center; padding: 14px 24px; background: #0f172a; color: #fff; flex-wrap: wrap; gap: 10px; }
+.brand { font-weight: 700; font-size: 1.1rem; }
+.badge { font-size: 0.78rem; padding: 3px 8px; border-radius: 99px; margin-left: 6px; }
+.badge.bad { background: #dc2626; color: #fff; }
+.switch-link { color: #38bdf8; text-decoration: none; font-weight: 600; font-size: 0.9rem; }
+.container { max-width: 1080px; margin: 0 auto; padding: 20px; }
+.hero-box { background: linear-gradient(135deg, #1e293b, #334155); color: #fff; padding: 48px 32px; border-radius: 14px; margin-bottom: 24px; }
+.hero-box h1 { margin: 0 0 8px; font-size: 1.8rem; }
+.search-panel { background: #fff; padding: 20px; border-radius: 12px; border: 1px solid #e2e8f0; margin-bottom: 24px; }
+.search-panel input { width: 100%; padding: 12px 14px; margin-top: 8px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 1rem; }
+.stats { margin-top: 8px; font-size: 0.9rem; color: #475569; }
+.product-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }
+.card { background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px; }
+.card img { width: 100%; display: block; border-radius: 8px; }
+.card h3 { font-size: 0.95rem; margin: 10px 0 4px; }
+.price { color: #2563eb; font-weight: 700; }
+.promo-banner { background: #fef3c7; border: 1px solid #f59e0b; color: #92400e; padding: 16px; border-radius: 10px; margin-bottom: 16px; font-weight: 600; }
+/* LỖI COVERAGE: Rất nhiều CSS thừa không hề dùng trên trang này */
+.unused-admin-sidebar { width: 280px; background: #111; color: #eee; padding: 20px; }
+.unused-checkout-stepper { display: flex; gap: 12px; border-bottom: 2px solid #ccc; }
+.unused-legacy-modal { position: fixed; inset: 0; background: rgba(0,0,0,.6); z-index: 9999; }
+.unused-legacy-table { width: 100%; border-collapse: collapse; margin: 20px 0; }
