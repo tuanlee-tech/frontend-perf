@@ -2,15 +2,24 @@
 <html lang="vi" data-theme="dark">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
 <title>Optimize Frontend for Beginner — Khóa Học Tối Ưu Hiệu Suất Web</title>
 <meta name="description" content="Khóa học tự học tối ưu hiệu suất Frontend miễn phí (6 phần • 24 bài giảng): Critical Rendering Path, Core Web Vitals (LCP, INP, CLS), Code Splitting, Event Loop, Flashcards, Quiz và Phòng Lab Chrome DevTools." />
 <meta name="keywords" content="frontend performance, tối ưu frontend, core web vitals, LCP, INP, CLS, critical rendering path, chrome devtools, code splitting, tree shaking, event loop, long task" />
 <meta name="author" content="tuanlee-tech" />
 <meta name="robots" content="index, follow" />
-<meta name="theme-color" content="#0c111d" />
+<meta name="theme-color" content="#0c111d" id="meta-theme-color" />
 <link rel="canonical" href="https://tuanlee-tech.github.io/frontend-perf/" />
 <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+<link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32x32.png" />
+<link rel="icon" type="image/png" sizes="16x16" href="./icons/favicon-16x16.png" />
+<link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
+<link rel="manifest" href="./manifest.webmanifest" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="FE Perf" />
+<meta name="format-detection" content="telephone=no" />
 
 <!-- Open Graph / Facebook / Zalo / Discord -->
 <meta property="og:type" content="website" />
@@ -85,11 +94,32 @@
   --shadow: 0 2px 10px rgba(0, 0, 0, .35);
 }
 * { box-sizing: border-box; }
+html, body {
+  overscroll-behavior-y: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
 html { scrollbar-width: thin; scrollbar-color: var(--scroll-thumb) transparent; }
 body {
   margin: 0; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   background: var(--bg); color: var(--text); line-height: 1.65;
   -webkit-font-smoothing: antialiased;
+}
+img, a {
+  -webkit-user-drag: none;
+  user-drag: none;
+}
+input,
+textarea,
+[contenteditable="true"],
+.selectable,
+.selectable * {
+  -webkit-user-select: text;
+  user-select: text;
+  -webkit-touch-callout: default;
 }
 a { color: var(--primary); }
 strong { color: var(--text-strong); }
@@ -98,6 +128,9 @@ button { font-family: inherit; cursor: pointer; }
 /* Custom thin scrollbars */
 .sidebar, .toc-aside, .search-dropdown, .prose pre {
   scrollbar-width: thin; scrollbar-color: var(--scroll-thumb) transparent;
+}
+.sidebar, .toc-aside, .search-dropdown {
+  overscroll-behavior: contain;
 }
 ::-webkit-scrollbar { width: 6px; height: 6px; }
 ::-webkit-scrollbar-track { background: transparent; }
@@ -108,7 +141,8 @@ button { font-family: inherit; cursor: pointer; }
 .topbar {
   position: sticky; top: 0; z-index: 50;
   display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
-  padding: 10px 20px; background: var(--topbar-bg);
+  padding: calc(10px + env(safe-area-inset-top, 0px)) calc(20px + env(safe-area-inset-right, 0px)) 10px calc(20px + env(safe-area-inset-left, 0px));
+  background: var(--topbar-bg);
   backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--border);
 }
@@ -164,15 +198,25 @@ button { font-family: inherit; cursor: pointer; }
 .icon-btn:hover { border-color: var(--primary); }
 
 /* Layout */
-.layout { display: flex; min-height: calc(100vh - 58px); }
+.layout {
+  display: flex;
+  min-height: calc(100vh - 58px);
+  min-height: calc(100dvh - 58px - env(safe-area-inset-top, 0px));
+}
 .mobile-sidebar-toggle {
-  display: none; width: 100%; padding: 10px 16px; border: none; border-bottom: 1px solid var(--border);
+  display: none; width: 100%;
+  padding: 10px calc(16px + env(safe-area-inset-right, 0px)) 10px calc(16px + env(safe-area-inset-left, 0px));
+  border: none; border-bottom: 1px solid var(--border);
   background: var(--sidebar-bg); color: var(--text-strong); font-weight: 700; font-size: 0.88rem;
   justify-content: space-between; align-items: center; text-align: left;
 }
 .sidebar {
   width: 300px; flex-shrink: 0; background: var(--sidebar-bg); border-right: 1px solid var(--border);
-  padding: 16px 14px; overflow-y: auto; max-height: calc(100vh - 58px); position: sticky; top: 58px;
+  padding: 16px 14px calc(16px + env(safe-area-inset-bottom, 0px)) calc(14px + env(safe-area-inset-left, 0px));
+  overflow-y: auto;
+  max-height: calc(100vh - 58px - env(safe-area-inset-top, 0px));
+  max-height: calc(100dvh - 58px - env(safe-area-inset-top, 0px));
+  position: sticky; top: calc(58px + env(safe-area-inset-top, 0px));
 }
 .progress-box {
   background: var(--surface); border: 1px solid var(--border);
@@ -213,7 +257,10 @@ button { font-family: inherit; cursor: pointer; }
 }
 
 /* Main Content & Docs Shell */
-.main { flex: 1; min-width: 0; padding: 32px 40px 88px; }
+.main {
+  flex: 1; min-width: 0;
+  padding: 32px calc(40px + env(safe-area-inset-right, 0px)) calc(88px + env(safe-area-inset-bottom, 0px)) calc(40px + env(safe-area-inset-left, 0px));
+}
 .view { display: none; }
 .view.active { display: block; }
 #view-qa, #view-flashcards, #view-quiz, #view-practice, #view-reference {
@@ -229,9 +276,12 @@ button { font-family: inherit; cursor: pointer; }
 .toc-aside { display: none; }
 @media (min-width: 1280px) {
   .toc-aside {
-    display: block; position: sticky; top: 82px; align-self: start;
-    max-height: calc(100vh - 104px); overflow-y: auto;
+    display: block; position: sticky; top: calc(82px + env(safe-area-inset-top, 0px)); align-self: start;
+    max-height: calc(100vh - 104px - env(safe-area-inset-top, 0px));
+    max-height: calc(100dvh - 104px - env(safe-area-inset-top, 0px));
+    overflow-y: auto;
     border-left: 1px solid var(--border); padding-left: 14px;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
   }
 }
 .toc-title {
@@ -271,12 +321,12 @@ button { font-family: inherit; cursor: pointer; }
 .prose h2 {
   font-size: 1.35rem; margin-top: 1.9em; margin-bottom: 0.7em;
   color: var(--text-strong); border-bottom: 1px solid var(--border); padding-bottom: 7px;
-  scroll-margin-top: 78px;
+  scroll-margin-top: calc(78px + env(safe-area-inset-top, 0px));
 }
 .prose h3 {
   font-size: 1.08rem; margin-top: 1.55em; margin-bottom: 0.55em;
   color: var(--text-strong); padding-left: 10px; border-left: 3px solid var(--primary);
-  scroll-margin-top: 78px;
+  scroll-margin-top: calc(78px + env(safe-area-inset-top, 0px));
 }
 .prose a { color: var(--primary); text-underline-offset: 3px; }
 .prose a:hover { color: var(--primary-hover); }
@@ -353,7 +403,8 @@ button { font-family: inherit; cursor: pointer; }
 .notes-card textarea:focus { outline: none; border-color: var(--primary); }
 .lesson-footer {
   display: flex; justify-content: space-between; align-items: center; gap: 12px;
-  margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--border);
+  margin-top: 28px; padding-top: 20px; padding-bottom: env(safe-area-inset-bottom, 0px);
+  border-top: 1px solid var(--border);
 }
 .nav-step-btn {
   padding: 10px 18px; border-radius: 9px; border: 1px solid var(--border);
@@ -439,9 +490,12 @@ button { font-family: inherit; cursor: pointer; }
   .sidebar {
     display: none; width: 100%; max-height: 60vh; position: static;
     border-right: none; border-bottom: 1px solid var(--border);
+    padding: 16px calc(14px + env(safe-area-inset-right, 0px)) 16px calc(14px + env(safe-area-inset-left, 0px));
   }
   .sidebar.mobile-open { display: block; }
-  .main { padding: 20px 16px 64px; }
+  .main {
+    padding: 20px calc(16px + env(safe-area-inset-right, 0px)) calc(64px + env(safe-area-inset-bottom, 0px)) calc(16px + env(safe-area-inset-left, 0px));
+  }
   .search-input { width: 170px; }
   .search-kbd { display: none; }
 }
@@ -586,6 +640,8 @@ function saveState() {
 function applyTheme() {
   document.documentElement.setAttribute('data-theme', state.theme);
   document.getElementById('theme-toggle').textContent = state.theme === 'dark' ? '☀️' : '🌙';
+  const metaTheme = document.getElementById('meta-theme-color');
+  if (metaTheme) metaTheme.setAttribute('content', state.theme === 'dark' ? '#0c111d' : '#ffffff');
 }
 document.getElementById('theme-toggle').addEventListener('click', () => {
   state.theme = state.theme === 'dark' ? 'light' : 'dark';
@@ -705,6 +761,7 @@ function enhanceProse(rootEl) {
   });
 
   rootEl.querySelectorAll('pre').forEach(pre => {
+    pre.classList.add('selectable');
     if (pre.parentElement && pre.parentElement.classList.contains('code-wrap')) return;
     const wrap = document.createElement('div');
     wrap.className = 'code-wrap';
@@ -1018,6 +1075,12 @@ renderQA();
 renderFlashcards();
 renderQuiz();
 renderReference('cheatsheet');
+
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.protocol === 'http:')) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}
 </script>
 </body>
 </html>
