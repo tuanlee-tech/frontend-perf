@@ -64,7 +64,7 @@ Phân tích đoạn HTML sau và chỉ ra **ít nhất 5 vấn đề về CRP / 
 </body>
 </html>
 ```
-*(Gợi ý đáp án chi tiết nằm trong tài liệu `04PRACTICEANDPROJECTS.md`.)*
+👉 [Xem gợi ý & lời giải chi tiết Bài tập Chương 1 tại trang Thực hành & Capstone](/beginner/practice#bai-tap-chuong-1)
 
 ### 5. Tài liệu tham khảo
 - [Understand the critical path | web.dev](https://web.dev/learn/performance/understanding-the-critical-path)

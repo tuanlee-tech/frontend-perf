@@ -16,7 +16,7 @@ Mở hai phiên bản **ShopFast** trong cửa sổ **Chrome Incognito** để t
 
 ## Phần 1: Bài tập tổng hợp theo từng chương
 
-### Bài tập tổng hợp Chương 1: Phẫu thuật Critical Rendering Path
+### Bài tập tổng hợp Chương 1: Phẫu thuật Critical Rendering Path {#bai-tap-chuong-1}
 
 #### Đề bài
 Bạn nhận bàn giao file `index.html` của một trang Landing Page đang có **FCP = 3.2s** và **LCP = 4.8s** trên mạng 4G chậm:
@@ -44,7 +44,7 @@ Bạn nhận bàn giao file `index.html` của một trang Landing Page đang c�
 1. Chỉ ra **5 nút thắt hiệu suất** liên quan đến CRP, Render-Blocking, Parser-Blocking và Preload Scanner.
 2. Viết lại file `index.html` tối ưu và giải thích lý do từng thay đổi.
 
-::: details Xem Lời giải & Phân tích chuẩn
+:::: details Xem Lời giải & Phân tích chuẩn
 **5 nút thắt được phát hiện:**
 1. `print.css` không có `media="print"` → vô tình trở thành **Render-Blocking** trên màn hình máy tính và điện thoại.
 2. `tracker.js` đặt trong `<head>` không có `async`/`defer` → trở thành **Parser-Blocking**; nếu server bên thứ 3 phản hồi chậm, toàn bộ trang bị đóng băng.
@@ -83,7 +83,7 @@ Bạn nhận bàn giao file `index.html` của một trang Landing Page đang c�
 </body>
 ```
 :::
-:::
+::::
 
 ---
 

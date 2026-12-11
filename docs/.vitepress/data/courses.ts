@@ -209,7 +209,7 @@ export const COURSES: CourseMeta[] = [
     id: 'advanced',
     title: 'Optimize Frontend — Advanced',
     subtitle: 'Kiến trúc hiệu suất nâng cao: Streaming SSR, React Server Components, Speculation Rules, RUM & Performance Budget',
-    level: 'Nâng cao (Sắp ra mắt)',
+    level: 'Nâng cao',
     status: 'coming-soon',
     basePath: '/advanced/',
     firstLessonPath: '',

@@ -251,6 +251,9 @@ body {
   border-radius: 999px;
   font-size: 0.74rem;
   font-weight: 700;
+  line-height: 1.4;
+  white-space: nowrap;
+  flex-shrink: 0;
   background: var(--vp-c-brand-soft);
   color: var(--vp-c-brand-1);
 }
@@ -304,7 +307,7 @@ body {
 }
 .cwv-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
   gap: 12px;
 }
 .cwv-item {
@@ -627,7 +630,7 @@ html:not(.dark) .cwv-seg.poor { color: #b91c1c; }
 /* Lab Banner & Checklist */
 .lab-banner {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
   gap: 14px;
   margin: 18px 0;
 }
@@ -767,10 +770,11 @@ html:not(.dark) .cwv-seg.poor { color: #b91c1c; }
 }
 .hub-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
   gap: 16px;
 }
 .hub-card {
+  min-width: 0;
   padding: 22px;
   border-radius: 14px;
   border: 1px solid var(--vp-c-divider);
@@ -787,11 +791,13 @@ html:not(.dark) .cwv-seg.poor { color: #b91c1c; }
   display: flex;
   justify-content: space-between;
   align-items: center;
+  flex-wrap: wrap;
   gap: 8px;
 }
 .hub-pct {
   font-size: 0.84rem;
   font-weight: 700;
+  white-space: nowrap;
   color: var(--vp-c-brand-1);
 }
 .hub-soon-tag {
@@ -799,6 +805,8 @@ html:not(.dark) .cwv-seg.poor { color: #b91c1c; }
   align-items: center;
   gap: 5px;
   font-size: 0.8rem;
+  white-space: nowrap;
+  flex-shrink: 0;
   color: var(--vp-c-text-2);
 }
 .hub-card h3 {
@@ -880,7 +888,7 @@ html:not(.dark) .cwv-seg.poor { color: #b91c1c; }
 }
 .cp-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 175px), 1fr));
   gap: 12px;
 }
 .cp-stat-card {
@@ -990,4 +998,19 @@ html:not(.dark) .cp-alert.err { color: #b91c1c; }
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
+}
+
+@media (max-width: 640px) {
+  .hub-section {
+    padding: 0 16px 36px;
+  }
+  .hub-card,
+  .quiz-card,
+  .cp-card {
+    padding: 16px;
+  }
+  .fc-stage {
+    padding: 20px 16px;
+    min-height: 200px;
+  }
 }
