@@ -131,7 +131,25 @@ Trả lời trực diện bài toán đã đặt ra trong hộp Tình huống th
 
 ---
 
-## 5. Ánh xạ Đa định dạng: VitePress Reading ↔ Udemy Video
+## 5. Cơ chế Hiện thực hóa Kỹ thuật trong Repo (`frontend-perf`)
+
+Để triết lý **Dopamine Wave** vận hành tự động và đồng bộ tiến độ trên toàn bộ VitePress PWA, mỗi nhịp trong bài giảng gắn trực tiếp với các hook và component cụ thể dưới đây:
+
+| Thành phần Dopamine Wave | Cú pháp / Vị trí kích hoạt | Cơ chế & File nguồn trong Repo | Hành vi Runtime & Đồng bộ Checkpoint |
+| :--- | :--- | :--- | :--- |
+| **Đỉnh 1 — Hook** (`story-hook`) | `::: warning Tình huống thực chiến: ...` | `docs/.vitepress/config.mts` (`container_warning_open` khớp chuỗi `'Tình huống thực chiến'`) + `docs/.vitepress/theme/custom.css` | Tự gắn class `.story-hook`, render viền & nền hổ phách nổi bật đầu bài mà tác giả không cần viết HTML/CSS thủ công. |
+| **Đỉnh 2 — Active Reset** (`<QuickCheck />`) | `<QuickCheck id="chX_lY" />` đặt giữa bài | `docs/.vitepress/theme/components/QuickCheck.vue` (đăng ký global trong `theme/index.ts`) + `docs/.vitepress/data/beginner/quick-checks.ts` (`BEGINNER_QUICK_CHECKS`) | Đọc câu hỏi 3 lựa chọn (`options`), đáp án (`answer`) và lời giải (`explanation`); lưu `quickCheckAnswer` & `quickCheckCorrect` vào `lessons[lessonId].custom` qua `useCheckpoints.ts`, đồng thời đếm `quickChecksSolved` trên `SidebarProgress.vue`. |
+| **Phân tầng tải nhận thức** (`deep-dive`) | `::: details Góc nhìn thực tế: ...` | `docs/.vitepress/config.mts` (`container_details_open` khớp chuỗi `'Góc nhìn thực tế'`) + `docs/.vitepress/theme/custom.css` | Tự gắn class `.deep-dive` để gập gọn phần Engine/Spec nâng cao, giữ mạch đọc chính tinh gọn. |
+| **Đỉnh 3a — Payoff** (`story-payoff`) | `::: tip Giải mã tình huống...` | `docs/.vitepress/config.mts` (`container_tip_open` khớp chuỗi `'Giải mã tình huống'`) + `docs/.vitepress/theme/custom.css` | Tự gắn class `.story-payoff` với tông xanh ngọc để đánh dấu cú chốt giải quyết trọn vẹn án lệ mở bài. |
+| **Đỉnh 3b — Mini Flashcard** (`<LessonMiniFlashcard />`) | Tự động chèn ở cuối bài *(không cần viết trong `.md`)* khi frontmatter có `lessonId` | `Layout.vue` (`#doc-after`) → `LessonFooterNotes.vue` → `LessonMiniFlashcard.vue` + `docs/.vitepress/data/beginner/flashcards.ts` (`getFlashcardsForLesson`) | Lọc các thẻ có `lessonIds` chứa `lessonId`; lật thẻ tăng `reviewCount` (`recordFlashcardReview`) và đánh dấu đã nhớ (`toggleFlashcardMastered`) **đồng bộ 1-1** với trang `/<courseId>/flashcards` (`FlashcardDeck.vue`). |
+| **Đỉnh 3c — Cliffhanger** (`story-cliffhanger`) | `::: info Hé lộ bài tiếp theo` *(hoặc `Chặng tiếp theo`)* | `docs/.vitepress/config.mts` (`container_info_open` khớp `'Hé lộ bài tiếp theo'` hoặc `'Chặng tiếp theo'`) + `docs/.vitepress/theme/custom.css` | Tự gắn class `.story-cliffhanger` tông chàm để tạo điểm neo chuyển tiếp sang bài kế hoặc Phòng Lab Capstone. |
+| **Đỉnh 3d — Study Streak & Chapter Milestone** | Tự động hiển thị ở đầu & cuối mọi bài có `lessonId` | `docs/.vitepress/theme/storage/useCheckpoints.ts` + `LessonHeaderActions.vue` (`#doc-before`) + `LessonFooterNotes.vue` (`#doc-after`) | `recordStudyActivity` ghi ngày học (`YYYY-MM-DD`) vào `course.meta.activityDates` khi hoàn thành bài, trả lời QuickCheck hoặc thuộc Flashcard; `computeStreaks` tính `currentStreak` / `bestStreak`; `getChapterProgress(lessonId)` tra `courses.ts` để hiển thị tiến độ chương (`completed/total`) và huy hiệu hoàn thành chương (`isChapterComplete`). |
+
+> **Lưu ý khi mở rộng khóa mới:** Hiện tại `QuickCheck.vue` và `LessonMiniFlashcard.vue` đọc dữ liệu khóa Beginner từ `docs/.vitepress/data/beginner/quick-checks.ts` và `flashcards.ts` (trong khi `useCheckpoints(courseId)` đã tách namespace theo `courseId`). Khi mở rộng khóa mới (VD: `/advanced/`), chỉ cần bổ sung registry trong `docs/.vitepress/data/courses.ts` và nối nguồn dữ liệu theo `courseId` là toàn bộ vòng lặp **Dopamine Wave** sẽ vận hành đồng nhất.
+
+---
+
+## 6. Ánh xạ Đa định dạng: VitePress Reading ↔ Udemy Video
 
 Cùng một triết lý **Dopamine Wave**, khi chuyển từ bài đọc sang quay video Udemy (khóa Beginner hoặc khóa [Advanced](ADVANCED_COURSE_BLUEPRINT_UDEMY.md)), chỉ cần quy đổi thời lượng tương ứng:
 
@@ -145,7 +163,7 @@ Cùng một triết lý **Dopamine Wave**, khi chuyển từ bài đọc sang qu
 
 ---
 
-## 6. Checklist 8 Điểm Kiểm duyệt Content (Editorial QA)
+## 7. Checklist 8 Điểm Kiểm duyệt Content (Editorial QA)
 
 Trước khi chốt bất kỳ bài học nào, kiểm tra nhanh 8 tiêu chí sau:
 

@@ -58,6 +58,7 @@ frontend-perf/
 ├── .github/workflows/deploy-pages.yml    # CI/CD tự động build VitePress & deploy GitHub Pages
 ├── guides/
 │   ├── ADVANCED_COURSE_BLUEPRINT_UDEMY.md # Giáo án khung & kế hoạch sản xuất khóa Nâng cao trên Udemy
+│   ├── CONTENT_PEDAGOGY_DOPAMINE_WAVE.md  # Triết lý biên soạn content & sư phạm giữ nhịp học tập (Dopamine Wave)
 │   ├── FULLSTACK_COURSE_STARTER_KIT.md    # Blueprint nhân bản kiến trúc repo sang khóa học Fullstack khác
 │   └── VITEPRESS_COURSE_STYLE_GUIDE.md    # Cẩm nang trình bày bài giảng chuyên nghiệp trên VitePress
 └── docs/
