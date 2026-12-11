@@ -14,15 +14,10 @@ readingTime: "7 phút"
   <Badge type="info" text="Long Task" /> <Badge type="info" text="scheduler.yield" /> <Badge type="info" text="INP" /> <Badge type="tip" text="~7 phút đọc" />
 </div>
 
-::: warning Tình huống thực chiến: Khách gõ vào ô tìm kiếm trên ShopFast nhưng... chữ nhảy ra chậm nửa giây!
-*(Tiếp nối mạch ShopFast từ Bài 4.1)* — Ở trang danh mục 50.000 sản phẩm, mỗi lần người dùng gõ một chữ vào ô Search, giao diện khựng đứng ~`450ms` mới chịu hiện ký tự đó lên màn hình (`INP > 450ms`). Một bạn dev thử chia nhỏ vòng lặp bằng `setTimeout(..., 0)` sau *từng phần tử*, thế nhưng hàm xử lý lại bị script quảng cáo chen ngang làm chậm gấp đôi!
+::: warning Gõ vào ô tìm kiếm 50.000 sản phẩm nhưng chữ nhảy ra chậm nửa giây
+Ở trang danh mục 50.000 sản phẩm, mỗi lần người dùng gõ một chữ vào ô Search, giao diện khựng đứng ~`450ms` mới hiện ký tự đó lên màn hình (`INP > 450ms`). Một lập trình viên thử chia nhỏ vòng lặp bằng `setTimeout(..., 0)` sau từng phần tử, thế nhưng hàm xử lý lại bị script quảng cáo chen ngang làm chậm gấp đôi.
 
-**Câu hỏi mở màn:** Vì sao "yield mỗi phần tử" và `setTimeout(fn, 0)` đều có điểm yếu — và thế hệ API mới `scheduler.yield()` cùng ngưỡng `40ms` giải quyết bài toán Long Task sắc bén thế nào?
-
-Sau bài này bạn sẽ làm chủ:
-- Khái niệm **Long Task (> 50ms)** và cách nó tạo ra **Input Delay** giết chết INP.
-- **4 vũ khí xử lý Long Task:** `scheduler.yield()` kèm **Deadline 40ms**, Fallback `setTimeout(0)`, **Debounce**, và **Web Workers**.
-- Nhìn trực tiếp cảnh cắt nhỏ Long Task trên **DevTools Simulator**.
+*Vì sao "yield mỗi phần tử" và `setTimeout(fn, 0)` đều có điểm yếu — và `scheduler.yield()` cùng ngưỡng `40ms` giải quyết bài toán này thế nào?*
 :::
 
 ### Nhìn Long Task bị bẻ nhỏ trên DevTools Simulator
@@ -123,16 +118,14 @@ searchInput.addEventListener('input', debounce((e) => {
 - **Long Tasks vs. Long Animation Frames (LoAF) API (Khóa Advanced):** Long Tasks API chỉ báo từng task đơn lẻ > 50ms và ít thông tin nguồn gốc. Từ Chrome 123+, **LoAF API** (`long-animation-frame`) đo trọn vẹn cả **khung hình** > 50ms (bao gồm nhiều task nhỏ cộng dồn + Style/Layout/Paint + chỉ đích danh script/hàm thủ phạm) để điều tra **INP** ngoài Production (RUM).
 :::
 
-::: tip Giải mã tình huống đầu bài
-Ô Search của ShopFast bị đơ 450ms vì gõ mỗi ký tự lại chạy đồng bộ hàm lọc 50.000 dòng ngay trên Main Thread! Kết hợp **Debounce 200ms** + chuyển khâu lọc/sắp xếp sang **Web Worker** (hoặc dùng `yieldToMain()` với `DEADLINE = 40` khi phải xử lý gần DOM) giúp Main Thread luôn rảnh dưới 50ms, kéo INP về mức mượt mà tức thì.
+::: tip Giữ ô tìm kiếm mượt dưới 50ms ở mọi mili-giây
+Ô Search bị đơ 450ms vì gõ mỗi ký tự lại chạy đồng bộ hàm lọc 50.000 dòng ngay trên Main Thread. Kết hợp **Debounce 200ms** với việc chuyển khâu lọc/sắp xếp sang **Web Worker** (hoặc dùng `yieldToMain()` với `DEADLINE = 40` khi cần chạm DOM) giúp Main Thread luôn rảnh dưới 50ms, kéo INP về mức phản hồi tức thì.
 :::
 
 ### Bài tập tổng hợp Chương 4
-Dựng trang demo có nút "Xử lý 50.000 bản ghi" bên cạnh 1 ô `<input type="text">`: (1) Bấm nút ở bản đồng bộ 600ms rồi gõ chữ ngay để thấy chữ bị treo và soi tam giác đỏ trong Performance Tab; (2) Nâng cấp lên `yieldToMain()` (`DEADLINE = 40`) và kiểm chứng ô input gõ mượt ngay trong lúc vòng lặp đang chạy!
+Dựng trang demo có nút "Xử lý 50.000 bản ghi" bên cạnh 1 ô `<input type="text">`: (1) Bấm nút ở bản đồng bộ 600ms rồi gõ chữ ngay để thấy chữ bị treo và soi tam giác đỏ trong Performance Tab; (2) Nâng cấp lên `yieldToMain()` (`DEADLINE = 40`) và kiểm chứng ô input gõ mượt ngay trong lúc vòng lặp đang chạy.
 
-::: info Hé lộ bài tiếp theo
-Bạn đã nắm hết 4 chương lý thuyết cốt lõi từ CRP, Bundle, Loading đến Event Loop. Nhưng nguyên tắc số 1 của Performance Engineering là: **"Không đo được thì không tối ưu được!"** Chương 5 sẽ biến bạn thành "bác sĩ khám bệnh trình duyệt" với bộ tứ công cụ Chrome DevTools — bắt đầu từ chiếc "kính hiển vi mạng" **Network Tab** ở **Bài 5.1**!
-:::
+*Nắm trọn 4 chương từ CRP, Bundle, Delivery đến Event Loop rồi, nhưng trong dự án thật làm sao biết chính xác trang đang tắc ở mạng, ở dung lượng code hay ở Main Thread thay vì đoán mò? Chương 5 sẽ mở hộp đồ nghề Chrome DevTools — bắt đầu từ Network Tab ở Bài 5.1.*
 
 ### Tài liệu tham khảo
 - [Optimize long tasks | web.dev](https://web.dev/articles/optimize-long-tasks)

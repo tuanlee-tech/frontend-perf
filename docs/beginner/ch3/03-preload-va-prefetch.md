@@ -14,15 +14,10 @@ readingTime: "5 phút"
   <Badge type="info" text="preload" /> <Badge type="info" text="prefetch" /> <Badge type="info" text="fetchpriority" /> <Badge type="tip" text="~5 phút đọc" />
 </div>
 
-::: warning Tình huống thực chiến: Gắn `preload` cho Font đẹp xong... file Font bị tải tới 2 LẦN!
-Một lập trình viên thấy chữ tiêu đề bị nháy chậm khi tải Web Font giấu trong file CSS, liền nhiệt tình chèn `<link rel="preload" href="/fonts/inter.woff2" as="font" type="font/woff2">` vào `<head>`. Mở DevTools Network lên kiểm tra thì té ngửa: file `inter.woff2` xuất hiện **2 dòng tải song song qua mạng**, tốn gấp đôi băng thông! Trong khi một bạn khác lại gắn `preload` cho cả 12 bức ảnh dưới trang khiến CSS chính bị đẩy xuống tải chậm hơn.
+::: warning Gắn `preload` cho Font xong, file Font lại bị tải tới 2 lần qua mạng
+Thấy chữ tiêu đề nháy chậm khi tải Web Font giấu trong file CSS, một lập trình viên liền chèn `<link rel="preload" href="/fonts/inter.woff2" as="font" type="font/woff2">` vào `<head>`. Mở DevTools Network kiểm tra thì thấy file `inter.woff2` xuất hiện **2 dòng tải song song**, tốn gấp đôi băng thông. Trong khi đó, một bạn khác lại gắn `preload` cho cả 12 bức ảnh dưới trang khiến CSS chính bị chậm theo.
 
-**Câu hỏi mở màn:** Vì sao thẻ `preload` font kia lại bị tải đúp, và ranh giới đúng đắn giữa `preload` (trang hiện tại) với `prefetch` (trang kế tiếp) nằm ở đâu?
-
-Sau bài này bạn sẽ làm chủ:
-- Sự khác nhau bản chất giữa **`rel="preload"`**, **`rel="modulepreload"`**, **`rel="prefetch"`** và **`fetchpriority`**.
-- Cái bẫy `crossorigin` bắt buộc khi preload font (kể cả cùng domain!).
-- Cảnh báo thực tế của `prefetch` trên Safari & Speculation Rules API.
+*Vì sao thẻ `preload` font kia lại tải trùng 2 lần, và ranh giới đúng giữa `preload` với `prefetch` nằm ở đâu?*
 :::
 
 ### Phân định rạch ròi 4 công cụ Resource Hints
@@ -80,16 +75,14 @@ Hai vũ khí đi kèm rất hay dùng trong app hiện đại:
 - **Chuẩn mới cho chuyển trang tức thì (Khóa Advanced):** Để tải trước hoặc dựng trước (*prerender*) toàn bộ trang HTML kế tiếp trên Chromium hiện đại, chuẩn mới là **Speculation Rules API** (`<script type="speculationrules">`) thay thế cho `rel="prerender"` cũ đã bị khai tử.
 :::
 
-::: tip Giải mã tình huống đầu bài
-File `inter.woff2` bị tải 2 lần chỉ vì thiếu duy nhất thuộc tính **`crossorigin`** trên thẻ `<link rel="preload">`: một lượt non-CORS do `preload` kích hoạt và một lượt CORS anonymous do `@font-face` gọi lại! Thêm `crossorigin` vào thẻ `preload` (và giữ `preload` tối đa 1–3 tài nguyên then chốt) lập tức dẹp sạch request trùng lặp.
+::: tip Vì sao file font bị tải 2 lần?
+File `inter.woff2` bị tải đúp chỉ vì thiếu duy nhất thuộc tính **`crossorigin`** trên thẻ `<link rel="preload">`: một lượt non-CORS do `preload` gọi và một lượt CORS anonymous do `@font-face` gọi lại. Thêm `crossorigin` vào thẻ `preload` và giữ `preload` tối đa 1–3 tài nguyên then chốt sẽ dẹp sạch request trùng lặp.
 :::
 
-### Thử tay ngay 2 phút
-Thêm `<link rel="preload" href="/demo.woff2" as="font" type="font/woff2">` (cố tình thiếu `crossorigin`) vào `index.html`, gọi font đó trong CSS, rồi mở Network Tab kiểm chứng 2 request tải trùng; sau đó thêm `crossorigin` để thấy chỉ còn đúng 1 request.
+### Tự kiểm chứng trong Network Tab
+Thêm `<link rel="preload" href="/demo.woff2" as="font" type="font/woff2">` (cố tình thiếu `crossorigin`) vào `index.html`, gọi font đó trong CSS, rồi mở Network Tab quan sát 2 request tải trùng; sau đó thêm `crossorigin` để thấy chỉ còn đúng 1 request.
 
-::: info Hé lộ bài tiếp theo
-Bạn vừa biết cách tải sớm file nằm trên server của mình hoặc báo trước file cần lấy. Nhưng nếu file font, API hay ảnh CDN nằm trên một **tên miền khác**, trình duyệt còn mất oan thêm `100–500ms` chỉ để dò IP và bắt tay bảo mật TLS trước khi kịp gửi request! Sang **Bài 3.4**, hãy rút ngắn khoảng thời gian "bắt tay chờ đợi" đó xuống ngay từ mili-giây số 0!
-:::
+*Khi tài nguyên như font hoặc ảnh CDN nằm ở một tên miền khác, trình duyệt còn mất thêm `100–500ms` chỉ để dò IP và bắt tay bảo mật TLS trước khi kịp gửi request. Làm sao rút ngắn khoảng chờ bắt tay này ngay từ đầu — xem ở Bài 3.4.*
 
 ### Tài liệu tham khảo
 - [Assist the browser with resource hints | web.dev](https://web.dev/learn/performance/resource-hints)

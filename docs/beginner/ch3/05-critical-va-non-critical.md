@@ -14,15 +14,10 @@ readingTime: "5 phút"
   <Badge type="info" text="Critical CSS" /> <Badge type="info" text="Above-the-fold" /> <Badge type="tip" text="~5 phút đọc" />
 </div>
 
-::: warning Tình huống thực chiến: CSS cả trang phình 140KB và cuộc tranh cãi về "Con số 14KB"
-Một Landing Page chiến dịch chạy quảng cáo trên 4G bị chậm FCP gần `2.8s` vì phải đợi tải xong file `theme-full.css` nặng `140KB` (dù màn hình đầu tiên chỉ dùng vỏn vẹn 8% số class trong đó). Khi bạn đề xuất trích xuất **Critical CSS** gọn trong ~`14KB`, một đồng nghiệp hỏi vặn: *"Tại sao cứ phải 14KB mà không phải 30KB hay 50KB? Mà làm Critical CSS có tác dụng phụ gì tới Cache không?"*
+::: warning CSS phình 140KB và cuộc tranh luận về "con số 14KB"
+Một Landing Page chạy quảng cáo trên mạng 4G bị chậm FCP gần `2.8s` vì phải đợi tải xong file `theme-full.css` nặng `140KB` (dù màn hình đầu tiên chỉ dùng vỏn vẹn 8% số class trong đó). Khi bạn đề xuất tách **Critical CSS** gọn trong ~`14KB`, đồng nghiệp hỏi lại: *"Tại sao cứ nhắm 14KB mà không phải 30KB hay 50KB? Và nhúng CSS vào HTML có làm mất Cache không?"*
 
-**Câu hỏi mở màn:** Con số ~14KB thực chất bắt nguồn từ cơ chế vật lý mạng nào, và khi nào ta KHÔNG nên phức tạp hóa dự án bằng Critical CSS?
-
-Sau bài này bạn sẽ làm chủ:
-- **Ma trận phân loại Critical vs. Non-Critical** cho 5 nhóm tài nguyên cốt lõi.
-- Bản chất **TCP Slow-Start (~14KB)** và kỹ thuật trích xuất + tải CSS còn lại bất đồng bộ.
-- Đánh đổi thực tế giữa tốc độ lần đầu và khả năng Cache đa trang.
+*Con số ~14KB bắt nguồn từ cơ chế mạng nào, và khi nào thì ta không nên phức tạp hóa bằng Critical CSS?*
 :::
 
 ### Ma trận Tổng hợp Chiến lược Tải Tài nguyên
@@ -76,16 +71,14 @@ Trong dự án lớn, không trích xuất thủ công mà dùng công cụ buil
 - **Đánh đổi Caching:** Inline Critical CSS vào HTML đồng nghĩa đoạn CSS đó **không được cache riêng** — mỗi lần người dùng chuyển trang hoặc tải lại đều phải tải lại phần CSS inline trong từng response HTML. Với site nhiều trang mà CSS đã gọn (< 20–30KB Brotli), file `.css` rời được cache lâu dài thường hiệu quả hơn về tổng thể.
 :::
 
-::: tip Giải mã tình huống đầu bài
-Trên Landing Page chạy quảng cáo (khách thường vào 1 trang đích duy nhất với cold cache), việc tách phần CSS Above-the-fold (< 10KB) vào `<style>` giữ phản hồi ban đầu gọn trong ngưỡng 1 RTT đầu tiên (~14KB) và tải phần `140KB` còn lại bất đồng bộ giúp FCP rớt thẳng xuống dưới `1s`! Còn nếu đó là Web App đa trang có CSS đã purge còn 18KB, giữ file CSS rời để cache 1 năm lại lợi hơn về dài hạn.
+::: tip Trả lời câu hỏi 14KB và bài toán Cache
+Trên Landing Page chạy quảng cáo (khách thường vào 1 trang đích duy nhất với cold cache), tách phần CSS Above-the-fold (< 10KB) vào `<style>` giữ phản hồi đầu gọn trong 1 RTT (~14KB) và tải `140KB` còn lại bất đồng bộ sẽ kéo FCP rớt thẳng xuống dưới `1s`. Còn nếu đó là Web App đa trang có CSS đã purge còn 18KB, giữ file `.css` rời để cache dài hạn lại lợi hơn về tổng thể.
 :::
 
 ### Bài tập tổng hợp Chương 3
 Thiết kế một trang Landing Page mẫu gồm: 1 ảnh Hero LCP (`fetchpriority="high"`, không `lazy`), 1 Google Font (`preconnect` có `crossorigin`), 1 JS chính (`defer`), 1 script analytics giả lập (`async`), 10 ảnh bên dưới (`loading="lazy"`, có `width`/`height`), và 1 link `/pricing` gắn `prefetch`. Kiểm tra bằng Network Tab để xác nhận cột **Priority** và thời điểm tải của từng nhóm.
 
-::: info Hé lộ bài tiếp theo
-Xong Chương 1, 2, 3 — trang web của bạn giờ **hiện ra siêu nhanh**! Nhưng câu chuyện chỉ mới xong một nửa: tại sao nhiều trang tải chưa tới 1 giây mà khi khách **bấm nút Lọc sản phẩm hoặc mở Giỏ hàng**, cả màn hình bỗng... **đơ cứng nửa giây** không cuộn được? Chương 4 sẽ đưa bạn vào phòng máy điều khiển của trình duyệt: **Event Loop & Long Task**!
-:::
+*Trang web hiện ra sớm chưa phải là xong: nhiều trang tải chưa tới 1 giây nhưng khi khách bấm nút Lọc sản phẩm hoặc mở Giỏ hàng, cả màn hình bỗng đứng im nửa giây không cuộn nổi. Nguyên nhân nằm ngay ở bộ máy điều phối Event Loop của Chương 4.*
 
 ### Tài liệu tham khảo
 - [Extract critical CSS | web.dev](https://web.dev/articles/extract-critical-css)

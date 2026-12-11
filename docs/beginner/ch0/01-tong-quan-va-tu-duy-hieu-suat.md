@@ -14,20 +14,15 @@ readingTime: "6 phút"
   <Badge type="info" text="Core Web Vitals" /> <Badge type="info" text="LCP" /> <Badge type="info" text="INP" /> <Badge type="info" text="CLS" /> <Badge type="tip" text="~6 phút đọc" />
 </div>
 
-::: warning Tình huống thực chiến: Nghịch lý "Web nhà mình nhanh lắm"
-Đội dự án vừa ra mắt trang bán hàng mới, ai trong công ty mở trên MacBook Wi-Fi văn phòng cũng khen mượt, Lighthouse chạy ở máy dev báo xanh `98/100`. Nhưng 2 tuần sau, sếp ném ảnh chụp báo cáo Google Search Console: **"Tỷ lệ thoát trên mobile tăng 40%, chỉ số trải nghiệm người dùng báo ĐỎ!"**. Bạn mở đủ mẹo trên mạng — gắn `loading="lazy"` cho mọi ảnh, thêm `async` cho mọi script — thế nhưng tốc độ chẳng cải thiện mà trang còn... chậm hơn.
+::: warning Web 98 điểm Lighthouse nhưng khách vẫn kêu chậm
+Đội dự án vừa ra mắt trang bán hàng mới. Ai trong công ty mở trên MacBook Wi-Fi văn phòng cũng khen mượt, Lighthouse chạy ở máy dev báo xanh `98/100`. Hai tuần sau, sếp gửi ảnh chụp báo cáo Google Search Console: *"Tỷ lệ thoát trên mobile tăng 40%, chỉ số trải nghiệm người dùng báo ĐỎ!"*. Bạn áp dụng đủ mẹo tìm được trên mạng — gắn `loading="lazy"` cho mọi ảnh, thêm `async` cho mọi script — thế nhưng tốc độ chẳng cải thiện mà trang còn chậm hơn.
 
-**Câu hỏi mở màn:** Vì sao điểm Lighthouse ở máy bạn rất cao mà khách hàng dùng điện thoại ngoài đời vẫn kêu chậm và bỏ đi?
-
-Sau bài này bạn sẽ làm chủ:
-- Tư duy tối ưu theo **trải nghiệm người dùng (User-Centric Performance)** thay vì đoán mò theo mẹo.
-- Bộ 3 chỉ số **Core Web Vitals** (`LCP`, `INP`, `CLS`) và 3 chỉ số chẩn đoán (`TTFB`, `FCP`, `TBT`).
-- Bức tranh 3 nguồn tài nguyên hữu hạn chi phối toàn bộ khóa học.
+*Vì sao điểm Lighthouse trên máy dev rất cao mà khách hàng dùng điện thoại ngoài đời vẫn thấy chậm và rời đi?*
 :::
 
-### 4 câu hỏi tâm lý của người dùng & Thước đo Core Web Vitals
+### Người dùng cảm nhận tốc độ trang web qua 4 câu hỏi nào?
 
-Khi ai đó bấm vào một đường link trên điện thoại, não bộ họ thầm đánh giá trang web qua 4 câu hỏi nối tiếp nhau — và Google đã chuẩn hóa chúng thành các chỉ số đo lường cụ thể ([web.dev - Web Vitals](https://web.dev/articles/vitals)):
+Khi một người bấm vào đường link trên điện thoại, trải nghiệm của họ thực chất xoay quanh 4 câu hỏi nối tiếp nhau — và Google đã chuẩn hóa chúng thành các chỉ số đo lường cụ thể ([web.dev - Web Vitals](https://web.dev/articles/vitals)):
 
 <CwvMeter />
 
@@ -70,16 +65,14 @@ onCLS(sendToAnalytics);
 - **Lỗi thường gặp:** Chỉ test trên máy tính cấu hình mạnh + Wi-Fi cáp quang rồi kết luận "web chạy rất nhanh", hoặc tối ưu theo tin đồn mà không đo lại.
 - **Best Practice (Performance Loop 4 bước):** **Đo baseline** (giả lập **Mobile + CPU 4x slowdown + Slow 4G**) → **Xác định nút thắt lớn nhất** → **Áp dụng đúng kỹ thuật** → **Đo lại để kiểm chứng mức cải thiện**.
 
-::: tip Giải mã tình huống đầu bài
-Nghịch lý "Lighthouse 98 nhưng CrUX đỏ" xảy ra vì bạn đang tự test trên thiết bị quá khỏe (Lab Data) và chưa đo phản hồi tương tác thật (`INP`). Ngoài kia, phần lớn người dùng vào bằng điện thoại tầm trung và mạng 4G yếu — một ảnh banner bị `loading="lazy"` nhầm chỗ hoặc vài trăm KB JavaScript đồng bộ lập tức làm LCP và INP đỏ rực!
+::: tip Quay lại báo cáo CrUX đỏ của sếp
+Nghịch lý "Lighthouse 98 nhưng CrUX đỏ" xảy ra vì bạn đang đo trong môi trường máy tính quá khỏe (Lab Data) và chưa nhìn tới phản hồi tương tác thật (`INP`). Ngoài thực tế, phần lớn khách hàng dùng điện thoại tầm trung qua mạng 4G yếu — chỉ một ảnh banner bị `loading="lazy"` nhầm chỗ hoặc vài trăm KB JavaScript đồng bộ lập tức kéo LCP và INP xuống mức đỏ.
 :::
 
-### Thử tay ngay 2 phút
-Mở [PageSpeed Insights](https://pagespeed.web.dev/) hoặc Chrome DevTools → nhập 1 website bạn hay dùng (hoặc dự án cá nhân), ghi lại 3 giá trị LCP, INP/TBT, CLS ở tab **Mobile** và khoanh tròn chỉ số đang ở mức *Needs Improvement* hoặc *Poor*.
+### Tự kiểm chứng trong 2 phút
+Mở [PageSpeed Insights](https://pagespeed.web.dev/) hoặc Chrome DevTools → nhập một website bạn hay truy cập (hoặc dự án cá nhân), ghi lại 3 giá trị LCP, INP/TBT, CLS ở tab **Mobile** và đánh dấu chỉ số đang ở mức *Needs Improvement* hoặc *Poor*.
 
-::: info Hé lộ bài tiếp theo
-Khoan vội bấm nút đo hiệu năng trên trình duyệt bạn đang mở hằng ngày! Chỉ một extension quen thuộc như AdBlock hay React DevTools cũng có thể âm thầm làm sai lệch kết quả hàng trăm mili-giây — sang **Bài 0.2**, chúng ta sẽ dựng một "phòng thí nghiệm sạch" chuẩn kỹ sư hiệu suất.
-:::
+*Tuy nhiên, trước khi lao vào đo dự án của mình trên trình duyệt mở sẵn hằng ngày, có một chi tiết nhỏ đủ làm sai lệch kết quả hàng trăm mili-giây mà nhiều người hay bỏ qua — đó là môi trường đo ở Bài 0.2.*
 
 ### Tài liệu tham khảo
 - [Web Vitals | web.dev](https://web.dev/articles/vitals)

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import { Zap, CheckCircle2, XCircle, RotateCcw } from 'lucide-vue-next'
+import { MessageSquareQuote, CheckCircle2, XCircle, RotateCcw } from 'lucide-vue-next'
 import { BEGINNER_QUICK_CHECKS } from '../../data/beginner/quick-checks'
 import { useCheckpoints } from '../storage/useCheckpoints'
 
@@ -56,14 +56,13 @@ function resetChoice() {
   <section v-if="item" class="qc-card" :class="{ solved: isCorrect, wrong: isAnswered && !isCorrect }">
     <div class="qc-head">
       <div class="qc-kicker">
-        <Zap :size="15" />
-        <span>Kiểm tra phản xạ 10 giây</span>
-        <span v-if="item.badge" class="qc-topic-pill">{{ item.badge }}</span>
+        <MessageSquareQuote :size="15" />
+        <span>{{ item.promptLabel }}</span>
       </div>
-      <span class="qc-status" :class="{ ok: isCorrect, err: isAnswered && !isCorrect }">
+      <span v-if="isAnswered" class="qc-status" :class="{ ok: isCorrect, err: !isCorrect }">
         <CheckCircle2 v-if="isCorrect" :size="14" />
-        <XCircle v-else-if="isAnswered" :size="14" />
-        <span>{{ isCorrect ? 'Chuẩn xác' : isAnswered ? 'Chưa chuẩn' : 'Thử đoán nhanh' }}</span>
+        <XCircle v-else :size="14" />
+        <span>{{ isCorrect ? 'Đúng rồi' : 'Chưa chính xác' }}</span>
       </span>
     </div>
 
@@ -89,10 +88,10 @@ function resetChoice() {
 
     <div v-if="isAnswered" class="qc-feedback" :class="{ ok: isCorrect, err: !isCorrect }">
       <div class="qc-feedback-head">
-        <strong>{{ isCorrect ? 'Chính xác!' : 'Góc nhìn chuẩn hơn:' }}</strong>
+        <strong>{{ isCorrect ? 'Chính xác.' : 'Thử nhìn lại một chút:' }}</strong>
         <button v-if="!isCorrect" type="button" class="qc-retry-btn" @click="resetChoice">
           <RotateCcw :size="13" />
-          <span>Thử chọn lại</span>
+          <span>Chọn lại</span>
         </button>
       </div>
       <p>{{ item.explanation }}</p>

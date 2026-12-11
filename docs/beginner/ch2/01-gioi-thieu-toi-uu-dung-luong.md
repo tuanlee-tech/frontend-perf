@@ -14,15 +14,10 @@ readingTime: "4 phút"
   <Badge type="info" text="Payload" /> <Badge type="info" text="INP" /> <Badge type="info" text="LCP" /> <Badge type="tip" text="~4 phút đọc" />
 </div>
 
-::: warning Tình huống thực chiến: "File JS chỉ 200KB thôi mà, nhẹ hơn bức ảnh Banner 300KB!"
-Khi trưởng nhóm đề nghị cắt bớt bundle JavaScript trang chủ đang nặng `220 KB` (nén gzip), một bạn dev phản bác: *"Ảnh banner đầu trang còn nặng tới 300KB chưa ai kêu, sao cứ soi mãi file JS có 200KB?"*. Thế nhưng khi đo trên chiếc điện thoại Android tầm trung, bức ảnh 300KB tải xong vẽ cái vèo, còn file JS 200KB kia khiến máy **khựng đứng gần 1 giây** bấm nút không ăn!
+::: warning "File JS chỉ 200KB thôi mà, nhẹ hơn bức ảnh Banner 300KB!"
+Khi trưởng nhóm đề nghị cắt bớt bundle JavaScript trang chủ đang nặng `220 KB` (nén gzip), một bạn dev phản bác: *"Ảnh banner đầu trang còn nặng tới 300KB chưa ai kêu, sao cứ soi mãi file JS có 200KB?"*. Thế nhưng khi đo trên chiếc điện thoại Android tầm trung, bức ảnh 300KB tải xong vẽ ra bình thường, còn file JS 200KB kia khiến máy khựng đứng gần 1 giây bấm nút không ăn.
 
-**Câu hỏi mở màn:** Vì sao cùng dung lượng `200 KB` qua mạng, JavaScript lại "đắt đỏ" hơn hình ảnh gấp nhiều lần?
-
-Sau bài này bạn sẽ làm chủ:
-- Vòng đời chi phí đầy đủ của một file JavaScript (**Download → Decompress → Parse → Compile → Execute**).
-- Thứ tự ưu tiên tối ưu dung lượng của kỹ sư hiệu suất (**Code Splitting → Tree Shaking → Minify & Compress**).
-- Tư duy đặt **Performance Budget (Ngân sách hiệu suất)** ngay từ lúc cài package.
+*Vì sao cùng dung lượng `200 KB` qua mạng, JavaScript lại tốn tài nguyên hơn hình ảnh gấp nhiều lần?*
 :::
 
 ### Byte-for-Byte không bằng nhau: Vòng đời đắt đỏ của JavaScript
@@ -52,16 +47,14 @@ Trong Chrome hiện đại, V8 dùng **Script Streaming & Background Compilation
 - **Lỗi cần tránh:** Chỉ nhìn cột `Transferred` (đã nén) mà quên cột `Resource Size` (đã giải nén) trong DevTools — vì CPU của máy người dùng phải xử lý toàn bộ kích thước đã giải nén.
 - **Performance Budget tham khảo:** Giữ JS ban đầu đã nén **≤ 150–200KB**, CSS ban đầu **≤ 50KB**, và kiểm tra bundle report mỗi khi thêm thư viện mới.
 
-::: tip Giải mã tình huống đầu bài
-File `220 KB` JS gzip kia sau khi giải nén bung thành hơn ~`850 KB` mã thô! Chiếc điện thoại tầm trung không chỉ mất thời gian tải, mà còn phải gồng mình giải nén và thực thi gần 1MB JS khởi tạo framework trên Main Thread, khiến giao diện bị khóa cứng gần 1 giây — trong khi ảnh 300KB chỉ giải mã ở luồng nền và vẽ ra êm ru.
+::: tip Quay lại cuộc tranh luận 200KB JS vs 300KB ảnh Banner
+File `220 KB` JS gzip sau khi giải nén bung thành hơn ~`850 KB` mã thô. Chiếc điện thoại tầm trung không chỉ mất thời gian tải, mà còn phải gồng mình giải nén và thực thi gần 1MB JS khởi tạo framework ngay trên Main Thread, khóa cứng giao diện gần 1 giây — trong khi ảnh 300KB giải mã ở luồng nền và vẽ ra êm ru.
 :::
 
-### Thử tay ngay 2 phút
-Chạy `npm run build` trong dự án mẫu hoặc dự án cá nhân của bạn, quan sát bảng đầu ra của Vite/Webpack (cột kích thước gốc và cột `gzip`). Thử cài `lodash` và import toàn bộ, build lại để thấy dung lượng nhảy vọt ra sao.
+### Tự kiểm tra dung lượng dự án
+Chạy `npm run build` trong dự án mẫu hoặc dự án cá nhân của bạn, quan sát bảng đầu ra của Vite/Webpack (cột kích thước gốc và cột `gzip`). Thử cài `lodash` và import toàn bộ, build lại để thấy dung lượng tăng vọt ra sao.
 
-::: info Hé lộ bài tiếp theo
-Nếu ứng dụng của bạn lớn tới 20 trang, liệu người dùng vừa mở Trang chủ có đáng bị bắt tải luôn cả code của trang Thanh toán và trang Biểu đồ Admin không? **Bài 2.2** sẽ chỉ bạn cách "cưa đôi, tách nhỏ" bundle một cách thông minh mà không rơi vào bẫy chia quá vụn!
-:::
+*Nếu ứng dụng lớn tới 20 trang, người dùng mới vào Trang chủ có đáng phải tải cả code của trang Thanh toán và Biểu đồ Admin không? Bài 2.2 sẽ chỉ cách chia nhỏ bundle đúng liều lượng mà không rơi vào bẫy tách quá vụn.*
 
 ### Tài liệu tham khảo
 - [JavaScript start-up optimization | web.dev](https://web.dev/articles/optimizing-content-efficiency-javascript-startup-optimization)

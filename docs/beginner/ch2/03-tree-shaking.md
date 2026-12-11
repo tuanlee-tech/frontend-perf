@@ -14,15 +14,10 @@ readingTime: "5 phút"
   <Badge type="info" text="Tree Shaking" /> <Badge type="info" text="ESM" /> <Badge type="tip" text="~5 phút đọc" />
 </div>
 
-::: warning Tình huống thực chiến: Chỉ dùng đúng 1 hàm `debounce`, bundle tự nhiên... tăng vọt 70KB!
-Một lập trình viên cài thêm thư viện tiện ích và tự tin chỉ lấy đúng 1 hàm: `import { debounce } from 'lodash'`. Trong đầu anh nghĩ bundler thông minh chắc chắn sẽ bỏ 99 hàm còn lại. Ai dè mở bảng build production, bundle phình thêm nguyên **~70KB** (`lodash`) y như lúc chưa cắt! Một bạn khác tự viết file `utils/index.js` gom 40 hàm bằng `export default { ... }`, và toàn bộ 40 hàm cũng bị đóng gói sạch dù chỉ dùng 2 hàm.
+::: warning Chỉ gọi đúng 1 hàm `debounce`, bundle vẫn tăng thêm ~70KB
+Một lập trình viên cài thêm thư viện tiện ích và tự tin chỉ import đúng 1 hàm: `import { debounce } from 'lodash'`, nghĩ rằng bundler sẽ bỏ 99 hàm còn lại. Ai dè mở bảng build production, bundle vẫn tăng thêm gần **~70KB** y như lúc chưa cắt. Một bạn khác tự viết file `utils/index.js` gom 40 hàm bằng `export default { ... }`, và cả 40 hàm cũng bị đóng gói sạch dù chỉ dùng 2 hàm.
 
-**Câu hỏi mở màn:** Tại sao bundler thông minh lại "bất lực" trước `import { debounce } from 'lodash'` và `export default { ... }`?
-
-Sau bài này bạn sẽ làm chủ:
-- Bản chất phân tích tĩnh của **ES Modules (ESM)** so với **CommonJS (CJS)**.
-- **4 điều kiện bắt buộc** để Tree Shaking rung rụng sạch Dead Code (đặc biệt là `"sideEffects"`).
-- Những thói quen viết code phổ biến âm thầm phá hỏng Tree Shaking.
+*Tại sao bundler hiện đại lại bó tay trước `import { debounce } from 'lodash'` và `export default { ... }`?*
 :::
 
 ### Cơ chế "Rung cây rụng lá khô" & Quan sát trên DevTools Simulator
@@ -84,16 +79,14 @@ import debounce from 'lodash/debounce';
 4. **Barrel file & tốc độ Dev/Build:** Dù đã khai báo `"sideEffects": false`, file `index.js` re-export hàng trăm icon/component vẫn buộc bundler phải mở và phân tích toàn bộ đồ thị module, làm chậm rõ rệt dev server và thời gian build.
 :::
 
-::: tip Giải mã tình huống đầu bài
-Thư viện `lodash` mặc định phát hành dưới dạng **CommonJS**, nên `import { debounce } from 'lodash'` không phân tích tĩnh nổi và kéo theo cả `70KB` thư viện! Đổi sang `lodash-es` (ESM) hoặc `import debounce from 'lodash/debounce'`, đồng thời chuyển file tiện ích nội bộ từ `export default { ... }` sang **Named Exports** kèm `"sideEffects": false` là cắt sạch mã chết tức thì.
+::: tip Cắt sạch ~70KB thừa bằng ESM & Named Exports
+Thư viện `lodash` bản gốc phát hành dưới dạng **CommonJS**, nên `import { debounce } from 'lodash'` không phân tích tĩnh nổi và kéo theo toàn bộ `70KB`. Đổi sang `lodash-es` (ESM) hoặc `import debounce from 'lodash/debounce'`, đồng thời chuyển `utils/index.js` từ `export default { ... }` sang **Named Exports** kèm `"sideEffects": false` là cắt sạch mã chết ngay lúc build.
 :::
 
-### Thử tay ngay 2 phút
-Trong `perf-lab/src/utils.js`, viết 2 hàm `usedFn()` và `unusedFn()` (bên trong có chuỗi `"SHOULD_BE_REMOVED_BY_TREE_SHAKING"`). Chỉ import `usedFn` vào `main.js`, chạy `npm run build` và tìm chuỗi kia trong `dist/` xem đã biến mất chưa; sau đó đổi sang `export default { usedFn, unusedFn }` để tận mắt thấy chuỗi đó bị giữ lại!
+### Tự kiểm chứng Tree Shaking
+Trong `perf-lab/src/utils.js`, viết 2 hàm `usedFn()` và `unusedFn()` (bên trong có chuỗi `"SHOULD_BE_REMOVED_BY_TREE_SHAKING"`). Chỉ import `usedFn` vào `main.js`, chạy `npm run build` và tìm chuỗi kia trong `dist/` xem đã biến mất chưa; sau đó đổi sang `export default { usedFn, unusedFn }` để thấy chuỗi đó bị giữ lại.
 
-::: info Hé lộ bài tiếp theo
-Code Splitting và Tree Shaking đã lọc sạch những gì dư thừa. Nhưng phần code *bắt buộc phải gửi* vẫn còn đầy khoảng trắng, tên biến dài thượt và chưa được nén luồng HTTP! Sang **Bài 2.4**, ta sẽ bật nốt "lớp áo giáp cuối" **Minify & Compress** — và giải mã cảnh báo: *"Tại sao bật nén Brotli mức mạnh nhất lại có thể... làm chậm server?!"*
-:::
+*Code Splitting và Tree Shaking đã lọc sạch mã thừa, nhưng phần code bắt buộc phải gửi vẫn còn đầy khoảng trắng, tên biến dài và chưa nén HTTP. Liệu cứ bật mức nén cao nhất lên server có phải lúc nào cũng tốt? Ta sẽ kiểm chứng ở Bài 2.4.*
 
 ### Tài liệu tham khảo
 - [Tree Shaking | webpack](https://webpack.js.org/guides/tree-shaking/)

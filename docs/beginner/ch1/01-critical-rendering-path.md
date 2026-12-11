@@ -14,15 +14,10 @@ readingTime: "6 phút"
   <Badge type="info" text="CRP" /> <Badge type="info" text="LCP" /> <Badge type="info" text="FCP" /> <Badge type="tip" text="~6 phút đọc" />
 </div>
 
-::: warning Tình huống thực chiến: Trang admin 5.000 dòng bị "đơ" mỗi lần đổi filter
-Một đồng nghiệp khoe vừa tối ưu trang danh sách 5.000 sản phẩm bằng cách gắn `visibility: hidden` cho 4.950 thẻ chưa dùng tới, với niềm tin trình duyệt sẽ "nhắm mắt làm ngơ" không phải tính toán cho chúng. Thế nhưng khi mở máy test, trang vẫn đơ gần 1 giây mỗi lần người dùng bấm đổi bộ lọc! Còn một nút bấm khác chỉ animate `transform` lại mượt như lụa ở 60fps.
+::: warning Trang admin 5.000 dòng vẫn đơ dù đã ẩn bằng `visibility: hidden`
+Một đồng nghiệp chia sẻ đã tối ưu trang danh sách 5.000 sản phẩm bằng cách gắn `visibility: hidden` cho 4.950 thẻ chưa dùng tới, tin rằng trình duyệt sẽ bỏ qua không tính toán cho chúng. Thế nhưng khi bấm đổi bộ lọc, trang vẫn khựng gần 1 giây — trong khi một nút bấm khác chỉ animate `transform` lại chạy mượt 60fps.
 
-**Câu hỏi mở màn:** Vì sao `visibility: hidden` vẫn làm trình duyệt tính toán vất vả, và trình duyệt thực sự làm gì qua 6 bước từ lúc nhận HTML tới lúc hiện pixel?
-
-Sau bài này bạn sẽ làm chủ:
-- Dây chuyền **6 bước Critical Rendering Path (CRP)** từ byte HTML tới GPU Composite.
-- Sự khác nhau sống còn giữa **DOM**, **CSSOM** và **Render Tree**.
-- Bậc thang chi phí: vì sao đụng vào **Layout** đắt đỏ hơn nhiều so với **Composite**.
+*Vì sao `visibility: hidden` vẫn làm trình duyệt tính toán vất vả, còn `transform` lại nhẹ như vậy?*
 :::
 
 ### 6 bước biến Byte thô thành Pixel (CRP)
@@ -50,13 +45,11 @@ Hãy lần theo dây chuyền 6 trạm dưới đây:
 
 ### Vì sao hiểu CRP giúp bạn nhìn xuyên thấu mọi bài tối ưu sau này?
 
-::: info Phân tích & Tổng hợp chuyên sâu
 - **Lần vẽ đầu tiên (FCP / LCP):** Bất kỳ thứ gì kìm chân `DOM` hoặc `CSSOM` đều trì hoãn toàn bộ chuỗi phía sau (`Render Tree → Layout → Paint → Composite`).
 - **Cập nhật lúc đang tương tác (60fps & INP):**
   - Sửa `el.style.width = '200px'` → ép chạy lại **Layout → Paint → Composite** (cực nặng CPU).
   - Sửa `el.style.backgroundColor = 'red'` → bỏ qua Layout, chạy **Paint → Composite**.
-  - Sửa `transform: translateX(100px)` hoặc `opacity` → bỏ qua cả Layout lẫn Paint, đi thẳng xuống **Composite trên GPU** (mượt 60fps và không gây CLS!).
-:::
+  - Sửa `transform: translateX(100px)` hoặc `opacity` → bỏ qua cả Layout lẫn Paint, đi thẳng xuống **Composite trên GPU** (mượt 60fps và không gây CLS).
 
 ::: details Góc nhìn thực tế: Pipeline thật trong Chromium (RenderingNG) & Compositor Layer
 - **Bên dưới khái niệm "Render Tree":** Trong nhân Blink hiện đại của Chrome, không chỉ có một cây Render Tree đơn giản mà là chuỗi: **Style** → **Layout** (dựng `LayoutTree` và xuất `FragmentTree`) → **Pre-Paint** (tạo *Property Trees*) → **Paint** (ghi *Display List* trên Main Thread) → **Commit** sang Compositor Thread → **Raster** (chuyển từng ô tile thành bitmap trên worker/GPU) → **Composite**. Lưu ý các pseudo-element (`::before`, `::after`) không có trong DOM nhưng vẫn có mặt trong `LayoutTree`.
@@ -92,16 +85,14 @@ Xét đoạn code tối giản sau để kiểm chứng khác biệt giữa DOM 
 - **Lỗi Layout Thrashing:** Đọc và ghi kích thước xen kẽ trong vòng lặp (như đọc `el.offsetHeight` ngay sau khi gán `el.style.height`) ép trình duyệt chạy Layout cưỡng bức hàng trăm lần trong 1 frame.
 - **Best Practice:** Giữ DOM gọn nhẹ; ẩn nội dung chưa cần bằng `display: none` (hoặc không render vào DOM); dùng `content-visibility: auto` (luôn đi kèm `contain-intrinsic-size` tránh nhảy thanh cuộn) cho danh sách dài ngoài màn hình.
 
-::: tip Giải mã tình huống đầu bài
-Đồng nghiệp của bạn bị lừa bởi `visibility: hidden`: 4.950 thẻ ẩn **vẫn nằm nguyên trong Render Tree** và bị tính Layout mỗi khi đổi filter! Đổi sang `display: none`, không render phần tử ngoài màn hình, hoặc dùng `content-visibility: auto` sẽ cắt sạch chi phí Layout thừa đó — còn animation mượt 60fps nhờ đi đường tắt xuống thẳng **Composite**!
+::: tip Vì sao 4.950 thẻ ẩn vẫn làm trang admin đơ?
+Đồng nghiệp của bạn bị đánh lừa bởi `visibility: hidden`: 4.950 thẻ ẩn **vẫn nằm nguyên trong Render Tree** và bị tính Layout mỗi khi đổi filter. Đổi sang `display: none`, không render phần tử ngoài màn hình, hoặc dùng `content-visibility: auto` sẽ cắt sạch chi phí Layout thừa đó — còn animation mượt 60fps nhờ đi thẳng xuống bước **Composite** trên GPU.
 :::
 
-### Thử tay ngay 2 phút
-Mở Chrome DevTools → tab **Performance** → bấm Record & Reload một trang bất kỳ → phóng to 500ms đầu tiên và tìm đúng vị trí 6 nhãn quen thuộc: **Parse HTML**, **Parse Stylesheet**, **Recalculate Style**, **Layout**, **Paint**, và **Composite Layers**.
+### Thực hành trên Performance Tab
+Mở Chrome DevTools → tab **Performance** → bấm Record & Reload một trang bất kỳ → phóng to 500ms đầu tiên và tìm đúng vị trí 6 nhãn: **Parse HTML**, **Parse Stylesheet**, **Recalculate Style**, **Layout**, **Paint**, và **Composite Layers**.
 
-::: info Hé lộ bài tiếp theo
-Ta đã biết nếu thiếu CSSOM, trình duyệt nhất quyết không dám vẽ màn hình. Vậy chỉ một file `print.css` dùng cho máy in hay vài dòng CSS màn hình lớn để nhầm trong `<head>` có thể "giam lỏng" toàn bộ người dùng mobile lâu đến mức nào? Hãy xem trực tiếp trên **DevTools Simulator** ở **Bài 1.2**!
-:::
+*Nếu thiếu CSSOM trình duyệt nhất quyết chưa dám vẽ màn hình — vậy chỉ một file `print.css` dùng cho máy in đặt nhầm trong `<head>` có thể giữ màn hình trắng xóa lâu đến mức nào? Hãy xem trực tiếp ở Bài 1.2.*
 
 ### Tài liệu tham khảo
 - [Critical rendering path | MDN Web Docs](https://developer.mozilla.org/en-US/docs/Web/Performance/Guides/Critical_rendering_path)

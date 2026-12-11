@@ -14,15 +14,10 @@ readingTime: "4 phút"
   <Badge type="info" text="DevTools" /> <Badge type="info" text="Network Tab" /> <Badge type="tip" text="~4 phút đọc" />
 </div>
 
-::: warning Tình huống thực chiến: "Trang web mở rất chậm, chắc do file JS nặng — nhưng sự thật không phải vậy!"
-*(Mở màn chuỗi điều tra DevTools trên ShopFast)* — Khách phàn nàn trang **ShopFast** quay vòng tròn cả 2 giây trước khi hiện chữ. Cả team Frontend lao vào đòi cắt giảm dung lượng JS, nhưng khi bạn mở **Network Tab** lên bấm `Slow 4G + Disable cache` thì thấy file `shopfast-api/products` chỉ nặng có `12 KB` mà thanh **màu xanh lá (Waiting / TTFB)** của nó kéo dài tới `1.4 giây`! Còn file `app.js` ghi `251 kB / 250 kB`.
+::: warning File API chỉ nặng 12 KB nhưng bắt người dùng chờ gần 1.5 giây
+Khách phàn nàn trang **ShopFast** quay vòng tròn cả 2 giây trước khi hiện sản phẩm. Đội Frontend định lao vào cắt bớt bundle JS, nhưng khi mở **Network Tab** lên đo với `Slow 4G + Disable cache` thì lộ ra một sự thật khác: file `shopfast-api/products` chỉ nặng vỏn vẹn `12 KB` mà thanh **màu xanh lá (Waiting / TTFB)** kéo dài tới `1.4 giây`, còn file `app.js` ở cột Size lại ghi `251 kB / 250 kB`.
 
-**Câu hỏi mở màn:** Nhìn vào 2 manh mối (`Waiting 1.4s` và Size `251 kB / 250 kB`), đâu là nút thắt Backend, đâu là nút thắt Frontend?
-
-Sau bài này bạn sẽ làm chủ:
-- Thiết lập đo mạng chuẩn trong Network Tab (`Disable cache`, `Throttling`, Cold vs Warm cache).
-- Đọc hiểu **Summary Bar**, **Transferred vs. Resource Size**, **vạch xanh dương / vạch đỏ** trên **Waterfall**.
-- Giải phẫu **6 pha trong sub-tab Timing** để chỉ mặt đúng thủ phạm (Frontend vs Backend vs Mạng).
+*Nhìn vào hai con số `Waiting 1.4s` và `251 kB / 250 kB`, đâu là việc của Backend và đâu là việc của Frontend?*
 :::
 
 ### "Kính hiển vi mạng" trên DevTools Simulator & Quy trình đọc 4 bước
@@ -53,16 +48,14 @@ Theo [Chrome DevTools - Network panel overview](https://developer.chrome.com/doc
 - **Lỗi hay mắc:** Quên tích `Disable cache`, thấy cột Size hiện `(memory cache)` / `(disk cache)` rồi tưởng web tải mất 20ms trên mạng khách mới!
 - **Best Practice:** Luôn kiểm tra cả **Cold Cache** (tích `Disable cache`) lẫn **Warm Cache** (bỏ tích để kiểm chứng chiến lược `Cache-Control` có hoạt động đúng không).
 
-::: tip Giải mã tình huống đầu bài
-Hai manh mối trên ShopFast chỉ rõ 2 việc tách bạch: (1) Request API có thanh **Waiting (TTFB)** dài `1.4s` là nút thắt Backend/Database/Thiếu CDN cache — cắt JS ở client không cứu được khúc này; (2) File `app.js` hiện `251 kB / 250 kB` tố cáo server **chưa bật nén Brotli/Gzip** và Transferred còn gánh thêm ~1KB HTTP headers!
+::: tip Đọc vị hai manh mối trên ShopFast
+Hai con số đó tách bạch rõ hai đầu việc: (1) Request API có thanh **Waiting (TTFB)** dài `1.4s` là nút thắt Backend/Database/thiếu CDN cache — cắt JS ở client không cứu được khúc này; (2) File `app.js` hiện `251 kB / 250 kB` cho thấy server **chưa bật nén Brotli/Gzip**, khiến phần truyền qua mạng còn cộng thêm ~1KB HTTP headers.
 :::
 
-### Thử tay ngay 2 phút
+### Tự kiểm chứng trên một website bất kỳ
 Mở 1 website bán hàng bất kỳ → Network Tab → bật `Disable cache` + `Slow 4G` → Reload → ghi lại: (1) Tổng số request, (2) Tổng `Transferred` vs `Resource` size, (3) 3 tài nguyên nặng nhất xem chúng đã có `Content-Encoding: br` hoặc `gzip` chưa.
 
-::: info Hé lộ bài tiếp theo
-Bạn vừa biết đọc bảng Network mặc định — nhưng kho báu thật sự lại nằm ở những **cột đang bị ẩn** và khả năng **"sửa nóng code live ngay trên web thật mà không đụng repo"**! Sang **Bài 5.2**, hãy học cách nhấn giữ phím `Shift` soi Critical Request Chain và chặn thử script đối tác chỉ trong 3 giây!
-:::
+*Bảng Network mặc định chỉ mới cho bạn xem tốc độ từng request riêng lẻ — muốn nhìn ra chuỗi phụ thuộc kéo nhau chậm lây hay thử chặn một script bên thứ 3 mà không sửa code repo, ta cần mở khóa các cột ẩn ở Bài 5.2.*
 
 ### Tài liệu tham khảo
 - [Network panel: Analyze network load and resources | Chrome DevTools](https://developer.chrome.com/docs/devtools/network/overview)

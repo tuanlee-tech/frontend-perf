@@ -14,14 +14,10 @@ readingTime: "3 phút"
   <Badge type="info" text="Tư duy hệ thống" /> <Badge type="info" text="CRP" /> <Badge type="tip" text="~3 phút đọc" />
 </div>
 
-::: warning Tình huống thực chiến: "Em đã nén hết ảnh rồi mà FCP vẫn 3.5 giây!"
-Một bạn mới học tối ưu dành cả buổi chiều nén 12 bức ảnh sản phẩm từ 4MB xuống còn 400KB, hí hửng bấm đo lại thì... **FCP vẫn đứng im ở mốc 3.5 giây**, màn hình vẫn trắng xóa ban đầu! Soi lại phần `<head>` mới ngã ngửa: vẫn còn sừng sững 1 file CSS 250KB và 2 file JS 600KB đồng bộ chắn ngay cửa ngõ CRP.
+::: warning "Nén hết 12 bức ảnh rồi mà FCP vẫn đứng im ở 3.5 giây!"
+Một lập trình viên dành cả buổi chiều nén 12 bức ảnh sản phẩm từ 4MB xuống còn 400KB, kỳ vọng điểm tốc độ sẽ tăng vọt. Nhưng khi đo lại, **FCP vẫn đứng yên ở mốc 3.5 giây**, màn hình ban đầu vẫn trắng xóa. Soi kỹ lại phần `<head>` mới thấy vẫn còn nguyên một file CSS 250KB và hai file JS 600KB đồng bộ chắn ngay cửa ngõ.
 
-**Câu hỏi mở màn:** Khi trang web chậm, tại sao nén ảnh trước nhiều khi không hề nhúc nhích được FCP, và có mô hình tổng quát nào giúp bạn biết chính xác phải đánh vào đâu?
-
-Sau bài này bạn sẽ làm chủ:
-- **Mô hình 3 đòn bẩy CRP** kết nối toàn bộ kiến thức Chương 1 sang Chương 2, 3, 4 và 5.
-- Thứ tự ưu tiên chuẩn kỹ sư khi gặp một trang web có quá nhiều nút thắt.
+*Vì sao nén ảnh trước nhiều khi không hề nhúc nhích được FCP, và nên xếp thứ tự xử lý thế nào khi trang có quá nhiều điểm chậm?*
 :::
 
 ### Mô hình 3 Đòn bẩy Tối ưu CRP — Bản đồ của Toàn khóa
@@ -47,8 +43,8 @@ Sau bài này bạn sẽ làm chủ:
 - Sau khi màn hình hiện ra sớm nhờ 3 đòn bẩy trên (FCP/LCP xanh), trình duyệt còn phải **phản hồi mượt mỗi khi người dùng bấm nút** — đó là nhiệm vụ của **Chương 4 (Event Loop & Long Task)** nhằm tối ưu INP.
 - Và để không bao giờ phải đoán mò xem web đang tắc ở Đòn bẩy 1, 2, 3 hay ở Main Thread, bạn sẽ làm chủ bộ tứ **Chrome DevTools** ở **Chương 5 (Network, Lighthouse, Coverage, Performance)**.
 
-::: tip Giải mã tình huống đầu bài
-Ảnh nằm cuối trang chỉ tranh băng thông sau này chứ không nằm trên cổng chặn Paint của CRP. Với trang web đang FCP 3.5s, nút thắt nằm ở Đòn bẩy 1 và 2 (`CSSOM 250KB` + `JS đồng bộ 600KB` chặn ngay ở `<head>`). Giải phóng 2 chốt chặn đó trước rồi mới nén ảnh sẽ giúp FCP & LCP cùng rơi thẳng đứng!
+::: tip Vì sao nén 12 bức ảnh vẫn chưa cứu được FCP 3.5s?
+Ảnh nằm dưới trang chỉ tranh băng thông sau này chứ không giữ cổng chặn Paint của CRP. Với trang đang FCP 3.5s, nút thắt nằm ngay ở Đòn bẩy 1 và 2 (`CSSOM 250KB` + `JS đồng bộ 600KB` đặt trong `<head>`). Giải phóng hai chốt chặn đó trước rồi mới nén ảnh sẽ kéo cả FCP lẫn LCP rơi thẳng đứng.
 :::
 
 ### Bài tập tổng hợp Chương 1
@@ -71,9 +67,7 @@ Phân tích đoạn HTML sau và chỉ ra **ít nhất 5 vấn đề về CRP / 
 ```
 👉 [Xem gợi ý & lời giải chi tiết Bài tập Chương 1 tại trang Thực hành & Capstone](/beginner/practice#bai-tap-chuong-1)
 
-::: info Hé lộ bài tiếp theo
-Chúc mừng bạn đã đi trọn Chương 1! Nhưng giờ bước sang Chương 2, có một sự thật phũ phàng khiến nhiều dev giật mình: cũng nặng đúng **200 KB**, tại sao một file **JavaScript** lại khiến điện thoại tầm trung thở dốc hơn gấp nhiều lần một bức **ảnh WebP**? Hẹn gặp bạn ở **Bài 2.1**!
-:::
+*Xong Chương 1 về đường găng hiển thị, sang Chương 2 có một sự thật khá bất ngờ về dung lượng tải: cũng nặng đúng 200 KB qua mạng, vì sao một file JavaScript lại khiến điện thoại tầm trung thở dốc hơn hẳn một bức ảnh WebP? Ta sẽ giải mã ngay ở Bài 2.1.*
 
 ### Tài liệu tham khảo
 - [Understand the critical path | web.dev](https://web.dev/learn/performance/understanding-the-critical-path)

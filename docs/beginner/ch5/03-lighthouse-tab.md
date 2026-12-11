@@ -14,15 +14,10 @@ readingTime: "5 phút"
   <Badge type="info" text="Lighthouse" /> <Badge type="info" text="Core Web Vitals" /> <Badge type="tip" text="~5 phút đọc" />
 </div>
 
-::: warning Tình huống thực chiến: "Sáng chạy Lighthouse được 95 điểm, chiều bấm lại sao tụt còn 74?!"
-*(Tiếp nối mạch ShopFast từ Bài 5.2)* — Sau khi dọn dẹp Network trên ShopFast, bạn hí hửng bấm **Analyze page load** trong tab Lighthouse trên cửa sổ Chrome đang mở bình thường để khoe điểm với team. Lần 1 báo `95`, bạn chụp ảnh chưa kịp gửi thì chiều chạy lại rớt xuống `74`, tối chạy lại ra `83` — khiến chính bạn cũng hoang mang không hiểu số nào mới là thật!
+::: warning Sáng chạy Lighthouse được 95 điểm, chiều bấm lại tụt còn 74
+Sau khi dọn xong tầng mạng trên **ShopFast**, bạn mở tab Lighthouse ngay trên cửa sổ Chrome đang dùng hằng ngày để chấm điểm. Lần đầu hiện `95`, nhưng buổi chiều bấm chạy lại chỉ còn `74`, tối chạy lại ra `83` dù code không thay đổi một chữ.
 
-**Câu hỏi mở màn:** Vì sao điểm Lighthouse lại nhảy nhót thất thường, và 80% điểm số Performance của nó thực chất nằm ở 3 chỉ số nào?
-
-Sau bài này bạn sẽ làm chủ:
-- 3 chế độ đo của Lighthouse (**Navigation**, **Timespan**, **Snapshot**) và công thức **80% điểm số (`TBT 30% + LCP 25% + CLS 25%`)**.
-- Quy trình **5 bước chạy Lighthouse chuẩn không nhiễu** (Guest/Incognito, Mobile, lấy trung vị 3 lần).
-- Sự thật về **Simulated Throttling (Lantern)** vs **DevTools Throttling**.
+*Vì sao điểm Lighthouse lại nhảy nhót thất thường như vậy, và 80% điểm số Performance của nó thực chất phụ thuộc vào 3 chỉ số nào?*
 :::
 
 ### Công thức 80% điểm Performance & Quy trình đo trên DevTools Simulator
@@ -57,16 +52,14 @@ Chỉ riêng **3 chỉ số đã chiếm tới 80% tổng điểm**: **TBT (30%)
 - **Lighthouse vs. Performance Panel:** Chrome DevTools khuyến nghị dùng Lighthouse để có bức tranh tổng quan 4 hạng mục (hoặc chạy tự động trên CI/CD bằng **Lighthouse CI**), còn khi cần đào sâu từng mili-giây nguyên nhân gây chậm, hãy chuyển sang **Performance Panel** (Bài 5.5) vì nó đã tích hợp sẵn **Live Metrics** và **Performance Insights**.
 - **Lỗi tránh gặp:** Chạy Lighthouse trên `npm run dev` (nhìn thấy điểm 30/100 vì HMR & code chưa minify) hoặc ám ảnh `100/100` Lab mà quên soi dữ liệu CrUX người dùng thật trên PageSpeed Insights.
 
-::: tip Giải mã tình huống đầu bài
-Điểm nhảy từ `95` xuống `74` vì bạn chạy ở cửa sổ Chrome thường (có extension, có cache và đang bật app khác ăn CPU nền) lại chỉ đo 1 lần duy nhất! Khi chuyển sang **Guest Profile / Incognito**, chọn **Mobile + Clear storage** và chạy **3 lần lấy trung vị**, con số phản ánh đúng năng lực thật của bản build production.
+::: tip Khử nhiễu để lấy điểm Lighthouse ổn định
+Điểm nhảy từ `95` xuống `74` vì bạn chạy ở cửa sổ Chrome thường (vướng extension, cache và các app khác đang ăn CPU nền) lại chỉ đo 1 lần. Khi chuyển sang **Guest Profile / Incognito**, chọn **Mobile + Clear storage** và chạy **3 lần lấy trung vị**, con số sẽ phản ánh ổn định năng lực thật của bản build production.
 :::
 
-### Thử tay ngay 2 phút
+### Tự chạy benchmark 3 lần lấy trung vị
 Chạy Lighthouse (Incognito, Mobile, Navigation Mode) 3 lần liên tiếp trên bản production build (`npm run build && npm run preview`) của dự án mẫu, ghi lại trung vị 5 chỉ số (FCP, LCP, TBT, CLS, SI) và 3 cảnh báo lớn nhất ở mục Diagnostics/Insights.
 
-::: info Hé lộ bài tiếp theo
-Lighthouse báo đỏ rực dòng cảnh báo quen thuộc: **"Reduce unused JavaScript (tiết kiệm 180 KiB)"**! Nhưng cụ thể dòng code nào trong file JS đang thừa, và có xóa bừa được không? Sang **Bài 5.4: Coverage Tab** để soi tận từng dòng xanh/đỏ ngay trên code thật!
-:::
+*Khi Lighthouse cảnh báo "Reduce unused JavaScript (tiết kiệm 180 KiB)", câu hỏi tiếp theo là chính xác dòng nào trong file JS đang thừa — và có dám xóa thẳng tay không? Ta sẽ soi tận từng dòng xanh/đỏ ở Bài 5.4.*
 
 ### Tài liệu tham khảo
 - [Lighthouse: Optimize your website | Chrome DevTools](https://developer.chrome.com/docs/devtools/lighthouse)

@@ -14,15 +14,10 @@ readingTime: "6 phút"
   <Badge type="info" text="Performance Tab" /> <Badge type="info" text="Flame Chart" /> <Badge type="tip" text="~6 phút đọc" />
 </div>
 
-::: warning Tình huống thực chiến: Cuộc điều tra cuối cùng trên ShopFast — "Bấm Lọc giá mà đơ 420ms + màn hình bị giật nhảy!"
-*(Hồi kết chuỗi điều tra ShopFast)* — Tất cả file JS/CSS của **ShopFast** đều đã nén Brotli và tách chunk gọn gàng. Thế nhưng khi khách bấm nút "Lọc theo giá" trên mobile, độ phản hồi **INP nhảy lên `420ms`**, còn banner khuyến mãi bật ra sau đó làm chữ nhảy tụt xuống! Đã tới lúc bật **"máy chụp MRI toàn thân"** mạnh nhất của Chrome DevTools — **Performance Tab** — để tóm sống đích danh số dòng code gây đơ trong vòng 30 giây.
+::: warning Đã nén Brotli và tách chunk, bấm "Lọc giá" trên ShopFast vẫn đơ 420ms + nhảy khung
+Mọi file JS/CSS của **ShopFast** đều đã nén Brotli và tách chunk gọn gàng. Thế nhưng khi khách bấm nút "Lọc theo giá" trên mobile, độ phản hồi **INP nhảy lên `420ms`**, còn banner khuyến mãi hiện ra sau đó đẩy cả danh sách tụt xuống. Đây là lúc cần dùng **Performance Tab** để nhìn rõ từng mili-giây trên Main Thread và tóm đúng dòng code gây đơ.
 
-**Câu hỏi mở màn:** Trên Flame Chart dày đặc hàng trăm khối màu, những dấu hiệu hình học nào báo ngay cho bạn vị trí **Long Task (>50ms)**, **Rớt khung hình** và **Layout Shift** chỉ trong 3 giây nhìn lướt?
-
-Sau bài này bạn sẽ làm chủ:
-- Màn hình **Live Metrics View** và quy trình ghi trace ngắn chuẩn (`CPU 4x slowdown`, `Screenshots`, 3–7 giây).
-- Ngôn ngữ màu sắc & ký hiệu của **Flame Chart**, **Frames**, **Layout Shifts** và **Interactions (3 pha INP)**.
-- Chuyển từ khung hình lỗi sang tab **Bottom-Up** để nhảy thẳng tới `file.js:dòng` thủ phạm.
+*Trên Flame Chart dày đặc hàng trăm khối màu, những ký hiệu nào báo ngay vị trí Long Task (>50ms), rớt khung hình và Layout Shift chỉ sau vài giây nhìn lướt?*
 :::
 
 ### Đọc "Bản chụp MRI Trình duyệt" trên DevTools Simulator
@@ -67,8 +62,8 @@ Theo [Chrome DevTools - Analyze runtime performance](https://developer.chrome.co
 - **Giám sát ngoài Production (Khóa Advanced):** Dùng **Long Animation Frames (LoAF) API** (`PerformanceObserver({ type: 'long-animation-frame' })`) để đo các khung hình > 50ms kèm tên script thủ phạm ngay trên người dùng thật (RUM).
 :::
 
-::: tip Giải mã tình huống đầu bài
-Trên ShopFast, chỉ một trace 5 giây ở Performance Tab đã lột trần cả 2 thủ phạm cùng lúc: (1) Ở track **Interactions**, cú bấm "Lọc giá" dính *Input Delay + Processing Duration* kéo tổng **INP = 420ms** do hàm lọc đồng bộ chạm **tam giác đỏ Long Task** trên track Main (mở **Bottom-Up** chỉ đúng số dòng JS); (2) Ở track **Layout Shifts**, **hình thoi màu tím** chỉ mặt banner bật ra muộn chưa chừa chỗ (`height` / `aspect-ratio`)!
+::: tip Tóm gọn cả 2 thủ phạm của ShopFast trong một bản trace 5 giây
+Trên **ShopFast**, chỉ một trace 5 giây ở Performance Tab đã chỉ rõ cả 2 vấn đề: (1) Ở track **Interactions**, cú bấm "Lọc giá" dính *Input Delay + Processing Duration* kéo **INP = 420ms** vì hàm lọc đồng bộ dính **tam giác đỏ Long Task** trên track Main (tab **Bottom-Up** chỉ thẳng tên hàm và số dòng); (2) Ở track **Layout Shifts**, **hình thoi màu tím** chỉ đúng banner bật ra muộn chưa chừa chỗ (`height` / `aspect-ratio`).
 :::
 
 ### Bài tập tổng hợp Chương 5 (Demo Jank chính thức từ Chrome DevTools)
@@ -77,9 +72,7 @@ Thực hành ngay trên trang demo jank chính thức của Chrome DevTools (`ht
 2. Bấm nút **Add 10** vài lần cho tới khi các ô vuông xanh di chuyển giật rõ rệt.
 3. Ghi trace dài 3 giây → soi các khung hình **Forced Reflow / Layout** lặp đi lặp lại màu tím trong Flame Chart → mở **Bottom-Up** để tìm chính xác dòng JS đọc `offsetTop` xen kẽ ghi `style.top`.
 
-::: info Chặng tiếp theo: Phòng Lab Capstone ShopFast
-Chúc mừng bạn đã hoàn thành trọn vẹn **24/24 bài giảng** từ CRP, Payload, Delivery, Event Loop tới Bộ tứ DevTools! Giờ là lúc bước vào **Phòng Lab Capstone & Tổng ôn**: tự tay đo đối chiếu phiên bản **ShopFast `v1-before` vs `v2-after`** trực tiếp trên DevTools, chinh phục **20 câu Trắc nghiệm** và làm chủ **Cheat Sheet 1 trang**! 👉 [Vào Phòng Lab Capstone ngay →](/beginner/practice)
-:::
+*Bạn đã đi qua trọn bộ 24 bài giảng từ CRP, Payload, Delivery, Event Loop tới Bộ tứ DevTools. Bước cuối cùng để biến lý thuyết thành phản xạ thực chiến là tự tay đo đối chiếu hai phiên bản ShopFast `v1-before` và `v2-after` ngay tại [Phòng Lab Capstone](/beginner/practice).*
 
 ### Tài liệu tham khảo
 - [Analyze runtime performance | Chrome DevTools](https://developer.chrome.com/docs/devtools/performance)

@@ -29,10 +29,7 @@ const { stats } = useCheckpoints(() => activeCourseId.value || 'beginner')
     <div v-if="(stats.currentStreak ?? 0) > 0" class="sidebar-streak-row">
       <span class="streak-pill compact">
         <Flame :size="12" />
-        <span>Chuỗi {{ stats.currentStreak }} ngày</span>
-      </span>
-      <span v-if="(stats.quickChecksSolved ?? 0) > 0" class="sidebar-qc-count">
-        QuickCheck: {{ stats.quickChecksSolved }}/{{ stats.totalLessons }}
+        <span>{{ stats.currentStreak }} ngày</span>
       </span>
     </div>
   </div>

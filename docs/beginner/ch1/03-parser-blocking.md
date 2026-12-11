@@ -14,15 +14,10 @@ readingTime: "5 phút"
   <Badge type="info" text="JavaScript" /> <Badge type="info" text="Parser Blocking" /> <Badge type="tip" text="~5 phút đọc" />
 </div>
 
-::: warning Tình huống thực chiến: 3 dòng script nhỏ đóng băng cả trang ShopFast
-*(Tiếp nối mạch ShopFast từ Bài 1.2)* — Sau khi gắn `media` cho file phụ, anh dev muốn đo xem màu nền mặc định của trang đang dùng gì nên chèn **3 dòng `<script>` inline** ngay bên dưới `<link rel="stylesheet" href="/slow-theme.css">` trong `<head>`. Trớ trêu thay: file JS không tốn 1KB mạng nào, nhưng trên Performance Tab toàn bộ việc đọc HTML xây DOM **đứng hình nguyên 1.5 giây**!
+::: warning 3 dòng script inline đóng băng cả trang
+Để đo màu nền mặc định của trang, một lập trình viên chèn 3 dòng `<script>` inline ngay bên dưới `<link rel="stylesheet" href="/slow-theme.css">` trong `<head>`. File JS nhỏ đó không tốn 1KB mạng nào, nhưng trên Performance Tab toàn bộ việc đọc HTML xây DOM đứng hình nguyên 1.5 giây.
 
-**Câu hỏi mở màn:** Tại sao 3 dòng JS viết sẵn ngay trong HTML (không hề tải qua mạng) lại làm HTML Parser đóng băng chờ tới 1.5 giây?
-
-Sau bài này bạn sẽ làm chủ:
-- Bản chất **Parser-Blocking Resource** của classic `<script>`.
-- Cái bẫy dây chuyền nguy hiểm **CSS → JS → HTML** (*Script-Blocked-by-CSSOM*).
-- So sánh rõ độ nguy hiểm giữa Render-Blocking và Parser-Blocking.
+*Tại sao 3 dòng JS viết sẵn ngay trong HTML lại làm HTML Parser đóng băng chờ tới 1.5 giây?*
 :::
 
 ### Cú sốc trên Performance Tab: Xem `<script>` đồng bộ bóp nghẹt HTML Parser
@@ -69,16 +64,14 @@ Nhưng "cú lừa" đau nhất nằm ở **chặn dây chuyền `CSS → JS → 
 ```
 - **Best Practice:** Nếu bắt buộc có inline script khởi tạo sớm *không đọc style*, hãy đặt nó **trước** `<link rel="stylesheet">`. Còn với mọi external script thông thường, hãy gắn `defer` hoặc `type="module"`.
 
-::: tip Giải mã tình huống đầu bài
-3 dòng inline script không tốn mạng nhưng lại đứng *ngay sau* `slow-theme.css`! Trình duyệt ép nó đóng băng chờ CSSOM dựng xong (1.5s) để đảm bảo đọc style chính xác, và trong lúc chờ đó HTML Parser cũng phải đứng yên theo (*Script-Blocked-by-CSSOM*). Đưa đoạn script đó lên trước CSS (nếu không cần style) hoặc dùng `defer` cho external script sẽ giải phóng ngay nút thắt này.
+::: tip Vì sao 3 dòng script inline lại dừng HTML Parser?
+Ba dòng inline script không tốn mạng nhưng lại đứng *ngay sau* `slow-theme.css`. Trình duyệt buộc nó đóng băng chờ CSSOM dựng xong (1.5s) để đảm bảo đọc style chính xác, và trong lúc chờ đó HTML Parser cũng phải đứng yên theo (*Script-Blocked-by-CSSOM*). Đưa đoạn script đó lên trước CSS (nếu không cần style) hoặc dùng `defer` cho external script sẽ giải phóng ngay nút thắt này.
 :::
 
-### Thử tay ngay 2 phút
+### Tự kiểm chứng trên Network Tab
 Trong dự án `perf-lab`, đặt 1 file JS nặng trong `<head>` không có `defer`, mở Network Tab ghi nhận vị trí vạch xanh dương (`DOMContentLoaded`); sau đó thêm `defer` và xem vạch đó nhảy về sớm hơn bao nhiêu mili-giây.
 
-::: info Hé lộ bài tiếp theo
-Khoan đã! Nếu `<script>` đồng bộ làm HTML Parser chính dừng hẳn ở dòng số 8... vậy bức ảnh Hero khổng lồ tận dòng số 45 chẳng lẽ phải ngồi chờ tới khi script chạy xong mới được gửi request đi tải sao? May thay, trong Chrome có một "trợ lý siêu tốc" bí mật chuyên chạy lén phía trước — nhưng lập trình viên lại hay vô tình tự tay bịt mắt nó! Hẹn gặp bạn ở **Bài 1.4: Preload Scanner**.
-:::
+*Nếu `<script>` đồng bộ làm HTML Parser chính dừng hẳn ở dòng thứ 8, chẳng lẽ bức ảnh Hero tận dòng 45 phải ngồi đợi script chạy xong mới được gửi request đi tải? Thực tế bên trong trình duyệt có một cơ chế quét trước âm thầm giải cứu việc này — nhưng lập trình viên lại rất hay vô tình che mắt nó ở Bài 1.4.*
 
 ### Tài liệu tham khảo
 - [Don't fight the browser preload scanner | web.dev](https://web.dev/articles/preload-scanner)

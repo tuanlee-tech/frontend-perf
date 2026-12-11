@@ -14,15 +14,10 @@ readingTime: "4 phút"
   <Badge type="info" text="preconnect" /> <Badge type="info" text="dns-prefetch" /> <Badge type="tip" text="~4 phút đọc" />
 </div>
 
-::: warning Tình huống thực chiến: Trang chủ gọi Google Fonts nhưng phải chờ "bắt tay mạng" gần nửa giây!
-Một website bán hàng tải font từ `fonts.gstatic.com` và ảnh từ `cdn.myshop.com`. Nhìn trên Waterfall của Chrome DevTools Network Tab (trước khi kịp thấy chữ), file font và ảnh đầu tiên mất hẳn **420ms màu xanh ngọc + tím + cam** chỉ cho khâu tìm IP và bắt tay bảo mật **trước khi byte dữ liệu đầu tiên kịp truyền về**! Thấy bài blog chỉ mẹo `preconnect`, một bạn liền gắn hẳn `preconnect` cho cả chính domain hiện tại lẫn **12 tên miền tracking/quảng cáo** ở `<head>`.
+::: warning Mất gần nửa giây chỉ để "bắt tay" với tên miền chứa Font và CDN ảnh
+Một trang bán hàng tải font từ `fonts.gstatic.com` và ảnh từ `cdn.myshop.com`. Nhìn trên Waterfall của Chrome DevTools Network Tab, file font và ảnh đầu tiên mất hẳn **420ms màu xanh ngọc + tím + cam** chỉ cho khâu tìm IP và bắt tay bảo mật trước khi byte dữ liệu đầu tiên kịp truyền về. Thấy mẹo `preconnect`, một lập trình viên gắn thẳng nó cho cả domain hiện tại lẫn **12 tên miền tracking/quảng cáo** ở `<head>`.
 
-**Câu hỏi mở màn:** `preconnect` giúp tiết kiệm 100–500ms bắt tay như thế nào, và vì sao gắn `preconnect` bừa bãi cho 12 domain lại phản tác dụng?
-
-Sau bài này bạn sẽ làm chủ:
-- **3 bước thiết lập kết nối mạng** (`DNS Lookup → TCP Handshake → TLS Negotiation`) trên DevTools Simulator.
-- Ranh giới **Preconnect** (cả 3 bước, tối đa 2–4 domain sống còn) vs **DNS-Prefetch** (chỉ bước 1 DNS, cực nhẹ).
-- Quy tắc `crossorigin` bắt buộc với domain chứa Font/CORS và tránh gộp sai cú pháp thẻ `<link>`.
+*`preconnect` tiết kiệm 100–500ms bằng cách nào, và vì sao gắn cho 12 domain lại phản tác dụng?*
 :::
 
 ### Nhìn xuyên 3 bước bắt tay mạng trên DevTools Simulator
@@ -77,16 +72,14 @@ Mỗi lần trình duyệt lần đầu gọi tới một **cross-origin server*
 - **HTTP/3 (QUIC):** Chạy trên UDP, gộp transport + TLS 1.3 handshake còn 1-RTT (hoặc 0-RTT khi quay lại); `preconnect` cũng hỗ trợ mở sớm kết nối QUIC khi máy chủ quảng bá qua header `Alt-Svc` hoặc bản ghi DNS `HTTPS`.
 :::
 
-::: tip Giải mã tình huống đầu bài
-Trên trang chủ đó, gắn `preconnect` cho **2 domain cốt lõi** (`https://fonts.googleapis.com` và `https://fonts.gstatic.com` kèm `crossorigin`, cộng `https://cdn.myshop.com`) là quá đủ để xóa sạch 420ms chờ bắt tay trước khi tải font và ảnh! Còn 12 domain tracking/quảng cáo tuyệt đối không gắn `preconnect` tràn lan — chỉ dùng tối đa `dns-prefetch` cho các domain phụ cần thiết.
+::: tip Cắt gọn 420ms bắt tay mà không làm nghẽn socket
+Chỉ cần gắn `preconnect` cho **2–3 domain cốt lõi** (`fonts.googleapis.com`, `fonts.gstatic.com` kèm `crossorigin`, và `cdn.myshop.com`) là đã xóa sạch 420ms chờ bắt tay trước khi tải font và ảnh. Còn 12 domain tracking/quảng cáo tuyệt đối không gắn `preconnect` tràn lan — nếu cần chỉ dùng `dns-prefetch` cho các domain phụ cần thiết.
 :::
 
-### Thử tay ngay 2 phút
+### Tự đo 3 pha bắt tay trong tab Timing
 Mở một website dùng Google Fonts hoặc CDN rời → DevTools **Network Tab** → click request đầu tiên tới domain đó → tab **Timing** để đo 3 dòng **DNS Lookup**, **Initial connection** và **SSL**. Thử gắn `preconnect` vào demo local của bạn để kiểm chứng 3 mục này rút ngắn hoặc dịch lên sớm hơn.
 
-::: info Hé lộ bài tiếp theo
-Bạn đã nắm hết vũ khí của Chương 3: `lazy`, `defer`, `preload`, `prefetch`, `preconnect`. Đến lúc lắp ghép toàn bộ thành **Ma trận Critical vs. Non-Critical Resources** ở **Bài 3.5** — kèm bí mật vì sao giới kỹ sư hay truyền tai nhau con số ma thuật **"14KB đầu tiên"** khi nhúng Critical CSS!
-:::
+*Đến đây ta đã đi qua đủ `lazy`, `defer`, `preload`, `prefetch`, `preconnect`. Bài 3.5 sẽ ghép toàn bộ thành một ma trận phân loại rạch ròi cho trang web — kèm câu chuyện phía sau con số ~14KB thường được nhắc tới khi nói về Critical CSS.*
 
 ### Tài liệu tham khảo
 - [Establish network connections early to improve perceived page speed | web.dev](https://web.dev/articles/preconnect-and-dns-prefetch)

@@ -14,15 +14,10 @@ readingTime: "4 phút"
   <Badge type="info" text="CSS" /> <Badge type="info" text="Render Blocking" /> <Badge type="info" text="LCP" /> <Badge type="tip" text="~4 phút đọc" />
 </div>
 
-::: warning Tình huống thực chiến: Màn hình trắng xóa vì... một file CSS dùng cho máy in
-Một trang bán hàng **ShopFast** vừa thêm tính năng "In hóa đơn đẹp" bằng cách nhúng `<link rel="stylesheet" href="/css/print.css">` và thêm cả `<link rel="stylesheet" href="/css/desktop-sidebar.css">` vào `<head>`. Hai ngày sau, người dùng mở trên điện thoại 4G phải nhìn **màn hình trắng tinh gần 2 giây** rồi cả trang mới bật ra một lúc — dù cả hai file kia chẳng áp dụng chút giao diện nào lên điện thoại!
+::: warning Màn hình mobile trắng xóa gần 2 giây vì một file CSS dùng cho máy in
+Một trang bán hàng vừa thêm tính năng "In hóa đơn" bằng cách nhúng thêm `<link rel="stylesheet" href="/css/print.css">` và `<link rel="stylesheet" href="/css/desktop-sidebar.css">` vào `<head>`. Hai ngày sau, người dùng mở trên mạng 4G phải nhìn màn hình trắng tinh gần 2 giây rồi cả trang mới bật ra — dù cả hai file kia chẳng áp dụng chút giao diện nào lên màn hình điện thoại.
 
-**Câu hỏi mở màn:** Trình duyệt thừa biết người dùng đang xem trên màn hình 375px, tại sao nó vẫn khăng khăng giữ màn hình trắng xóa để đợi CSS — và chỉ thêm 1 thuộc tính HTML ngắn ngủi lại giải thoát ngay?
-
-Sau bài này bạn sẽ làm chủ:
-- Bản chất **Render-Blocking Resource** và lý do trình duyệt sợ hiện tượng **FOUC**.
-- Cách "gỡ còng" cho CSS không áp dụng bằng thuộc tính `media="..."` (bấm xem hoạt họa trên DevTools Simulator ngay bên dưới!).
-- Bẫy `@import` trong CSS và cơ chế mới `blocking="render"`.
+*Trình duyệt thừa biết màn hình đang rộng 375px, tại sao nó vẫn dừng vẽ toàn trang để chờ hai file CSS đó?*
 :::
 
 ### Mổ xẻ bằng DevTools Simulator: Điều gì diễn ra khi CSS bị giữ làm con tin?
@@ -74,16 +69,14 @@ Hành vi chặn vẽ toàn trang ở trên áp dụng cho stylesheet trong `<hea
 - **Lỗi 2 — Nhồi CSS cả app (Admin + Checkout) vào 1 file `global.css`:** Bắt người vào trang chủ chờ cả CSS của trang không liên quan.
 - **Best Practice:** Tuyệt đối tránh `@import`; luôn dùng `<link rel="stylesheet">` trực tiếp trong HTML và gắn `media` (hoặc tải bất đồng bộ ở Bài 3.5) cho CSS phụ.
 
-::: tip Giải mã tình huống đầu bài
-Trên ShopFast, thiếu thuộc tính `media` khiến `print.css` và `desktop-sidebar.css` nghiễm nhiên leo lên mức ưu tiên **Highest** và khóa chặt cổng Paint trên điện thoại! Chỉ cần gắn `media="print"` và `media="(min-width: 1024px)"`, hai file lập tức hạ xuống **Lowest** (không render-blocking), trả lại màn hình tức thì cho người dùng mobile.
+::: tip Trả lại màn hình tức thì cho người dùng mobile
+Thiếu thuộc tính `media` khiến `print.css` và `desktop-sidebar.css` mặc định được tải ở mức **Highest** và chặn cổng Paint trên điện thoại. Chỉ cần gắn `media="print"` và `media="(min-width: 1024px)"`, hai file lập tức hạ xuống **Lowest** (không render-blocking), để phần giao diện chính vẽ ra ngay mà không phải đợi.
 :::
 
-### Thử tay ngay 2 phút
-Tạo 1 file HTML nhúng `base.css` (không có `media`) và `print.css` (`media="print"`). Mở DevTools → **Network Tab** → so sánh cột **Priority** của 2 file (`Highest` vs `Lowest`).
+### Kiểm tra cột Priority trong Network Tab
+Tạo 1 file HTML nhúng `base.css` (không có `media`) và `print.css` (`media="print"`). Mở DevTools → **Network Tab** → so sánh cột **Priority** của hai file (`Highest` vs `Lowest`).
 
-::: info Hé lộ bài tiếp theo
-Xong chuyện CSS chặn vẽ ở ShopFast, bạn hí hửng chuyển qua tối ưu vài thẻ `<script>` trong `<head>`. Nhưng khoan — chỉ một đoạn `<script>` bé xíu nằm ngay dưới file CSS chậm lại còn nguy hiểm gấp bội: nó đóng băng luôn bộ đọc HTML! Sang **Bài 1.3**, xem chuỗi chặn dây chuyền **CSS → JS → HTML** khủng khiếp thế nào!
-:::
+*Gỡ được CSS chặn vẽ xong, nhiều người lại gặp một ca còn oái oăm hơn: chỉ 3 dòng `<script>` viết thẳng trong HTML (không hề tải file ngoài) đặt ngay dưới CSS lại khiến toàn bộ HTML Parser đứng hình. Chuỗi chặn dây chuyền đó vận hành ra sao ở Bài 1.3?*
 
 ### Tài liệu tham khảo
 - [Understand the critical path | web.dev](https://web.dev/learn/performance/understanding-the-critical-path)

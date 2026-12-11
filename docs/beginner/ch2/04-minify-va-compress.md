@@ -14,15 +14,10 @@ readingTime: "5 phút"
   <Badge type="info" text="Minify" /> <Badge type="info" text="Brotli" /> <Badge type="info" text="Gzip" /> <Badge type="tip" text="~5 phút đọc" />
 </div>
 
-::: warning Tình huống thực chiến: Bật "Nén tối đa" lên API Server làm... TTFB tăng vọt!
-Nghe nói **Brotli mức 11** cho tỷ lệ nén nhỏ hơn Gzip rất nhiều, một kỹ sư liền vào cấu hình Nginx bật nén động **Brotli level 11** cho toàn bộ trang HTML SSR và JSON API trả về từ server. Đúng lúc Flash Sale có 5.000 người vào cùng lúc, CPU server vọt lên 100%, thời gian phản hồi **TTFB tăng từ 180ms lên 1.9 giây**! Trong khi đó, một bạn khác lại chỉ bật Gzip trên server mà **tắt mất Minify** lúc build để "đỡ mất công".
+::: warning Bật "Nén tối đa" lên API Server làm TTFB tăng vọt lên 1.9 giây
+Nghe nói **Brotli mức 11** nén nhỏ hơn Gzip rất nhiều, một kỹ sư liền chỉnh Nginx bật nén động **Brotli level 11** cho toàn bộ trang HTML SSR và JSON API trả về từ server. Đúng lúc Flash Sale có 5.000 người vào cùng lúc, CPU server vọt lên 100%, thời gian phản hồi **TTFB tăng từ 180ms lên 1.9 giây**. Trong khi đó, một bạn khác chỉ bật Gzip trên server mà tắt hẳn Minify lúc build để "đỡ mất công".
 
-**Câu hỏi mở màn:** Minify và Compress khác nhau ở đâu để buộc phải dùng cả hai, và mức nén Brotli 11 nên dùng ở bước nào mới chuẩn?
-
-Sau bài này bạn sẽ làm chủ:
-- Ranh giới **Minification** (lúc build, giảm cả tải lẫn parse CPU) vs **Text Compression** (truyền tải HTTP: `Gzip` / `Brotli` / `Zstd`).
-- Khi nào dùng **Static Pre-compression (Brotli 11)** vs **Dynamic Compression (mức 4–5)**.
-- Cấu hình thực chiến Vite + Nginx đúng MIME type chuẩn mới nhất.
+*Minify và Compress khác nhau ở đâu để buộc phải dùng cả hai, và mức nén Brotli 11 nên đặt ở bước nào?*
 :::
 
 ### Xem nhanh trên DevTools Simulator & Bảng phân định rạch ròi
@@ -88,16 +83,14 @@ gzip_types text/plain text/css text/javascript application/javascript applicatio
 - **Lỗi 2:** Cố bật Gzip/Brotli cho ảnh/video/font đã nén sẵn (`.jpg`, `.png`, `.webp`, `.avif`, `.mp4`, `.woff2`) → tốn CPU vô ích.
 - **Best Practice:** Dùng `esbuild`/`terser` minify lúc build + `vite-plugin-compression2` tạo sẵn file `.br` (level 11) và `.gz` (level 9) cho assets tĩnh; dùng level vừa phải (`br` 4–5 / `zstd` / `gzip` 5–6) cho nội dung động (trên Cloudflare/Vercel/Netlify CDN thường tự nén sẵn). Luôn check header `Content-Encoding` trên DevTools Network Tab sau khi deploy.
 
-::: tip Giải mã tình huống đầu bài
-Kỹ sư kia đã dùng **Brotli level 11 cho nén động** ngay trên server live khiến CPU server chết ngộp giữa Flash Sale, còn người kia tắt Minify làm CPU client phải parse toàn bộ khoảng trắng và tên biến dài dòng! Cách chuẩn: luôn **Minify lúc build**, tạo sẵn file `.br` level 11 tĩnh (`brotli_static on`), và chỉ đặt mức `4`–`5` (hoặc Zstd) cho các response HTML/JSON sinh động!
+::: tip Đặt đúng chỗ cho Minify, Static Brotli 11 và Dynamic Compression
+Kỹ sư kia đã bật **Brotli level 11 cho nén động** ngay trên server live khiến CPU quá tải giữa Flash Sale, còn người kia tắt Minify làm CPU client phải parse toàn bộ khoảng trắng và tên biến dài dòng. Cách chuẩn: luôn **Minify lúc build**, tạo sẵn file `.br` level 11 tĩnh (`brotli_static on`), và chỉ đặt mức `4`–`5` (hoặc Zstd) cho các response HTML/JSON sinh động.
 :::
 
 ### Bài tập tổng hợp Chương 2
 Lấy 1 dự án React/Vite hoặc `perf-lab`: (1) Ghi lại tổng kích thước JS ban đầu (chưa nén & gzip); (2) Áp dụng ít nhất 1 `import()` động, kiểm chứng Tree Shaking đã xóa hàm thừa, và bật Minify + Compression; (3) Lập bảng so sánh số chunk, Transfer Size và Resource Size trước/sau.
 
-::: info Hé lộ bài tiếp theo
-Chúc mừng bạn đã ép nhỏ dung lượng tài nguyên xuống mức tối đa ở Chương 2! Nhưng trang web vẫn còn 50 bức ảnh và chục script/font cần tải. Nếu quăng tất cả lên mạng tranh giành băng thông cùng 1 lúc, bức ảnh Banner chính vẫn về đích cuối cùng! Chương 3 sẽ dạy bạn **nghệ thuật làm nhạc trưởng điều phối thứ tự tải** — mở màn bằng một cái bẫy ở **Bài 3.1** khiến hàng ngàn trang web tụt thảm hại điểm LCP chỉ vì quá ham `loading="lazy"`!
-:::
+*Ép nhỏ được dung lượng tài nguyên rồi, nhưng trang web vẫn còn hàng chục ảnh và script cần tải. Nếu quăng tất cả lên mạng tranh băng thông cùng lúc, ảnh Hero vẫn có thể về đích muộn — và ngay ở Bài 3.1 có một cái bẫy quen thuộc khiến nhiều site tụt thảm hại điểm LCP chỉ vì quá ham `loading="lazy"`.*
 
 ### Tài liệu tham khảo
 - [Optimize the encoding and transfer size of text-based assets | web.dev](https://web.dev/articles/optimizing-content-efficiency-optimize-encoding-and-transfer)

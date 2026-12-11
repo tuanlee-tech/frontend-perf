@@ -1064,73 +1064,56 @@ html:not(.dark) .streak-pill {
 .sidebar-streak-row {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-start;
   gap: 6px;
   margin-top: 8px;
   flex-wrap: wrap;
 }
-.sidebar-qc-count {
-  font-size: 0.72rem;
-  color: var(--vp-c-text-2);
-  font-weight: 600;
-}
 
-/* Story Containers */
-.vp-doc .warning.custom-block.story-hook {
-  border-left: 4px solid #f59e0b;
-  background: linear-gradient(135deg, rgba(245, 158, 11, 0.1), rgba(249, 115, 22, 0.04));
-  border-color: rgba(245, 158, 11, 0.28);
-  border-left-color: #f59e0b;
+/* Editorial Story Lead & Resolution Containers */
+.vp-doc .story-lead.custom-block {
+  border: 1px solid var(--vp-c-divider);
+  border-left: 3px solid var(--vp-c-brand-1);
+  background: var(--vp-c-bg-soft);
+  color: var(--vp-c-text-1);
 }
-.vp-doc .warning.custom-block.story-hook .custom-block-title {
-  color: #fbbf24;
+.vp-doc .story-lead.custom-block .custom-block-title {
+  color: var(--vp-c-text-1);
   font-size: 0.98rem;
-}
-html:not(.dark) .vp-doc .warning.custom-block.story-hook .custom-block-title {
-  color: #b45309;
+  font-weight: 700;
 }
 
 .vp-doc .tip.custom-block.story-payoff {
-  border-left: 4px solid #10b981;
-  background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(6, 182, 212, 0.04));
-  border-color: rgba(16, 185, 129, 0.28);
+  border-left: 3px solid #10b981;
+  background: rgba(16, 185, 129, 0.06);
+  border-color: rgba(16, 185, 129, 0.24);
   border-left-color: #10b981;
 }
 .vp-doc .tip.custom-block.story-payoff .custom-block-title {
   color: #34d399;
-  font-size: 0.98rem;
+  font-size: 0.96rem;
 }
 html:not(.dark) .vp-doc .tip.custom-block.story-payoff .custom-block-title {
   color: #047857;
-}
-
-.vp-doc .info.custom-block.story-cliffhanger {
-  border-left: 4px solid #6366f1;
-  background: linear-gradient(135deg, rgba(99, 102, 241, 0.1), rgba(59, 130, 246, 0.04));
-  border-color: rgba(99, 102, 241, 0.28);
-  border-left-color: #6366f1;
-}
-.vp-doc .info.custom-block.story-cliffhanger .custom-block-title {
-  color: #a5b4fc;
-}
-html:not(.dark) .vp-doc .info.custom-block.story-cliffhanger .custom-block-title {
-  color: #4338ca;
 }
 
 /* Mid-Lesson QuickCheck */
 .qc-card {
   margin: 22px 0;
   padding: 18px;
-  border-radius: 14px;
-  border: 1px solid rgba(56, 189, 248, 0.3);
+  border-radius: 12px;
+  border: 1px solid var(--vp-c-divider);
+  border-left: 3px solid var(--vp-c-brand-1);
   background: var(--vp-c-bg-soft);
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  transition: border-color 0.2s ease;
 }
 .qc-card.solved {
-  border-color: rgba(16, 185, 129, 0.55);
+  border-color: rgba(16, 185, 129, 0.45);
+  border-left-color: #10b981;
 }
 .qc-card.wrong {
-  border-color: rgba(248, 113, 113, 0.45);
+  border-color: rgba(248, 113, 113, 0.4);
+  border-left-color: #ef4444;
 }
 .qc-head {
   display: flex;
@@ -1145,23 +1128,8 @@ html:not(.dark) .vp-doc .info.custom-block.story-cliffhanger .custom-block-title
   align-items: center;
   flex-wrap: wrap;
   gap: 6px;
-  font-size: 0.8rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
-  color: #38bdf8;
-}
-html:not(.dark) .qc-kicker {
-  color: #0284c7;
-}
-.qc-topic-pill {
-  text-transform: none;
-  letter-spacing: 0;
-  font-size: 0.72rem;
-  padding: 2px 8px;
-  border-radius: 999px;
-  background: var(--vp-c-bg);
-  border: 1px solid var(--vp-c-divider);
+  font-size: 0.84rem;
+  font-weight: 600;
   color: var(--vp-c-text-2);
 }
 .qc-status {
@@ -1399,7 +1367,7 @@ html:not(.dark) .qc-status.err { color: #b91c1c; }
   justify-content: flex-end;
 }
 
-/* Completion Reward & Momentum Bar */
+/* Completion & Momentum Bar */
 .lesson-reward-card {
   margin-bottom: 16px;
   padding: 16px;
@@ -1411,24 +1379,10 @@ html:not(.dark) .qc-status.err { color: #b91c1c; }
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 12px;
-  transition: border-color 0.2s ease, box-shadow 0.25s ease;
+  transition: border-color 0.2s ease;
 }
 .lesson-reward-card.completed {
   border-color: rgba(16, 185, 129, 0.45);
-}
-.lesson-reward-card.celebrating {
-  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.25);
-  animation: fe-reward-pop 0.45s ease;
-}
-@keyframes fe-reward-pop {
-  0% { transform: scale(0.99); }
-  50% { transform: scale(1.01); }
-  100% { transform: scale(1); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .lesson-reward-card.celebrating {
-    animation: none;
-  }
 }
 .lesson-reward-pills {
   display: flex;
@@ -1450,15 +1404,6 @@ html:not(.dark) .qc-status.err { color: #b91c1c; }
 }
 .reward-pill.subtle {
   color: var(--vp-c-text-2);
-}
-.reward-celebration-msg {
-  margin: 8px 0 0 !important;
-  font-size: 0.86rem;
-  font-weight: 600;
-  color: #34d399;
-}
-html:not(.dark) .reward-celebration-msg {
-  color: #047857;
 }
 .lesson-reward-actions {
   display: flex;

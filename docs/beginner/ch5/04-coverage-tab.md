@@ -14,15 +14,10 @@ readingTime: "4 phút"
   <Badge type="info" text="Coverage Tab" /> <Badge type="info" text="Unused Code" /> <Badge type="tip" text="~4 phút đọc" />
 </div>
 
-::: warning Tình huống thực chiến: "Lighthouse bảo file `bundle.js` thừa tới 72%, em xóa phần màu đỏ đi rồi web... sập luôn nút Thanh Toán!"
-*(Tiếp nối mạch ShopFast từ Bài 5.3)* — Thấy Lighthouse báo file `main.js` thừa nhiều mã chưa dùng, một bạn mở tab **Coverage** lên, thấy cả một đoạn code dài bôi **vạch đỏ rực**, liền copy xóa thẳng tay khỏi repo rồi push lên staging. Kết quả là Trang chủ chạy bình thường, nhưng hễ khách bấm nút **"Mở Giỏ hàng"** hoặc **"Áp mã giảm giá"** thì trang báo lỗi chết đứng!
+::: warning Xóa phần code "màu đỏ" mà Coverage Tab báo thừa, web bỗng... chết nút Thanh Toán
+Thấy Lighthouse cảnh báo `main.js` thừa nhiều mã chưa dùng, một lập trình viên mở tab **Coverage**, thấy cả đoạn code dài bị tô **vạch đỏ rực**, liền xóa thẳng tay khỏi repo rồi đưa lên staging. Kết quả là Trang chủ mở bình thường, nhưng hễ khách bấm nút **"Mở Giỏ hàng"** hoặc **"Áp mã giảm giá"** thì trang báo lỗi chết đứng.
 
-**Câu hỏi mở màn:** Vì sao mã quan trọng của Giỏ hàng lại bị Coverage Tab tô đỏ — và phải đọc cột xanh/đỏ thế nào để tối ưu an toàn?
-
-Sau bài này bạn sẽ làm chủ:
-- Cách mở, ghi nhận và đọc **Used Bytes (xanh ngọc/teal)** vs **Unused Bytes (đỏ)** trong **Coverage Tab**.
-- Sự khác biệt tinh tế giữa con số **thô chưa nén** của Coverage Tab với ngưỡng **`> 20 KiB` sau nén** của Lighthouse.
-- Quy tắc phân loại 3 nhóm code "màu đỏ" để biết khi nào **Tách bằng `import()`** vs **Xóa bỏ**.
+*Vì sao code quan trọng của Giỏ hàng lại bị Coverage Tab tô đỏ — và phải đọc màu xanh/đỏ thế nào để không xóa nhầm?*
 :::
 
 ### Mở "Máy X-Quang Mã Thừa" trên DevTools Simulator
@@ -55,16 +50,14 @@ Theo [Chrome DevTools - Coverage](https://developer.chrome.com/docs/devtools/cov
 - **Giới hạn với Dynamic Code & `@media`:** Chunk chưa được tải ở phiên đo sẽ chưa hiện trong bảng Coverage; còn CSS viết cho kích thước màn hình khác (VD: `@media (min-width: 1200px)` khi đang test Mobile) sẽ hiện màu đỏ — đừng xóa nhầm!
 :::
 
-::: tip Giải mã tình huống đầu bài
-Code mở Giỏ hàng và Áp mã giảm giá bị tô **đỏ** đơn giản vì dev mới bấm Reload Trang chủ rồi dừng luôn — chưa hề bấm vào nút Giỏ hàng trong lúc ghi Coverage! Cách làm đúng của kỹ sư: không xóa bừa, mà nhận diện đó là code *Interaction-based* rồi tách thành chunk riêng qua `await import('./cart-modal.js')` (Bài 2.2) để vừa nhẹ Trang chủ, vừa không mất tính năng!
+::: tip Vì sao code Giỏ hàng lại bị tô đỏ?
+Code mở Giỏ hàng và Áp mã giảm giá bị tô **đỏ** chỉ vì mới bấm Reload Trang chủ rồi dừng, chưa hề bấm thử vào nút Giỏ hàng trong lúc ghi Coverage. Cách xử lý chuẩn không phải xóa bừa, mà tách phần đó thành chunk riêng qua `await import('./cart-modal.js')` (Bài 2.2) để vừa nhẹ Trang chủ, vừa giữ nguyên tính năng khi bấm.
 :::
 
-### Thử tay ngay 2 phút
-Mở Coverage Tab trên 1 website tin tức hoặc thương mại điện tử bất kỳ, chạy Reload để ghi coverage. Lọc riêng **CSS** và riêng **JS**, ghi % mã chưa dùng, rồi click vào file JS nặng nhất xem phần vạch đỏ rơi vào nhóm nào trong 3 nhóm trên — sau đó thử bấm mở menu/modal để xem vạch đỏ đổi sang xanh ngay trước mắt!
+### Tự soi mã thừa trên trang thật
+Mở Coverage Tab trên 1 website tin tức hoặc thương mại điện tử bất kỳ, chạy Reload để ghi coverage. Lọc riêng **CSS** và riêng **JS**, ghi % mã chưa dùng, rồi click vào file JS nặng nhất xem phần vạch đỏ rơi vào nhóm nào trong 3 nhóm trên — sau đó thử bấm mở menu/modal để xem vạch đỏ đổi sang xanh ngay trước mắt.
 
-::: info Hé lộ bài tiếp theo
-Bạn đã kiểm tra Mạng (5.1–5.2), Điểm số tổng (5.3) và Mã thừa (5.4). Giờ là mảnh ghép cuối cùng và mạnh nhất của bộ tứ DevTools — chiếc **máy chụp MRI từng mili-giây của trình duyệt: Performance Tab**! Sang **Bài 5.5**, hãy tự tay truy bắt thủ phạm **Long Task (tam giác đỏ)** và **nhảy Layout (hình thoi tím)** trước khi bước vào trận đánh cuối ở **Phòng Lab Capstone ShopFast**!
-:::
+*Mạng (5.1–5.2), điểm tổng (5.3) và mã thừa (5.4) đều đã có công cụ soi. Nhưng khi người dùng bấm lọc sản phẩm khiến giao diện đơ nửa giây hoặc banner bật ra đẩy chữ nhảy, ta cần công cụ cuối cùng mạnh nhất của Chrome DevTools — Performance Tab ở Bài 5.5.*
 
 ### Tài liệu tham khảo
 - [Coverage: Find unused JavaScript and CSS | Chrome DevTools](https://developer.chrome.com/docs/devtools/coverage)

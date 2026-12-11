@@ -14,14 +14,10 @@ readingTime: "5 phút"
   <Badge type="info" text="async" /> <Badge type="info" text="defer" /> <Badge type="info" text="module" /> <Badge type="tip" text="~5 phút đọc" />
 </div>
 
-::: warning Tình huống thực chiến: Bóng ma `ReferenceError` chỉ xuất hiện trên mạng 3G/4G!
-Một đội làm web gắn `<script async>` cho hai file trong `<head>`: `vendor-config.js` (`280 KB`) và `app-plugin.js` (`12 KB`, dùng biến `window.APP_CONFIG` do `vendor-config.js` khởi tạo). Ở văn phòng mạng cáp quang, 10 lần test chạy mượt cả 10. Nhưng vừa đưa lên production, hàng loạt khách hàng mạng 4G yếu bị trắng trang vì lỗi **`Uncaught ReferenceError: APP_CONFIG is not defined`**!
+::: warning Lỗi ReferenceError "thoắt ẩn thoắt hiện" chỉ khi khách dùng mạng 4G yếu
+Một website gắn `<script async>` cho hai file trong `<head>`: `vendor-config.js` (`280 KB`) và `app-plugin.js` (`12 KB`, đọc biến `window.APP_CONFIG` do `vendor-config.js` tạo). Ở văn phòng mạng cáp quang, 10 lần test chạy mượt cả 10. Vừa đưa lên production, hàng loạt khách hàng mạng 4G yếu gặp màn hình trắng vì lỗi `Uncaught ReferenceError: APP_CONFIG is not defined`.
 
-**Câu hỏi mở màn:** Vì sao đổi tốc độ mạng lại làm đảo lộn thứ tự chạy của 2 thẻ `<script async>` — và `defer` hay `type="module"` giải quyết triệt để chuyện này thế nào?
-
-Sau bài này bạn sẽ làm chủ:
-- Trực quan hóa **thời điểm tải**, **thời điểm chạy** và **thứ tự thực thi** giữa `<script>`, `async`, `defer` và `type="module"`.
-- Những cái bẫy ít người biết về `async` làm hại LCP và inline module scripts.
+*Vì sao chỉ đổi tốc độ mạng lại làm đảo lộn thứ tự chạy của 2 thẻ `<script async>`?*
 :::
 
 ### Nhìn tận mắt bằng Hoạt họa 3 Làn Tải Script
@@ -66,16 +62,14 @@ Nhìn vào 3 làn chạy trên sơ đồ, bạn sẽ nhớ suốt đời bản c
 - **ES Module (`type="module"`):** Luôn fetch qua **CORS** (server khác domain cần header `Access-Control-Allow-Origin`) và nếu dùng **Top-Level `await`** có thể làm trễ dây chuyền các module phụ thuộc phía sau.
 :::
 
-::: tip Giải mã tình huống đầu bài
-Trên mạng 4G chậm, file nhỏ `app-plugin.js` (`12 KB`) tải xong trước file nặng `vendor-config.js` (`280 KB`) rất nhiều. Vì cả hai đều gắn `async`, `app-plugin.js` lập tức ngắt Parser để chạy trước khi `window.APP_CONFIG` kịp tồn tại! Chuyển cả hai sang **`defer`** (hoặc gộp sang **`type="module"`**) đảm bảo vừa tải song song từ `<head>`, vừa chạy đúng thứ tự `vendor-config.js → app-plugin.js` sau khi HTML parse xong.
+::: tip Khóa chặt lỗi Race Condition giữa `vendor-config.js` và `app-plugin.js`
+Trên mạng 4G chậm, file nhỏ `app-plugin.js` (`12 KB`) tải xong sớm hơn file `vendor-config.js` (`280 KB`) khá nhiều. Vì cả hai đều gắn `async`, `app-plugin.js` ngắt Parser chạy ngay trước khi `window.APP_CONFIG` kịp tồn tại. Chuyển cả hai sang **`defer`** (hoặc **`type="module"`**) đảm bảo vừa tải song song từ `<head>`, vừa chạy đúng thứ tự `vendor-config.js → app-plugin.js` sau khi HTML parse xong.
 :::
 
-### Thử tay ngay 2 phút
+### Tự tái hiện lỗi Race Condition trên Slow 4G
 Tạo `a.js` (nặng ~300KB, gán `window.APP_CONFIG = { version: 1 }`) và `b.js` (đọc `window.APP_CONFIG.version`). Nhúng cả hai bằng `async` rồi tải trên mạng **Slow 4G** để tận mắt chứng kiến lỗi race condition; sau đó đổi sang `defer` để thấy mọi lần chạy đều ổn định 100%.
 
-::: info Hé lộ bài tiếp theo
-Bạn đã biết cách trì hoãn ảnh dưới trang (`lazy`) và sắp xếp `<script>` (`defer`/`async`). Vậy làm sao đi theo chiều ngược lại: ép trình duyệt **tải trước ngay lập tức** một font chữ hay ảnh Hero bị chôn sâu trong CSS — hoặc chuẩn bị ngầm cho trang kế tiếp trước khi khách kịp bấm? Cẩn thận, dùng sai một chữ `crossorigin` ở **Bài 3.3** có thể khiến trình duyệt... tải trùng file font 2 lần qua mạng!
-:::
+*Điều phối được lúc script tải xong rồi, vậy với những font chữ hoặc ảnh Hero bị chôn sâu trong CSS cần tải sớm hơn nữa thì sao? Hãy cẩn thận: ở Bài 3.3, thiếu đúng một thuộc tính quen thuộc có thể khiến trình duyệt tải trùng file font 2 lần qua mạng.*
 
 ### Tài liệu tham khảo
 - [`<script>` HTML script element | MDN Web Docs](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/script)

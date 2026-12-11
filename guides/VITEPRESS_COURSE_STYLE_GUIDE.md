@@ -111,11 +111,11 @@ Khi người học đọc bài bằng điện thoại (PWA) chưa thể mở Dev
 | **Simulator Hoạt Họa (`<DevToolsSim />`)** | Minh họa thứ tự **trước – sau – song song** theo thời gian thực hoặc giao diện công cụ thật | Giữ nguyên bố cục máy tính trong `.dt-scroll-x` để học viên quen mắt; dùng **Spotlight + Pin đánh số (`①`, `②`)**; mặc định hiển thị frame hoàn tất + nút **`▶ Xem hoạt họa`**; tách milestone label lên rail riêng và stack block song song xuống sub-row để **không bao giờ đè chữ lên nhau** |
 | **Zoom ảnh (`medium-zoom`)** | Ảnh chụp màn hình hoặc sơ đồ lớn cần soi chi tiết trên điện thoại | Tránh đặt class `.no-zoom` cho ảnh minh họa bài học |
 
-### 5.1. Kiến trúc Nhịp "Dopamine Wave" giữ động lực đọc trọn bài
-Mỗi bài giảng áp dụng nhịp 3 đỉnh cảm xúc tự động đồng bộ vào Checkpoint v2:
-1. **Đầu bài (`::: warning Tình huống thực chiến: ...` → class `.story-hook`):** Án lệ thực tế 3–5 dòng tạo *curiosity gap* + câu hỏi mở màn trước khi giảng lý thuyết.
-2. **Giữa bài (`<QuickCheck id="chX_lY" />`):** Thẻ trắc nghiệm phản trực giác 10 giây kéo lại tập trung sau 2–3 phút đọc cơ chế, kèm giải thích *"Aha!"* tức thì.
-3. **Cuối bài (`::: tip Giải mã tình huống` + `<LessonMiniFlashcard />` + `::: info Hé lộ bài tiếp theo` + Streak Reward):** Khép vòng lặp án lệ, ôn 1 thẻ Flashcard chốt bài và tạo lực hút chuyển tiếp sang bài kế tiếp.
+### 5.1. Nguyên tắc "Invisible Design" — Cuốn hút Tự nhiên, Không lộ Khuôn mẫu
+Thiết kế bài học theo nhịp 3 điểm chạm nhưng **giấu kín cơ chế sư phạm khỏi mặt chữ nhìn thấy của người học**:
+1. **Mở đầu tự sự (`::: warning <Tên vụ việc cụ thể>` → class `.story-lead` trên bài học):** Dùng màu trung tính thanh lịch, tiêu đề là chính câu chuyện thật (tránh tiền tố lộ liễu như `Tình huống thực chiến:`, `Câu hỏi mở màn:`, `Sau bài này bạn sẽ làm chủ:`), kết bằng một câu hỏi bỏ ngỏ tự nhiên.
+2. **Câu hỏi chen giữa mạch đọc (`<QuickCheck id="chX_lY" />`):** Dùng dòng dẫn đời thường xoay vòng theo ngữ cảnh (*"Nếu gặp ca này ở dự án thật"*, *"Bạn đoán chuyện gì xảy ra?"*), tránh nhãn game (`10 giây`, `Thử đoán nhanh`) và tránh lặp từ `Aha!` trong lời giải.
+3. **Khép vòng lặp & Chuyển mạch tinh tế (`::: tip <Tiêu đề gắn với vụ việc>` + `<LessonMiniFlashcard />` + câu nối in nghiêng):** Đổi tên thẻ ôn tập thành `Ôn nhanh 1 ý cốt lõi`, thay hộp `Hé lộ bài tiếp theo` bằng 1–2 câu văn in nghiêng tự nhiên dẫn sang bài kế tiếp.
 
 ---
 

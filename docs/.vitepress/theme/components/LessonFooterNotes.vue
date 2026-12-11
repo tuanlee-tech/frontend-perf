@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, ref } from 'vue'
+import { computed } from 'vue'
 import { useData, withBase } from 'vitepress'
 import { Download, CheckCircle2, Circle, NotebookPen, Flame, ArrowRight, Trophy } from 'lucide-vue-next'
 import { getCourseById } from '../../data/courses'
@@ -47,28 +47,6 @@ const nextTarget = computed(() => {
   }
 })
 
-const showCelebration = ref(false)
-let celebrationTimer: ReturnType<typeof setTimeout> | undefined
-
-onBeforeUnmount(() => {
-  if (celebrationTimer) clearTimeout(celebrationTimer)
-})
-
-function handleToggleComplete() {
-  if (!lessonId.value) return
-  const wasDone = isLessonCompleted(lessonId.value)
-  toggleLessonComplete(lessonId.value)
-  if (!wasDone) {
-    showCelebration.value = true
-    if (celebrationTimer) clearTimeout(celebrationTimer)
-    celebrationTimer = setTimeout(() => {
-      showCelebration.value = false
-    }, 3500)
-  } else {
-    showCelebration.value = false
-  }
-}
-
 const noteText = computed({
   get: () => (lessonId.value ? getLessonNote(lessonId.value) : ''),
   set: (val: string) => {
@@ -93,33 +71,23 @@ function downloadNotes() {
   <div v-if="lessonId" class="lesson-notes-section">
     <LessonMiniFlashcard :lesson-id="lessonId" :course-id="courseId" />
 
-    <div class="lesson-reward-card" :class="{ celebrating: showCelebration, completed: done }">
+    <div class="lesson-reward-card" :class="{ completed: done }">
       <div class="lesson-reward-meta">
         <div class="lesson-reward-pills">
           <span v-if="chapterProgress" class="reward-pill">
             <Trophy v-if="chapterProgress.isChapterComplete" :size="14" />
             <span>
-              {{ chapterProgress.chapterTitle }}: {{ chapterProgress.completed }}/{{ chapterProgress.total }} bài
+              {{ chapterProgress.chapterTitle }} · {{ chapterProgress.completed }}/{{ chapterProgress.total }}
             </span>
           </span>
           <span v-if="(stats.currentStreak ?? 0) > 0" class="streak-pill">
             <Flame :size="14" />
-            <span>Chuỗi {{ stats.currentStreak }} ngày</span>
+            <span>{{ stats.currentStreak }} ngày</span>
           </span>
           <span class="reward-pill subtle">
-            Tổng tiến độ: {{ stats.completedLessons }}/{{ stats.totalLessons }} ({{ stats.lessonsPercent }}%)
+            {{ stats.completedLessons }}/{{ stats.totalLessons }} bài ({{ stats.lessonsPercent }}%)
           </span>
         </div>
-
-        <p v-if="showCelebration" class="reward-celebration-msg">
-          <template v-if="chapterProgress?.isChapterComplete">
-            Tuyệt vời! Bạn đã chinh phục trọn vẹn {{ chapterProgress.chapterTitle }}!
-          </template>
-          <template v-else>
-            Đã ghi nhận mốc mới: {{ stats.completedLessons }}/{{ stats.totalLessons }} bài
-            <template v-if="(stats.currentStreak ?? 0) > 0"> • Chuỗi {{ stats.currentStreak }} ngày liên tiếp</template>!
-          </template>
-        </p>
       </div>
 
       <div class="lesson-reward-actions">
@@ -127,11 +95,11 @@ function downloadNotes() {
           type="button"
           class="fe-btn-complete"
           :class="{ done }"
-          @click="handleToggleComplete"
+          @click="toggleLessonComplete(lessonId)"
         >
           <CheckCircle2 v-if="done" :size="16" />
           <Circle v-else :size="16" />
-          <span>{{ done ? 'Đã hoàn thành bài này' : 'Đánh dấu hoàn thành bài' }}</span>
+          <span>{{ done ? 'Đã hoàn thành' : 'Hoàn thành bài' }}</span>
         </button>
         <a v-if="nextTarget" class="fe-btn primary" :href="nextTarget.href" :title="nextTarget.sub">
           <span>{{ nextTarget.label }}</span>

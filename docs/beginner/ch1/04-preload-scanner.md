@@ -14,15 +14,10 @@ readingTime: "5 phút"
   <Badge type="info" text="Preload Scanner" /> <Badge type="info" text="LCP" /> <Badge type="tip" text="~5 phút đọc" />
 </div>
 
-::: warning Tình huống thực chiến: Bức ảnh Banner đẹp lung linh nhưng LCP chậm gần 2 giây
-*(Tiếp nối mạch ShopFast từ Bài 1.3)* — Khi mở Network Waterfall của ShopFast, bạn thấy một cảnh tượng kỳ lạ: cả trang HTML đã tải về từ giây `0.2s`, nhưng bức ảnh banner chính (`hero.webp`) mãi tới **giây `1.6s`** mới bắt đầu gửi request đi tải! Soi code hóa ra ảnh không viết bằng thẻ `<img>`, mà nhét gọn trong CSS `background-image` của một thẻ `<div>` (hoặc bọc sau `data-src` của thư viện cũ).
+::: warning Bức ảnh Banner đã có sẵn trên server nhưng mãi tới giây 1.6s mới chịu tải
+Khi mở Network Waterfall của một trang thương mại điện tử, có một cảnh tượng khá lạ: file HTML tải xong từ giây `0.2s`, nhưng bức ảnh banner chính (`hero.webp`) mãi tới giây `1.6s` mới bắt đầu gửi request đi tải. Mở code ra kiểm tra, bức ảnh không viết bằng thẻ `<img>`, mà được gắn qua CSS `background-image` của một thẻ `<div>` (hoặc giấu sau thuộc tính `data-src` của thư viện lazy-load cũ).
 
-**Câu hỏi mở màn:** Vì sao chỉ đổi từ CSS `background-image` sang thẻ `<img>` viết thẳng trong HTML lại kéo bức ảnh lên tải sớm ngay từ giây `0.2s`?
-
-Sau bài này bạn sẽ làm chủ:
-- Cơ chế "trợ lý chạy trước" mang tên **Preload Scanner (Speculative Parser)**.
-- **4 sai lầm phổ biến** khiến lập trình viên vô tình che mắt Preload Scanner và làm tụt **Discoverability**.
-- Quan sát trực tiếp Waterfall tải sớm vs tải trễ trên **DevTools Simulator**.
+*Vì sao chỉ đổi từ CSS `background-image` sang thẻ `<img>` viết thẳng trong HTML lại kéo bức ảnh lên tải sớm ngay từ giây `0.2s`?*
 :::
 
 ### "Trợ lý siêu tốc" trong trình duyệt & 4 cái bẫy che mắt nó
@@ -66,16 +61,14 @@ Thực tế bộ quét trong Chrome (`HTMLPreloadScanner`) chạy chủ động 
 - **Khi nào dùng mẹo cứu nguy?** Nếu thiết kế bắt buộc dùng CSS `background-image` cho ảnh Hero (hoặc ảnh LCP render muộn), hãy đặt `<link rel="preload" as="image" href="/images/hero.webp" fetchpriority="high">` trong `<head>` (sẽ học kỹ ở Bài 3.3).
 - **Lỗi tránh gặp:** Chèn các `<script>` cốt lõi bằng `document.head.appendChild(script)` — Preload Scanner sẽ bỏ qua nó hoàn toàn.
 
-::: tip Giải mã tình huống đầu bài
-Trên ShopFast, đặt ảnh `hero.webp` trong `style.css` (`background-image`) hoặc sau `data-src` đã "bịt mắt" Preload Scanner! Trình duyệt buộc phải tải xong CSS và tính Style thì mới biết tới sự tồn tại của `hero.webp` ở giây `1.6s`. Đổi sang `<img src="/images/hero.webp" fetchpriority="high">` ngay trong HTML cho phép Preload Scanner phát hiện ảnh ngay từ giây `0.2s` và kéo tụt LCP!
+::: tip Vì sao `hero.webp` bị giam tới giây 1.6s mới tải?
+Đặt ảnh `hero.webp` trong `style.css` (`background-image`) hoặc sau `data-src` đã vô tình che mắt **Preload Scanner**. Trình duyệt buộc phải tải xong CSS và tính Style thì mới phát hiện ra `hero.webp` ở giây `1.6s`. Đổi sang `<img src="/images/hero.webp" fetchpriority="high">` ngay trong HTML giúp Preload Scanner nhìn thấy và tải ảnh ngay từ giây `0.2s`, kéo LCP giảm rõ rệt.
 :::
 
-### Thử tay ngay 2 phút
+### Tự kiểm chứng trong `perf-lab`
 Tạo 2 bản demo trong `perf-lab`: Bản A hiển thị ảnh 500KB qua `background-image` trong `style.css`; Bản B hiển thị đúng ảnh đó qua thẻ `<img src="...">` trong HTML. Bật Network Throttling **Slow 4G** và so sánh cột **Start Time** của bức ảnh ở 2 bản.
 
-::: info Hé lộ bài tiếp theo
-Ở các bài diễn đàn Frontend, bạn chắc chắn đã nghe những câu "chân lý truyền miệng" như: *Luôn đặt JS cuối `<body>`* hay *Inline hết CSS để giảm HTTP Request*. Nhưng ở trình duyệt hiện đại HTTP/2–HTTP/3 + Preload Scanner, đâu là lời khuyên vẫn chuẩn, đâu là "thuốc độc"? **Bài 1.5** sẽ đập tan những hiểu lầm 10 năm tuổi đó!
-:::
+*Quanh các thẻ `<script>` và CSS trong `<head>`, hẳn bạn từng nghe nhiều lời khuyên truyền miệng như "luôn đặt JS cuối body" hay "inline hết CSS cho đỡ tốn HTTP request". Ở trình duyệt hiện đại, đâu là lời khuyên vẫn đúng và đâu là thứ phản tác dụng? Mình cùng mổ xẻ ở Bài 1.5.*
 
 ### Tài liệu tham khảo
 - [Don't fight the browser preload scanner | web.dev](https://web.dev/articles/preload-scanner)

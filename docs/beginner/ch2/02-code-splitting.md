@@ -14,15 +14,10 @@ readingTime: "6 phút"
   <Badge type="info" text="Code Splitting" /> <Badge type="info" text="Bundle" /> <Badge type="tip" text="~6 phút đọc" />
 </div>
 
-::: warning Tình huống thực chiến: Khách chỉ xem Trang chủ, tại sao phải tải cả trang... Xuất Báo Cáo Admin?
-Một ứng dụng React/Vite lớn lên tới 25 màn hình, đội dev đóng gói toàn bộ vào một `bundle.js` nặng `1.5 MB`. Kết quả là một khách hàng mới chỉ vào đọc bài giới thiệu ở Trang chủ đã phải tải cả code của trang Thanh toán, Cài đặt, Trình chỉnh sửa văn bản và thư viện biểu đồ Admin. Sau đó có bạn sửa lại bằng cách... tách nhỏ thành **140 file chunk bé tí 2KB**, làm trình duyệt tải lắt nhắt còn tệ hơn!
+::: warning Khách chỉ xem Trang chủ, tại sao phải tải cả trang Xuất Báo Cáo Admin?
+Một ứng dụng React/Vite lớn có 25 màn hình nhưng đóng gói toàn bộ vào một file `bundle.js` duy nhất nặng `1.5 MB`. Kết quả là người dùng mới vào đọc Trang chủ đã bị ép tải cả code của trang Thanh toán, Cài đặt và thư viện biểu đồ Admin. Sau đó một thành viên sửa lại bằng cách... tách nhỏ thành **140 file chunk bé tí 2KB**, làm trình duyệt tải lắt nhắt còn tệ hơn.
 
-**Câu hỏi mở màn:** Làm sao chia nhỏ `bundle.js` 1.5MB một cách "đúng liều lượng" để trang đầu siêu nhẹ mà không dính bẫy chia vụn?
-
-Sau bài này bạn sẽ làm chủ:
-- Bản chất **Code Splitting**, **Bundle vs. Chunk** và cơ chế **Dynamic `import()`**.
-- **3 chiến lược tách mã** từ an toàn nhất đến tinh vi nhất (Route, Component/Interaction, Vendor).
-- Cách nhìn trực tiếp sự khác biệt trên **DevTools Simulator** và cấu hình chuẩn Vite/React.
+*Làm sao chia nhỏ `bundle.js` 1.5MB một cách "vừa đủ" để trang đầu siêu nhẹ mà không dính bẫy chia vụn?*
 :::
 
 ### Quan sát DevTools Simulator & Cơ chế của Dynamic `import()`
@@ -130,16 +125,14 @@ export default {
 - **Lưu ý Vite 8+ (2026):** Vite 8 chuyển sang bundler **Rolldown** (ưu tiên `rolldownOptions` / `codeSplitting`, vẫn tương thích `rollupOptions`). Ngoài ra, nếu `chart.js` chỉ được gọi qua dynamic `import()`, bundler tự tách chunk mà không cần khai báo thủ công trong `manualChunks`.
 :::
 
-::: tip Giải mã tình huống đầu bài
-Để sửa đống `1.5 MB` mà không dính bẫy `140` chunks vụn: giữ các UI component nhẹ trong gói route chính, tách theo **Route** (`/home`, `/checkout`, `/admin`) và chỉ dùng **Dynamic `import()`** cho các tính năng nặng hiếm bấm như Xuất Báo Cáo hay Biểu đồ Admin!
+::: tip Chia sao cho gọn khối 1.5 MB mà không đẻ ra 140 chunks?
+Giữ các UI component nhẹ trong gói route chính, tách theo **Route** (`/home`, `/checkout`, `/admin`) và chỉ dùng **Dynamic `import()`** cho những tính năng nặng hiếm bấm như Xuất Báo Cáo hay Biểu đồ Admin — thay vì tách từng component vài KB rời rạc.
 :::
 
-### Thử tay ngay 2 phút
+### Tự kiểm chứng với Dynamic Import
 Trong `perf-lab`, tạo `src/heavy-module.js` chứa một mảng dữ liệu lớn và gắn vào nút bấm qua `await import('./heavy-module.js')`. Chạy `npm run build && npm run preview`, mở Network Tab và xác nhận file chunk chỉ xuất hiện **đúng lúc bạn bấm nút**.
 
-::: info Hé lộ bài tiếp theo
-Code Splitting chỉ tách những thứ ta *chủ động hẹn giờ* tải sau. Thế còn hàng trăm hàm tiện ích trong thư viện bạn cài về nhưng **chẳng bao giờ gọi tới** (mã chết — Dead Code)? Làm sao để bundler tự động "rung cho rụng sạch" ngay lúc build — và vì sao một file `index.js` quen thuộc lại hay vô tình phá hỏng phép màu này? Xem ngay **Bài 2.3: Tree Shaking**!
-:::
+*Code Splitting chỉ tách những thứ ta chủ động hẹn tải sau. Thế còn hàng trăm hàm tiện ích trong thư viện bạn cài về nhưng không bao giờ gọi tới — vì sao đôi khi một file `index.js` quen thuộc lại vô tình ngăn bundler xóa bỏ chúng ở Bài 2.3?*
 
 ### Tài liệu tham khảo
 - [Reduce JavaScript payloads with code splitting | web.dev](https://web.dev/articles/reduce-javascript-payloads-with-code-splitting)

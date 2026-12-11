@@ -14,15 +14,10 @@ readingTime: "5 phút"
   <Badge type="info" text="Lazy Loading" /> <Badge type="info" text="LCP" /> <Badge type="info" text="CLS" /> <Badge type="tip" text="~5 phút đọc" />
 </div>
 
-::: warning Tình huống thực chiến: "Sáng tạo" component SmartImage gắn cứng loading="lazy" và thảm họa LCP
-Một dev cẩn thận tạo component `<SmartImage>` dùng chung cho toàn bộ website tin tức, bên trong gắn mặc định `loading="lazy"` với suy nghĩ *"tối ưu mọi ảnh luôn cho gọn"*. Ngày hôm sau, điểm **LCP** trên PageSpeed Insights rớt thê thảm từ `1.9s` xuống `3.4s`! Tệ hơn, khi người dùng cuộn xuống bài viết có gắn YouTube embed hoặc ảnh chưa đặt kích thước, chữ nghĩa nhảy loạn xạ làm **CLS** nhảy lên `0.28`.
+::: warning Gắn `loading="lazy"` cho mọi ảnh làm LCP rớt từ 1.9s xuống 3.4s
+Một kỹ sư tạo component `SmartImage` dùng chung cho toàn bộ website tin tức và gắn mặc định `loading="lazy"` lên mọi thẻ ảnh. Ngày hôm sau, điểm **LCP** trên PageSpeed Insights rớt thẳng từ `1.9s` xuống `3.4s`. Tệ hơn, khi người dùng cuộn xuống bài viết có gắn YouTube embed hoặc ảnh chưa đặt kích thước, chữ nghĩa nhảy loạn xạ làm **CLS** vọt lên `0.28`.
 
-**Câu hỏi mở màn:** Tại sao một thuộc tính sinh ra để *tăng tốc* (`loading="lazy"`) lại phá nát điểm LCP của ảnh đầu trang?
-
-Sau bài này bạn sẽ làm chủ:
-- Ranh giới sống còn giữa **Above-the-fold** (cần tải ngay) vs **Below-the-fold** (`loading="lazy"`).
-- Kỹ thuật phòng chống nhảy khung (**CLS**) khi lazy-load ảnh/iframe.
-- **Facade Pattern (Mẫu mặt nạ)** giúp nhúng YouTube/Maps/Chat mà không gánh hàng trăm KB JS lúc tải trang.
+*Vì sao một thuộc tính sinh ra để tăng tốc tải trang lại phá hỏng điểm LCP của ảnh đầu trang?*
 :::
 
 ### Quan sát trên DevTools Simulator & Cơ chế của `loading="lazy"`
@@ -91,16 +86,14 @@ Dữ liệu thực tế của Google trên Chrome Android (4G) chứng minh sứ
 - **Tương thích `fetchpriority` & `decoding`:** `fetchpriority` đã đạt chuẩn **Baseline** trên mọi trình duyệt lớn (Chrome 102+, Safari 17.2+, Firefox 132+). Còn `decoding="async"` nên ưu tiên cho ảnh below-the-fold; tránh gắn tùy tiện lên ảnh LCP nếu thấy hiện tượng nhấp nháy khung hình trắng lúc mới vẽ.
 :::
 
-::: tip Giải mã tình huống đầu bài
-Component `<SmartImage>` gắn cứng `loading="lazy"` đã vô tình biến chính ảnh Hero LCP đầu trang thành nạn nhân — Preload Scanner bỏ qua nó và buộc trình duyệt chờ xong CSSOM + Layout mới đi tải! Hãy tách prop `priority` (gắn `fetchpriority="high"` và bỏ `loading="lazy"` cho vùng Above-the-fold), giữ đủ `width`/`height` chống CLS, và bọc YouTube embed bằng Facade Pattern.
+::: tip Vì sao component SmartImage làm tụt LCP?
+Component `SmartImage` gắn cứng `loading="lazy"` đã gạt chính ảnh Hero LCP đầu trang ra khỏi Preload Scanner — buộc trình duyệt chờ xong CSSOM và Layout mới đi tải ảnh. Hãy tách riêng ảnh Above-the-fold (`fetchpriority="high"`, không `loading="lazy"`), giữ đủ `width`/`height` chống CLS, và bọc YouTube embed bằng Facade Pattern.
 :::
 
-### Thử tay ngay 2 phút
+### Tự kiểm chứng trong Network Tab
 Tạo trang HTML gồm 1 ảnh Hero ở đầu trang và 15 ảnh lớn bên dưới (cách nhau đủ chiều cao màn hình). Chỉ gắn `loading="lazy"` cho 15 ảnh dưới, mở Chrome DevTools → **Network Tab** (lọc `Img`) và quan sát các request ảnh chỉ bắn lên đúng lúc bạn cuộn xuống gần tới nơi.
 
-::: info Hé lộ bài tiếp theo
-Quản lý xong đống hình ảnh nặng nề, ta chuyển sang điều phối các file JavaScript ngoài. Chắc hẳn bạn từng nghe `async` và `defer` — nhưng tại sao gắn nhầm `async` cho 2 script có phụ thuộc lại tạo ra **lỗi Race Condition lúc chạy được, lúc chết** cực kỳ khó tái hiện ở máy dev? Xem ngay hoạt họa 3 làn song song ở **Bài 3.2**!
-:::
+*Sắp xếp xong đống hình ảnh, ta chuyển sang điều phối các thẻ `<script>` ngoài. Tại sao gắn nhầm `async` cho 2 script phụ thuộc lẫn nhau lại tạo ra lỗi Race Condition lúc chạy được, lúc chết tùy tốc độ mạng ở Bài 3.2?*
 
 ### Tài liệu tham khảo
 - [Lazy load images and `<iframe>` elements | web.dev](https://web.dev/learn/performance/lazy-load-images-and-iframe-elements)

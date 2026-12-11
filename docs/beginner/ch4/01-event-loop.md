@@ -14,15 +14,10 @@ readingTime: "6 phút"
   <Badge type="info" text="Event Loop" /> <Badge type="info" text="INP" /> <Badge type="tip" text="~6 phút đọc" />
 </div>
 
-::: warning Tình huống thực chiến: "Em bật `spinner.style.display = 'block'` rồi mà sao khách bấm nút vẫn... không thấy xoay?"
-Trên trang giỏ hàng **ShopFast**, khi khách bấm nút "Áp dụng mã giảm giá" (chạy lọc 30.000 mã/sản phẩm trong ~800ms), dev đã cẩn thận bật `spinner.style.display = 'block'` ngay dòng đầu tiên trong `click` listener. Thế nhưng thực tế khi bấm, màn hình **đơ cứng 800ms rồi spinner mới nháy lên đúng lúc xong việc**! Còn một đồng nghiệp khác dùng `Promise.resolve().then(...)` để "chạy bất đồng bộ cho đỡ đơ", kết quả tab Chrome lại... treo cứng luôn!
+::: warning "Đã bật `spinner.style.display = 'block'` rồi mà bấm nút vẫn không thấy xoay?"
+Trên trang giỏ hàng, khi khách bấm nút "Áp dụng mã giảm giá" (chạy lọc 30.000 mã trong ~800ms), lập trình viên đã cẩn thận bật `spinner.style.display = 'block'` ngay dòng đầu tiên của `click` listener. Thế nhưng thực tế khi bấm, màn hình đứng im suốt 800ms rồi spinner mới nháy lên đúng lúc xong việc. Một đồng nghiệp khác thử dùng `Promise.resolve().then(...)` để "chạy bất đồng bộ cho đỡ đơ", kết quả tab Chrome lại treo cứng luôn.
 
-**Câu hỏi mở màn:** Vì sao cập nhật DOM xong vẫn không hiện ra màn hình ngay, và `Promise` chạy bất đồng bộ tại sao vẫn khóa cứng giao diện?
-
-Sau bài này bạn sẽ làm chủ:
-- Mô hình đơn luồng (**Main Thread**, **Call Stack**, nguyên tắc **Run-to-completion**) và sơ đồ **Event Loop**.
-- Thứ tự ưu tiên giữa **Task (Macrotask) Queue**, **Microtask Queue** và **Rendering Pipeline** (`rAF → Style → Layout → Paint → Composite`).
-- Cách cứu spinner bằng `nextPaint()` và lý do vòng lặp Microtask treo cứng trình duyệt.
+*Vì sao sửa DOM xong vẫn chưa hiện ra màn hình ngay, và `Promise` tại sao vẫn khóa cứng giao diện?*
 :::
 
 ### Bản đồ Phòng máy Trình duyệt & Nhịp quay của Event Loop
@@ -97,16 +92,14 @@ button.addEventListener('click', async () => {
 
 - **Lỗi hay gặp:** Nghĩ `Promise` / `async-await` là "đa luồng" (thực ra vẫn chạy 100% trên Main Thread); hoặc dùng `setInterval(animate, 16)` thay cho `requestAnimationFrame` khiến lệch nhịp vsync và chạy ngầm tốn pin lúc tab ẩn.
 
-::: tip Giải mã tình huống đầu bài
-Trên ShopFast, gắn `spinner.style.display = 'block'` mới chỉ sửa DOM trong Call Stack hiện tại; hàm lọc `800ms` chạy ngay sau đó giữ chặt Main Thread theo luật **Run-to-completion** nên Event Loop không thể tới bước Render để vẽ spinner! Nhường 1 nhịp bằng `await nextPaint()` giúp spinner hiện ra tức thì — còn đồng nghiệp đệ quy `Promise.resolve().then(...)` đã vắt kiệt Event Loop bằng Microtask khiến bước vẽ bị khóa vĩnh viễn!
+::: tip Vì sao Spinner đứng hình 800ms và `Promise` lại làm treo tab?
+Gắn `spinner.style.display = 'block'` mới chỉ sửa DOM trong Call Stack hiện tại; hàm lọc `800ms` chạy ngay sau đó giữ chặt Main Thread theo luật **Run-to-completion** nên Event Loop không tới được bước Render để vẽ spinner. Nhường một nhịp bằng `await nextPaint()` giúp spinner hiện ra tức thì — còn đệ quy `Promise.resolve().then(...)` đã vắt kiệt Event Loop bằng Microtask khiến bước vẽ bị khóa vĩnh viễn.
 :::
 
-### Thử tay ngay 2 phút
+### Tự kiểm chứng trong `perf-lab`
 Chạy đoạn code `spinner.style.display = 'block'` kèm vòng lặp bận `while (performance.now() - start < 800) {}` trong `perf-lab`. So sánh sự khác biệt rõ rệt trên màn hình giữa phiên bản đồng bộ và phiên bản có `await nextPaint()`.
 
-::: info Hé lộ bài tiếp theo
-`nextPaint()` mới chỉ giúp spinner kịp hiện ra trước khi đứng hình — chứ lúc hàm `800ms` chạy thì trang vẫn bị đơ không bấm hủy được! Làm sao để vừa chạy tác vụ nặng, vừa giữ ô tìm kiếm hay nút Hủy trên ShopFast phản hồi mượt dưới 50ms ở **mọi mili-giây**? Hãy mở khóa `scheduler.yield()` và **Web Workers** ở **Bài 4.2**!
-:::
+*`nextPaint()` mới chỉ giúp spinner kịp hiện trước khi đứng hình — chứ lúc hàm `800ms` chạy thì trang vẫn đơ không bấm hủy được. Bài 4.2 sẽ chỉ cách chia nhỏ tác vụ hoặc đẩy việc nặng sang luồng nền để giao diện luôn mượt dưới 50ms.*
 
 ### Tài liệu tham khảo
 - [JavaScript execution model | MDN Web Docs](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Execution_model)

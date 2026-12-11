@@ -52,7 +52,7 @@ function stepCard(delta: number) {
     <div class="mini-fc-head">
       <div class="mini-fc-title">
         <Layers :size="15" />
-        <span>Flashcard chốt bài</span>
+        <span>Ôn nhanh 1 ý cốt lõi</span>
         <span v-if="cards.length > 1" class="mini-fc-counter">
           Thẻ {{ cardIndex + 1 }}/{{ cards.length }}
         </span>
@@ -81,13 +81,12 @@ function stepCard(delta: number) {
     </div>
 
     <button type="button" class="mini-fc-stage" :class="{ flipped }" @click="flipCard">
-      <span class="mini-fc-side-tag">{{ flipped ? 'ĐÁP ÁN CỐT LÕI' : 'CÂU HỎI TỰ KIỂM TRA' }}</span>
       <span :class="flipped ? 'mini-fc-a' : 'mini-fc-q'">
         {{ flipped ? currentCard.a : currentCard.q }}
       </span>
       <span class="mini-fc-hint">
         <RotateCw :size="13" />
-        <span>{{ flipped ? 'Chạm để quay lại câu hỏi' : 'Chạm để lật xem đáp án' }}</span>
+        <span>{{ flipped ? 'Chạm để quay lại' : 'Chạm để xem đáp án' }}</span>
       </span>
     </button>
 
@@ -99,7 +98,7 @@ function stepCard(delta: number) {
         @click="toggleFlashcardMastered(currentCard.id)"
       >
         <CheckCircle2 :size="15" />
-        <span>{{ mastered ? 'Đã nhớ thẻ này (đã đồng bộ)' : 'Đánh dấu đã nhớ thẻ này' }}</span>
+        <span>{{ mastered ? 'Đã nhớ' : 'Đánh dấu đã nhớ' }}</span>
       </button>
     </div>
   </section>

@@ -14,14 +14,10 @@ readingTime: "4 phút"
   <Badge type="info" text="Best Practices" /> <Badge type="info" text="CRP" /> <Badge type="tip" text="~4 phút đọc" />
 </div>
 
-::: warning Tình huống thực chiến: Cuộc tranh luận nảy lửa trong buổi Code Review
-Trong buổi review PR, đồng nghiệp Senior gợi ý inline toàn bộ `120KB` CSS vào `<head>` để *"giảm bớt 1 HTTP request"*, còn một bạn khác bảo *"cứ gắn `async` cho mọi `<script>` là web tự động nhanh"* và *"quăng script cuối `<body>` khỏi cần `defer`"*. Cả team chia phe tranh cãi vì ai cũng từng đọc mấy câu này trên blog từ nhiều năm trước!
+::: warning Cuộc tranh luận quen thuộc trong buổi Code Review
+Trong buổi review PR, đồng nghiệp gợi ý inline toàn bộ `120KB` CSS vào `<head>` để *"giảm bớt 1 HTTP request"*, còn một bạn khác bảo *"cứ gắn `async` cho mọi `<script>` là web tự động nhanh"* và *"quăng script cuối `<body>` khỏi cần `defer`"*. Cả nhóm tranh cãi khá lâu vì ai cũng từng đọc những lời khuyên này trên blog từ nhiều năm trước.
 
-**Câu hỏi mở màn:** Trong 4 lời khuyên truyền miệng kinh điển về HTML/CSS/JS đó, câu nào vẫn còn đúng và câu nào đã trở thành bẫy hiệu năng thời hiện đại?
-
-Sau bài này bạn sẽ làm chủ:
-- Khả năng "giải ảo" **4 lời khuyên truyền miệng** bằng bản chất CRP & HTTP/2–HTTP/3.
-- Bảng ra quyết định chuẩn mực đặt `<link>`, `<script>` và `<style>` trong mọi dự án hiện đại.
+*Trong các lời khuyên truyền miệng kinh điển về HTML/CSS/JS đó, câu nào vẫn còn đúng và câu nào đã lỗi thời trên trình duyệt hiện đại?*
 :::
 
 ### Mổ xẻ 4 lời khuyên kinh điển bằng lăng kính Browser Internals
@@ -56,16 +52,14 @@ Script `async` tải song song, nhưng **nếu tải xong giữa lúc HTML vẫn
 - **Về `<link rel="stylesheet">` trong `<body>`:** Dù đặt CSS chính ở `<head>` vẫn là chuẩn mực, các trình duyệt hiện đại cho phép framework (như React 19 Streaming SSR) đặt CSS riêng của một section dưới trang ngay trước section đó trong `<body>` mà không gây FOUC cho phần đầu trang.
 :::
 
-::: tip Giải mã tình huống đầu bài
-Trong buổi Code Review đó, bạn có thể phản biện thuyết phục dựa trên cơ chế thật: (1) Không inline cả `120KB` CSS vì phá hỏng browser cache giữa các trang; (2) Dùng `<script defer>` hoặc `type="module"` trong `<head>` thay vì đẩy xuống cuối `<body>`; (3) Chỉ dùng `async` cho script độc lập như Analytics chứ tuyệt đối không gắn bừa cho toàn bộ bundle ứng dụng!
+::: tip Chốt lại buổi Code Review bằng cơ chế thật
+Bạn có thể phản biện gọn gàng dựa trên cách trình duyệt vận hành: (1) Không inline cả `120KB` CSS vì phá hỏng browser cache giữa các trang; (2) Dùng `<script defer>` hoặc `type="module"` trong `<head>` thay vì đẩy xuống cuối `<body>`; (3) Chỉ dùng `async` cho script độc lập như Analytics, không gắn đại trà lên bundle ứng dụng.
 :::
 
-### Thử tay ngay 2 phút
-Mở `View Page Source` của một website bất kỳ hoặc file `index.html` dự án bạn đang làm, phân loại toàn bộ `<link>` và `<script>` trong `<head>` theo bảng trên rồi đề xuất phương án tối ưu lại.
+### Kiểm tra lại file `index.html` dự án của bạn
+Mở `View Page Source` của một website bất kỳ hoặc file `index.html` dự án bạn đang làm, phân loại toàn bộ `<link>` và `<script>` trong `<head>` theo bảng trên rồi thử đề xuất phương án tối ưu lại.
 
-::: info Hé lộ bài tiếp theo
-Bạn vừa gom đủ mọi mảnh ghép của Chương 1: CRP, CSS, JS, Preload Scanner và các best practices. Nhưng khi đối diện một trang web hỗn loạn hàng chục nút thắt cùng lúc, ta nên sửa cái nào trước? Sang **Bài 1.6**, hãy ghép chúng thành một **hệ thống 3 đòn bẩy** dẫn đường cho cả 4 chương còn lại!
-:::
+*Nắm được từng kỹ thuật riêng lẻ của Chương 1 rồi, nhưng khi đối diện một trang web có cả chục nút thắt cùng lúc, ta nên chạm vào cái nào trước? Bài 1.6 sẽ nối toàn bộ mảnh ghép vừa học thành một bản đồ ưu tiên rõ ràng.*
 
 ### Tài liệu tham khảo
 - [Understand the critical path | web.dev](https://web.dev/learn/performance/understanding-the-critical-path)

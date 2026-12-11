@@ -14,15 +14,10 @@ readingTime: "4 phút"
   <Badge type="info" text="DevTools" /> <Badge type="info" text="Waterfall" /> <Badge type="tip" text="~4 phút đọc" />
 </div>
 
-::: warning Tình huống thực chiến: "Sếp muốn chứng minh script Chat Widget làm web chậm trước khi cho gỡ bỏ!"
-*(Tiếp nối mạch ShopFast từ Bài 5.1)* — Trên **ShopFast**, một script bên thứ 3 (chat widget + tracking) bị nghi làm chậm trang `Load` thêm 1.5 giây, còn ảnh Hero thì bị đẩy xuống tận gần cuối dù đã đặt thẻ `<img>` trong HTML. Nhưng bạn **không muốn tốn 1 tiếng sửa code, build rồi deploy** chỉ để chứng minh giả thuyết với sếp!
+::: warning Chứng minh script Chat Widget làm web chậm trước khi xin phép gỡ bỏ
+Trên **ShopFast**, một script bên thứ 3 (chat widget + tracking) bị nghi làm chậm thời điểm `Load` thêm 1.5 giây, còn ảnh Hero thì tụt xuống tải rất muộn dù đã đặt thẻ `<img>` trong HTML. Nhưng bạn không muốn tốn cả tiếng sửa code, build rồi deploy chỉ để lấy bằng chứng thuyết phục quản lý dự án.
 
-**Câu hỏi mở màn:** Làm sao ngay trong Chrome DevTools bạn vừa chứng minh được *"chặn script kia đi trang nhanh hơn bao nhiêu giây"*, vừa soi ra ai đang gọi dây chuyền khiến ảnh Hero bị tải trễ?
-
-Sau bài này bạn sẽ làm chủ:
-- Mở khóa các cột ẩn quyền lực: **`Priority`**, **`Protocol`** (`h2`, `h3`, `http/1.1`) và **`Initiator`** (tô màu Xanh/Đỏ với phím `Shift`).
-- Vũ khí thử nghiệm không cần sửa code repo: **`Block request URL/domain`** và **`Local Overrides`**.
-- Cú pháp lọc nhanh (**Filter Box**) và xuất file **Sanitized `.har`** gửi đồng đội.
+*Làm sao ngay trong Chrome DevTools bạn vừa đo được mức cải thiện nếu bỏ script kia, vừa soi ra thủ phạm kéo ảnh Hero tải trễ?*
 :::
 
 ### Vũ khí Điều tra Chuyên sâu trên DevTools Simulator
@@ -57,16 +52,14 @@ Theo [Chrome DevTools - Network panel overview](https://developer.chrome.com/doc
 - **Bảo mật file `.har`:** Từ Chrome 130+, DevTools mặc định xuất **Sanitized HAR** (tự động lược bỏ `Cookie`, `Authorization`, `Set-Cookie`), nhưng hãy luôn kiểm tra kỹ trước khi chia sẻ công khai nếu bạn chọn xuất bản đầy đủ dữ liệu nhạy cảm.
 :::
 
-::: tip Giải mã tình huống đầu bài
-Để thuyết phục sếp ngay tại chỗ: (1) Dùng **Block request domain** chặn thử chat widget và chụp 2 ảnh Waterfall trước/sau cho sếp xem thời gian `Load` giảm ngay 1.5s; (2) Dùng **Shift + Hover** vào ảnh Hero để chỉ ra nó đang bị `app.css` khởi tạo muộn (cột Priority hiện `High / Low`), rồi bật **Local Overrides** gắn thử `fetchpriority="high"` hoặc chuyển sang thẻ `<img>` đo lại ngay lập tức!
+::: tip Thu thập bằng chứng ngay trong DevTools trong 3 phút
+Bạn có thể lấy đủ số liệu thuyết phục ngay tại chỗ: dùng **Block request domain** chặn thử chat widget rồi chụp hai biểu đồ Waterfall trước/sau để thấy `Load` rút ngắn 1.5s; giữ **`Shift` + rê chuột** lên ảnh Hero để chỉ ra nó đang bị `app.css` khởi tạo muộn (cột Priority hiện `High / Low`), rồi bật **Local Overrides** gắn thử `fetchpriority="high"` đo lại ngay lập tức.
 :::
 
-### Thử tay ngay 2 phút
+### Tự thực hành bộ lọc & Initiator
 Trên một trang web bất kỳ: (1) Bật cột `Priority` và `Protocol`; (2) Gõ `larger-than:100k` vào ô Filter; (3) Giữ `Shift` di chuột lên file font hoặc ảnh Hero để truy chuỗi Initiator; (4) Thử **Block request domain** của một script tracking và đo sự thay đổi của `Load`.
 
-::: info Hé lộ bài tiếp theo
-Network Tab đã rõ mười mươi, nhưng nếu sếp hoặc PM hỏi: *"Tóm lại cả trang được bao nhiêu điểm trên 100? Ngoài tốc độ còn lỗi Accessibility hay SEO gì không?"* — ta cần chiếc máy chấm điểm tổng thể **Lighthouse Tab** ở **Bài 5.3** (và biết cách tránh cú lừa của **Simulated Throttling**!).
-:::
+*Network Tab cho thấy từng file tải nhanh hay chậm, nhưng nếu cần một bảng điểm tổng thể 0–100 kèm danh sách việc cần sửa trước tiên, ta sẽ dùng Lighthouse Tab ở Bài 5.3 — và xem cách tránh cú lệch số do Simulated Throttling.*
 
 ### Tài liệu tham khảo
 - [Network panel: Analyze network load and resources | Chrome DevTools](https://developer.chrome.com/docs/devtools/network/overview)

@@ -14,15 +14,10 @@ readingTime: "4 phút"
   <Badge type="info" text="Môi trường đo" /> <Badge type="info" text="Vite" /> <Badge type="info" text="Incognito" /> <Badge type="tip" text="~4 phút đọc" />
 </div>
 
-::: warning Tình huống thực chiến: "Ơ, hôm qua sửa xong lên 95 điểm, nay mở lại tụt còn 62?!"
-Một lập trình viên hoảng hốt vì cùng một trang web, sáng nay chạy Lighthouse được 95 điểm, buổi chiều không đụng dòng code nào lại rớt xuống 62 điểm. Sau 1 tiếng điều tra mới phát hiện: buổi chiều anh mở đo trên tab Chrome thường đang cài sẵn tiện ích dịch tự động, AdBlock, và tệ hơn nữa là đang chạy trên server `npm run dev`!
+::: warning Cùng một trang web: sáng đo 95 điểm, chiều tụt còn 62
+Một lập trình viên bối rối vì không đụng dòng code nào nhưng sáng chạy Lighthouse được 95 điểm, buổi chiều mở đo lại thì rớt thẳng xuống 62. Kiểm tra lại mới thấy: buổi chiều anh chạy ngay trên cửa sổ Chrome thường đang bật tiện ích dịch tự động, AdBlock, và server lúc đó vẫn đang chạy ở chế độ `npm run dev`.
 
-**Câu hỏi mở màn:** Vì sao môi trường dev và tiện ích mở rộng lại bóp méo kết quả đo hiệu năng nặng nề đến vậy?
-
-Sau bài này bạn sẽ làm chủ:
-- Cách dựng **môi trường đo sạch (Clean Profiling Environment)** chuẩn Google DevTools.
-- Ranh giới sống còn giữa **Development Build** và **Production Build**.
-- Cách tổ chức xưởng thực hành `perf-lab` và khai thác trọn bộ công cụ ngay trên nền tảng học tập này.
+*Tiện ích trình duyệt và môi trường dev làm sai lệch kết quả đo nhiều đến mức nào?*
 :::
 
 ### 3 nguyên tắc dựng "Phòng Lab Sạch"
@@ -69,19 +64,17 @@ perf-lab/
 ```
 
 Ngay tại nền tảng học tập All-in-One này (hỗ trợ cài đặt PWA & đọc offline):
-- Mỗi bài đều có **QuickCheck** giữa bài, **Flashcard chốt bài** cuối trang và ô **Ghi chú cá nhân** tự lưu vào **Checkpoint**.
+- Mỗi bài đều có câu hỏi trắc nghiệm nhanh giữa bài, thẻ ôn tập cuối trang và ô ghi chú cá nhân tự lưu vào **Checkpoint**.
 - Menu **Ôn tập** chứa trọn bộ 27 Flashcards, 20 câu Trắc nghiệm, 14 câu Hỏi đáp Tutor, Cheat Sheet 1 trang và **Phòng Lab Capstone ShopFast** (`v1-before` vs `v2-after`).
 
-::: tip Giải mã tình huống đầu bài
-Điểm tụt từ 95 xuống 62 không phải do code đổi, mà vì đo trên profile chính chứa extension + dev server (`HMR`, code chưa minify/tree-shake). Chuyển sang **Guest Profile** + `npm run build && npm run preview` + **Slow 4G**, đường baseline lập tức sạch và nhất quán trở lại!
+::: tip Vì sao điểm sáng và chiều chênh nhau tới 33 điểm?
+Điểm tụt từ 95 xuống 62 không phải do code đổi, mà vì đo trên profile chính chứa extension cộng với dev server (`HMR`, mã chưa minify/tree-shake). Khi chuyển sang **Guest Profile** + `npm run build && npm run preview` + **Slow 4G**, đường baseline lập tức sạch và ổn định trở lại.
 :::
 
-### Thử tay ngay 2 phút
+### Chuẩn bị phòng Lab sạch
 Mở cửa sổ **Chrome Guest Profile** (hoặc Incognito không extension), mở DevTools (`F12` hoặc `Cmd+Option+I`) và làm quen vị trí 4 tab ta sẽ dùng xuyên suốt khóa học: **Network**, **Lighthouse**, **Performance**, và **Coverage** (`Ctrl/Cmd + Shift + P` → gõ `Show Coverage`).
 
-::: info Hé lộ bài tiếp theo
-Phòng Lab đã sạch! Ngay ở **Bài 1.1**, chúng ta sẽ mổ xẻ toàn bộ 6 bước trình duyệt biến những dòng chữ vô tri như `<div class="card">` thành hình ảnh sống động trên màn hình — và khám phá bước nào ngốn CPU khủng khiếp nhất khiến trang bị giật lag.
-:::
+*Môi trường đo đã sạch, nhưng khi trình duyệt nhận về những dòng HTML đầu tiên như `<div class="card">`, bên trong nó thực sự trải qua những công đoạn nào để vẽ lên màn hình — và bước nào dễ làm trang khựng nhất? Ta bắt đầu mổ xẻ cơ chế này ở Bài 1.1.*
 
 ### Tài liệu tham khảo
 - [Analyze runtime performance | Chrome DevTools](https://developer.chrome.com/docs/devtools/performance)

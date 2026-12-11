@@ -56,29 +56,34 @@ const baseConfig = defineConfig({
       md.use(groupIconMdPlugin)
       const wrapContainerClass = (
         ruleName: string,
-        matcher: (info: string) => string | null
+        matcher: (info: string, env: any) => { replaceFrom?: string; replaceTo?: string } | null
       ) => {
         const orig = md.renderer.rules[ruleName]
         if (!orig) return
         md.renderer.rules[ruleName] = (tokens, idx, options, env, self) => {
           const html = orig(tokens, idx, options, env, self)
-          const extra = matcher(tokens[idx]?.info || '')
-          if (!extra) return html
-          return html.replace('custom-block"', `custom-block ${extra}"`)
+          const res = matcher(tokens[idx]?.info || '', env)
+          if (!res?.replaceFrom || !res?.replaceTo) return html
+          return html.replace(res.replaceFrom, res.replaceTo)
         }
       }
+      const isLessonFile = (env: any) => {
+        const p = String(env?.relativePath || env?.path || '')
+        return p.includes('beginner/ch')
+      }
       wrapContainerClass('container_details_open', (info) =>
-        info.includes('Góc nhìn thực tế') ? 'deep-dive' : null
+        info.includes('Góc nhìn thực tế')
+          ? { replaceFrom: 'custom-block"', replaceTo: 'custom-block deep-dive"' }
+          : null
       )
-      wrapContainerClass('container_warning_open', (info) =>
-        info.includes('Tình huống thực chiến') ? 'story-hook' : null
+      wrapContainerClass('container_warning_open', (_info, env) =>
+        isLessonFile(env)
+          ? { replaceFrom: 'class="warning custom-block"', replaceTo: 'class="story-lead custom-block"' }
+          : null
       )
-      wrapContainerClass('container_tip_open', (info) =>
-        info.includes('Giải mã tình huống') ? 'story-payoff' : null
-      )
-      wrapContainerClass('container_info_open', (info) =>
-        info.includes('Hé lộ bài tiếp theo') || info.includes('Chặng tiếp theo')
-          ? 'story-cliffhanger'
+      wrapContainerClass('container_tip_open', (_info, env) =>
+        isLessonFile(env)
+          ? { replaceFrom: 'class="tip custom-block"', replaceTo: 'class="tip custom-block story-payoff"' }
           : null
       )
     },
