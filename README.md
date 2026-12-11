@@ -74,7 +74,7 @@ frontend-perf/
 ```bash
 git clone https://github.com/tuanlee-tech/frontend-perf.git
 cd frontend-perf
-npm ci
+npm install
 npm run docs:dev
 ```
 
