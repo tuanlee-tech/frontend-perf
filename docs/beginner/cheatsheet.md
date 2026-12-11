@@ -1,17 +1,23 @@
-# CHEAT SHEET TỔNG HỢP — OPTIMIZE FRONTEND FOR BEGINNER
+---
+title: Cheat Sheet Tổng Hợp Toàn Khóa
+description: Bảng tra cứu nhanh mọi ngưỡng Core Web Vitals, quy tắc vàng và lệnh chẩn đoán Chrome DevTools của 5 chương.
+courseId: beginner
+---
+
+# Cheat Sheet Tổng Hợp — Optimize Frontend for Beginner
 
 > Bảng tra cứu nhanh mọi ngưỡng số liệu, quy tắc vàng và lệnh chẩn đoán cốt lõi của toàn bộ 5 chương.
 
----
+<CwvMeter />
 
 ## 1. Ngưỡng Core Web Vitals (Phân vị 75% người dùng thực)
 
 | Chỉ số | Đo lường | Tốt (Good) | Cần cải thiện | Kém (Poor) | Đòn bẩy tối ưu mạnh nhất |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **LCP** | Tốc độ tải nội dung chính | $\le 2.5\text{s}$ | $2.5\text{s} - 4.0\text{s}$ | $> 4.0\text{s}$ | Không lazy-load ảnh LCP, dùng `<img src>` + `fetchpriority="high"`, giảm render-blocking CSS, CDN giảm TTFB |
-| **INP** | Độ mượt khi tương tác | $\le 200\text{ms}$ | $200\text{ms} - 500\text{ms}$ | $> 500\text{ms}$ | Chia nhỏ Long Task ($>50\text{ms}$) bằng `scheduler.yield()`, giảm JS thừa, Debounce, Web Worker |
-| **CLS** | Độ ổn định bố cục | $\le 0.1$ | $0.1 - 0.25$ | $> 0.25$ | Đặt `width`/`height` (hoặc `aspect-ratio`) cho mọi `<img>`/`<iframe>`, animate bằng `transform`/`opacity` |
-| **TBT** *(Lab)* | Tổng thời gian chặn Main Thread | $\le 200\text{ms}$ | $200\text{ms} - 600\text{ms}$ | $> 600\text{ms}$ | Code Splitting, Tree Shaking, xóa/hoãn third-party script, chia nhỏ tác vụ khởi tạo |
+| **LCP** | Tốc độ tải nội dung chính | ≤ 2.5s | 2.5s – 4.0s | > 4.0s | Không lazy-load ảnh LCP, dùng `<img src>` + `fetchpriority="high"`, giảm render-blocking CSS, CDN giảm TTFB |
+| **INP** | Độ mượt khi tương tác | ≤ 200ms | 200ms – 500ms | > 500ms | Chia nhỏ Long Task (> 50ms) bằng `scheduler.yield()`, giảm JS thừa, Debounce, Web Worker |
+| **CLS** | Độ ổn định bố cục | ≤ 0.1 | 0.1 – 0.25 | > 0.25 | Đặt `width`/`height` (hoặc `aspect-ratio`) cho mọi `<img>`/`<iframe>`, animate bằng `transform`/`opacity` |
+| **TBT** *(Lab)* | Tổng thời gian chặn Main Thread | ≤ 200ms | 200ms – 600ms | > 600ms | Code Splitting, Tree Shaking, xóa/hoãn third-party script, chia nhỏ tác vụ khởi tạo |
 
 ---
 
@@ -50,14 +56,16 @@
 ## 5. Chương 4 — Event Loop & Chia nhỏ Long Task
 
 - **1 vòng Event Loop:** `1 Macrotask (Run-to-completion)` → `Xả sạch toàn bộ Microtasks (Promise)` → `Render Step (rAF → Style → Layout → Paint)` *(~16.67ms ở 60Hz)*.
-- **Long Task:** Bất kỳ task nào $> 50\text{ms}$ trên Main Thread.
+- **Long Task:** Bất kỳ task nào > 50ms trên Main Thread.
 - **Snippet `yieldToMain()` chuẩn đa trình duyệt:**
+
 ```javascript
 const yieldToMain = () =>
   'scheduler' in window && 'yield' in window.scheduler
     ? window.scheduler.yield()
     : new Promise(r => setTimeout(r, 0));
 ```
+
 - Luôn gom lô theo ngưỡng `DEADLINE = 50` ms (`performance.now() - lastYield >= 50`) để tránh overhead; đẩy tính toán thuần CPU sang **Web Worker**.
 
 ---

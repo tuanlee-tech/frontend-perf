@@ -1,0 +1,178 @@
+export interface FlashcardItem {
+  id: string
+  ch: string
+  q: string
+  a: string
+  legacyKey: string
+}
+
+export const BEGINNER_FLASHCARDS: FlashcardItem[] = [
+  {
+    "id": "fc-01",
+    "ch": "Tổng quan",
+    "q": "3 chỉ số Core Web Vitals hiện tại và ngưỡng Tốt (Good) là gì?",
+    "a": "LCP ≤ 2.5s (tốc độ tải chính), INP ≤ 200ms (độ phản hồi tương tác — thay thế FID từ 2024), và CLS ≤ 0.1 (độ ổn định bố cục), đánh giá ở phân vị thứ 75.",
+    "legacyKey": "3 chỉ số Core Web Vitals hiện tại và ngưỡng Tốt (Good) là gì?"
+  },
+  {
+    "id": "fc-02",
+    "ch": "Tổng quan",
+    "q": "Tại sao Lighthouse đo TBT thay vì INP trong chế độ Navigation?",
+    "a": "INP đòi hỏi tương tác thật từ người dùng nên không đo được trong bài test tải trang tự động (Lab Data). TBT (Total Blocking Time) là chỉ số lab thay thế tốt nhất để dự đoán vấn đề INP.",
+    "legacyKey": "Tại sao Lighthouse đo TBT thay vì INP trong chế độ Navigation?"
+  },
+  {
+    "id": "fc-03",
+    "ch": "Chương 1",
+    "q": "Sự khác biệt giữa DOM và Render Tree đối với display: none và visibility: hidden?",
+    "a": "Render Tree loại bỏ hoàn toàn phần tử display: none (và <head>, <script>), nhưng VẪN GIỮ phần tử visibility: hidden và opacity: 0 vì chúng vẫn chiếm không gian bố cục.",
+    "legacyKey": "Sự khác biệt giữa DOM và Render Tree đối với display: none và visibility: hidden?"
+  },
+  {
+    "id": "fc-04",
+    "ch": "Chương 1",
+    "q": "Tại sao CSS lại là Render-Blocking?",
+    "a": "Vì tính chất Cascade (xếp tầng ghi đè) — quy tắc cuối file có thể ghi đè quy tắc đầu file. Trình duyệt phải xây xong toàn bộ CSSOM mới vẽ để tránh hiện tượng lóe vỡ giao diện (FOUC).",
+    "legacyKey": "Tại sao CSS lại là Render-Blocking?"
+  },
+  {
+    "id": "fc-05",
+    "ch": "Chương 1",
+    "q": "Render-Blocking khác Parser-Blocking ở điểm cốt lõi nào?",
+    "a": "Render-Blocking (CSS) chỉ chặn vẽ lên màn hình chứ không dừng việc đọc HTML dựng DOM. Parser-Blocking (<script> đồng bộ) dừng hẳn HTML Parser lại, và còn phải chờ CSSOM phía trên nó tải xong.",
+    "legacyKey": "Render-Blocking khác Parser-Blocking ở điểm cốt lõi nào?"
+  },
+  {
+    "id": "fc-06",
+    "ch": "Chương 1",
+    "q": "Preload Scanner là gì và những lỗi nào khiến bạn vô tình 'đánh nhau' với nó?",
+    "a": "Là trình phân tích HTML phụ siêu nhẹ quét trước HTML thô để tải sớm tài nguyên khi parser chính bị chặn. Lỗi thường gặp: giấu ảnh LCP trong CSS background-image, data-src, hoặc render bằng JS (CSR).",
+    "legacyKey": "Preload Scanner là gì và những lỗi nào khiến bạn vô tình 'đánh nhau' với nó?"
+  },
+  {
+    "id": "fc-07",
+    "ch": "Chương 1",
+    "q": "Nên đặt <script> ở cuối <body> hay dùng <script defer> ở trong <head>?",
+    "a": "Dùng <script defer> trong <head> tốt hơn! Vì trình duyệt phát hiện và tải script song song ngay từ đầu file HTML, không chặn parser, và chỉ chạy sau khi parse xong HTML theo đúng thứ tự.",
+    "legacyKey": "Nên đặt <script> ở cuối <body> hay dùng <script defer> ở trong <head>?"
+  },
+  {
+    "id": "fc-08",
+    "ch": "Chương 1",
+    "q": "3 đòn bẩy cốt lõi để tối ưu Critical Rendering Path là gì?",
+    "a": "(1) Giảm số lượng Critical Resources, (2) Giảm tổng Critical Bytes, và (3) Rút ngắn Critical Path Length (số vòng khứ hồi mạng RTT).",
+    "legacyKey": "3 đòn bẩy cốt lõi để tối ưu Critical Rendering Path là gì?"
+  },
+  {
+    "id": "fc-09",
+    "ch": "Chương 2",
+    "q": "Tại sao 200KB JavaScript đắt đỏ hơn rất nhiều so với 200KB ảnh WebP?",
+    "a": "Ảnh chỉ cần tải và giải mã trên luồng nền. JavaScript sau khi tải và giải nén còn phải được V8 Parse, Compile và Execute trên Main Thread — gây chặn tương tác người dùng.",
+    "legacyKey": "Tại sao 200KB JavaScript đắt đỏ hơn rất nhiều so với 200KB ảnh WebP?"
+  },
+  {
+    "id": "fc-10",
+    "ch": "Chương 2",
+    "q": "Dynamic import() hoạt động như thế nào trong Code Splitting?",
+    "a": "Trả về một Promise và báo cho bundler (Vite/Webpack) tách module đó thành một async chunk riêng, chỉ tải xuống qua mạng khi dòng code đó thực sự được gọi (ví dụ lúc bấm nút mở Modal).",
+    "legacyKey": "Dynamic import() hoạt động như thế nào trong Code Splitting?"
+  },
+  {
+    "id": "fc-11",
+    "ch": "Chương 2",
+    "q": "4 điều kiện để Tree Shaking hoạt động hiệu quả?",
+    "a": "(1) Dùng cú pháp ES Modules (import/export, không chuyển sang CommonJS), (2) Dùng Named Exports thay vì export default object lớn, (3) Khai báo \"sideEffects\" đúng trong package.json, (4) Build ở chế độ production.",
+    "legacyKey": "4 điều kiện để Tree Shaking hoạt động hiệu quả?"
+  },
+  {
+    "id": "fc-12",
+    "ch": "Chương 2",
+    "q": "Tại sao bắt buộc phải dùng CẢ Minify lẫn Compress (Gzip/Brotli)?",
+    "a": "Compress chỉ giảm dung lượng truyền qua mạng (trình duyệt phải giải nén lại nguyên gốc rồi mới parse). Minify giảm cả dung lượng mạng lẫn dung lượng mã thô mà CPU phải parse.",
+    "legacyKey": "Tại sao bắt buộc phải dùng CẢ Minify lẫn Compress (Gzip/Brotli)?"
+  },
+  {
+    "id": "fc-13",
+    "ch": "Chương 2",
+    "q": "So sánh Brotli với Gzip và cách chọn mức nén (Quality Level)?",
+    "a": "Brotli (chỉ chạy qua HTTPS) nhỏ hơn Gzip ~14% JS, ~17% CSS, ~21% HTML. Dùng Brotli mức 11 cho nén tĩnh (lúc build), nhưng chỉ dùng mức 4–5 cho nén động để tránh làm chậm TTFB.",
+    "legacyKey": "So sánh Brotli với Gzip và cách chọn mức nén (Quality Level)?"
+  },
+  {
+    "id": "fc-14",
+    "ch": "Chương 3",
+    "q": "Cái bẫy lớn nhất khi dùng loading=\"lazy\" cho hình ảnh là gì?",
+    "a": "Gắn loading=\"lazy\" cho ảnh Hero / ảnh LCP nằm ngay trong viewport ban đầu! Điều này khiến ảnh bị đẩy ra khỏi Preload Scanner và phải chờ CSS + Layout xong mới tải -> làm chậm LCP.",
+    "legacyKey": "Cái bẫy lớn nhất khi dùng loading=\"lazy\" cho hình ảnh là gì?"
+  },
+  {
+    "id": "fc-15",
+    "ch": "Chương 3",
+    "q": "Facade Pattern là gì và dùng cho trường hợp nào?",
+    "a": "Thay thế các embed bên thứ 3 cực nặng (YouTube iframe, Google Maps, Live Chat) bằng một ảnh tĩnh/nút bấm siêu nhẹ, và chỉ nạp iframe thật khi người dùng bấm vào.",
+    "legacyKey": "Facade Pattern là gì và dùng cho trường hợp nào?"
+  },
+  {
+    "id": "fc-16",
+    "ch": "Chương 3",
+    "q": "So sánh <script async>, <script defer> và <script type=\"module\">?",
+    "a": "async tải song song nhưng ngắt parser chạy ngay khi xong và KHÔNG đảm bảo thứ tự. defer tải song song, KHÔNG ngắt parser, chạy sau khi parse xong HTML và ĐÚNG thứ tự. type=\"module\" mặc định hành vi như defer.",
+    "legacyKey": "So sánh <script async>, <script defer> và <script type=\"module\">?"
+  },
+  {
+    "id": "fc-17",
+    "ch": "Chương 3",
+    "q": "Phân biệt rel=\"preload\" và rel=\"prefetch\"?",
+    "a": "preload là lệnh tải bắt buộc ưu tiên cao cho tài nguyên CHẮC CHẮN dùng trên TRANG HIỆN TẠI (nhưng khó phát hiện sớm). prefetch là gợi ý tải ưu tiên thấp (Lowest) cho tài nguyên dự đoán dùng ở TRANG TIẾP THEO.",
+    "legacyKey": "Phân biệt rel=\"preload\" và rel=\"prefetch\"?"
+  },
+  {
+    "id": "fc-18",
+    "ch": "Chương 3",
+    "q": "Tại sao <link rel=\"preload\" as=\"font\"> bắt buộc phải có thuộc tính crossorigin?",
+    "a": "Vì trình duyệt luôn tải font theo chế độ anonymous CORS ngay cả trên cùng domain. Nếu thiếu crossorigin ở thẻ preload, trình duyệt sẽ tải file font đó 2 lần!",
+    "legacyKey": "Tại sao <link rel=\"preload\" as=\"font\"> bắt buộc phải có thuộc tính crossorigin?"
+  },
+  {
+    "id": "fc-19",
+    "ch": "Chương 3",
+    "q": "Preconnect khác DNS-Prefetch ở đâu và giới hạn dùng bao nhiêu?",
+    "a": "Preconnect làm cả 3 bước (DNS + TCP + TLS), chỉ nên dùng cho 2–4 domain tối quan trọng (trình duyệt đóng socket nếu không dùng trong 10s). DNS-Prefetch chỉ làm bước DNS, rất nhẹ, dùng làm fallback hoặc cho domain phụ.",
+    "legacyKey": "Preconnect khác DNS-Prefetch ở đâu và giới hạn dùng bao nhiêu?"
+  },
+  {
+    "id": "fc-20",
+    "ch": "Chương 3",
+    "q": "Con số ~14KB trong kỹ thuật Critical CSS có ý nghĩa gì?",
+    "a": "Do cơ chế TCP Slow-Start, vòng khứ hồi (round-trip) đầu tiên của kết nối TCP mới thường truyền tối đa ~10 gói tin (~14KB đã nén). Gói gọn HTML + Critical CSS trong 14KB giúp vẽ trang chỉ sau 1 RTT.",
+    "legacyKey": "Con số ~14KB trong kỹ thuật Critical CSS có ý nghĩa gì?"
+  },
+  {
+    "id": "fc-21",
+    "ch": "Chương 4",
+    "q": "Thứ tự chuẩn của 1 vòng lặp Event Loop trong trình duyệt?",
+    "a": "(1) Lấy đúng 1 Macrotask chạy đến khi hết Call Stack (Run-to-completion) → (2) Xả SẠCH toàn bộ Microtask Queue (Promise/await) → (3) Nếu đến nhịp khung hình: chạy rAF → Style → Layout → Paint.",
+    "legacyKey": "Thứ tự chuẩn của 1 vòng lặp Event Loop trong trình duyệt?"
+  },
+  {
+    "id": "fc-22",
+    "ch": "Chương 4",
+    "q": "Long Task là gì và tại sao scheduler.yield() tốt hơn setTimeout(fn, 0)?",
+    "a": "Long Task là tác vụ chiếm Main Thread > 50ms. scheduler.yield() nhường Main Thread cho input/render rồi ưu tiên tiếp tục phần việc còn lại trước các script bên thứ 3, trong khi setTimeout đẩy xuống tận cuối Task Queue.",
+    "legacyKey": "Long Task là gì và tại sao scheduler.yield() tốt hơn setTimeout(fn, 0)?"
+  },
+  {
+    "id": "fc-23",
+    "ch": "Chương 5",
+    "q": "Trong Chrome DevTools Network Tab, giữ phím Shift và di chuột lên 1 request cho biết điều gì?",
+    "a": "Tô xanh lá các file Initiator (khởi tạo ra nó) và tô đỏ các file phụ thuộc do nó gọi — cách nhanh nhất để nhìn ra Critical Request Chain.",
+    "legacyKey": "Trong Chrome DevTools Network Tab, giữ phím Shift và di chuột lên 1 request cho biết điều gì?"
+  },
+  {
+    "id": "fc-24",
+    "ch": "Chương 5",
+    "q": "Trong Performance Tab, tam giác đỏ ở góc task và 3 màu Vàng / Tím / Xanh lá nghĩa là gì?",
+    "a": "Tam giác đỏ đánh dấu Long Task (>50ms). Màu Vàng = Scripting (JS), Màu Tím = Rendering (Style/Layout), Màu Xanh lá = Painting (Paint/Composite).",
+    "legacyKey": "Trong Performance Tab, tam giác đỏ ở góc task và 3 màu Vàng / Tím / Xanh lá nghĩa là gì?"
+  }
+]

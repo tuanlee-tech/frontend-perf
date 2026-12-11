@@ -1,8 +1,14 @@
-# 03 — TỔNG HỢP NGUỒN TÀI LIỆU NGHIÊN CỨU (RESEARCH SOURCES)
-
-> **Cam kết tính xác thực:** Toàn bộ đường dẫn (URL) trong tài liệu này đều được kiểm chứng trực tiếp từ các nguồn tài liệu kỹ thuật chính thức và uy tín (web.dev, MDN Web Docs, Chrome for Developers, Webpack, Vite, JSConf). Danh mục được phân loại chuẩn xác theo **Phần / Chương / Bài học** để tiện tra cứu chéo trong Google NotebookLM.
-
 ---
+title: Kho Nguồn Tài Liệu Kiểm Chứng
+description: Toàn bộ đường dẫn tài liệu kỹ thuật chính thức từ web.dev, MDN Web Docs, Chrome for Developers, Webpack và Vite theo từng bài học.
+courseId: beginner
+---
+
+# Kho Nguồn Tài Liệu Kiểm Chứng (Research Sources)
+
+::: info Cam kết tính xác thực
+Toàn bộ đường dẫn (URL) dưới đây đều được tổng hợp trực tiếp từ các nguồn tài liệu kỹ thuật chính thức và uy tín (`web.dev`, `MDN Web Docs`, `Chrome for Developers`, `Webpack`, `Vite`, `JSConf`), phân loại chuẩn xác theo **Phần / Chương / Bài học** để bạn tiện tra cứu mở rộng.
+:::
 
 ## Phần 0: Giới thiệu Khóa học & Nền tảng Core Web Vitals
 
@@ -77,7 +83,7 @@
 | **Bài 4.1** | JavaScript execution model | Official Docs (MDN) | https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Execution_model | Mô hình Agent, Heap, Call Stack, Job Queue (Event Loop), nguyên tắc Run-to-completion và Web Workers `postMessage()`. |
 | **Bài 4.1** | Using promises | Official Docs (MDN) | https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Using_promises | Thứ tự thực thi Microtask của `.then()` và `async/await` trong Event Loop. |
 | **Bài 4.1** | Jake Archibald: "In The Loop" (JSConf.Asia 2018) | Conference Talk (YouTube) | https://www.youtube.com/watch?v=cCOL7MC4Pl0 | Bài giảng kinh điển giải thích trực quan Event Loop trình duyệt: Tasks, Microtasks, `requestAnimationFrame` và bước Render. |
-| **Bài 4.2** | Optimize long tasks | Official Guide (web.dev) | https://web.dev/articles/optimize-long-tasks | Định nghĩa Long Task (>50ms), `scheduler.yield()`, fallback `setTimeout`, batching theo deadline 50ms và khuyến nghị không dùng `isInputPending()`. |
+| **Bài 4.2** | Optimize long tasks | Official Guide (web.dev) | https://web.dev/articles/optimize-long-tasks | Định nghĩa Long Task (> 50ms), `scheduler.yield()`, fallback `setTimeout`, batching theo deadline 50ms và khuyến nghị không dùng `isInputPending()`. |
 | **Bài 4.2** | Understanding Interaction to Next Paint (INP) | Codelab (web.dev) | https://web.dev/codelabs/understanding-inp | Thực hành chẩn đoán INP, hiện tượng rage clicks, kỹ thuật `nextPaint()`, debounce và xóa/chia nhỏ long tasks. |
 
 ---
