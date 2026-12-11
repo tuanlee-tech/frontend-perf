@@ -14,44 +14,45 @@ readingTime: "4 phút"
   <Badge type="info" text="preconnect" /> <Badge type="info" text="dns-prefetch" /> <Badge type="tip" text="~4 phút đọc" />
 </div>
 
-### 1. Giới thiệu và mục tiêu bài học
-Trước khi trình duyệt có thể tải byte đầu tiên từ một tên miền bên thứ 3 (như CDN ảnh `cdn.example.com`, API `api.shop.com`, hay `fonts.gstatic.com`), nó phải đi qua 3 bước thiết lập kết nối mạng tốn 100–500ms trên mạng di động: **DNS Lookup → TCP Handshake → TLS/SSL Negotiation**. **Preconnect** và **DNS-Prefetch** giúp thực hiện sớm các bước này ngay từ lúc trình duyệt mới nhận HTML.
+::: warning Tình huống thực chiến: Trang chủ gọi Google Fonts nhưng phải chờ "bắt tay mạng" gần nửa giây!
+Một website bán hàng tải font từ `fonts.gstatic.com` và ảnh từ `cdn.myshop.com`. Nhìn trên Waterfall của Chrome DevTools Network Tab (trước khi kịp thấy chữ), file font và ảnh đầu tiên mất hẳn **420ms màu xanh ngọc + tím + cam** chỉ cho khâu tìm IP và bắt tay bảo mật **trước khi byte dữ liệu đầu tiên kịp truyền về**! Thấy bài blog chỉ mẹo `preconnect`, một bạn liền gắn hẳn `preconnect` cho cả chính domain hiện tại lẫn **12 tên miền tracking/quảng cáo** ở `<head>`.
 
-::: tip Mục tiêu sau bài học
-- Hiểu rõ 3 bước bắt tay mạng và biết `preconnect` vs. `dns-prefetch` rút ngắn bước nào.
-- Biết quy tắc giới hạn số lượng `preconnect`, cách dùng `crossorigin`, và cách kết hợp fallback chuẩn.
+**Câu hỏi mở màn:** `preconnect` giúp tiết kiệm 100–500ms bắt tay như thế nào, và vì sao gắn `preconnect` bừa bãi cho 12 domain lại phản tác dụng?
+
+Sau bài này bạn sẽ làm chủ:
+- **3 bước thiết lập kết nối mạng** (`DNS Lookup → TCP Handshake → TLS Negotiation`) trên DevTools Simulator.
+- Ranh giới **Preconnect** (cả 3 bước, tối đa 2–4 domain sống còn) vs **DNS-Prefetch** (chỉ bước 1 DNS, cực nhẹ).
+- Quy tắc `crossorigin` bắt buộc với domain chứa Font/CORS và tránh gộp sai cú pháp thẻ `<link>`.
 :::
 
-### 2. Các khái niệm và thuật ngữ quan trọng
-- **DNS Lookup:** Phân giải tên miền (VD: `fonts.gstatic.com`) sang địa chỉ IP.
-- **TCP Handshake:** Bắt tay 3 bước thiết lập kết nối tin cậy giữa client và server.
-- **TLS/SSL Negotiation:** Đàm phán mã hóa bảo mật cho kết nối HTTPS.
-- **`rel="preconnect"`:** Thực hiện sớm **cả 3 bước** (DNS + TCP + TLS) tới một cross-origin server quan trọng ([web.dev - Establish network connections early](https://web.dev/articles/preconnect-and-dns-prefetch)).
-- **`rel="dns-prefetch"`:** Chỉ thực hiện sớm **bước 1 (DNS Lookup)** — cực nhẹ về CPU và mạng ([web.dev - Establish network connections early](https://web.dev/articles/preconnect-and-dns-prefetch)).
+### Nhìn xuyên 3 bước bắt tay mạng trên DevTools Simulator
 
-### 3. Giải thích kiến thức từ cơ bản đến chuyên sâu
-::: info Nguồn tham khảo
-Theo [web.dev - Establish network connections early](https://web.dev/articles/preconnect-and-dns-prefetch) và [web.dev - Efficiently load third-party JavaScript](https://web.dev/articles/efficiently-load-third-party-javascript):
-- Thiết lập sớm kết nối bằng `preconnect` có thể tiết kiệm **100–500ms** cho các tài nguyên tải từ domain quan trọng bên thứ 3.
-- **Lưu ý cực kỳ quan trọng về giới hạn:**
-  1. **Không bao giờ dùng `preconnect` cho chính domain của trang web hiện tại** (trình duyệt đã kết nối sẵn để tải HTML rồi!).
-  2. **Giới hạn tối đa 2–4 domain quan trọng nhất:** Mở quá nhiều kết nối TCP/TLS cùng lúc chiếm dụng CPU và băng thông của các tài nguyên quan trọng hơn. Hơn nữa, trình duyệt sẽ **tự động đóng kết nối `preconnect` nếu không được sử dụng trong vòng 10 giây** — gây lãng phí công sức thiết lập kết nối.
-  3. **Bắt buộc chú ý `crossorigin`:** Đối với các tài nguyên tải qua chế độ CORS (như Web Fonts từ `fonts.gstatic.com`), phải gắn thuộc tính `crossorigin` vào thẻ `<link rel="preconnect">`. Nếu không gắn `crossorigin`, trình duyệt mở kết nối non-CORS rồi khi tải font lại phải mở thêm 1 kết nối CORS khác!
-:::
+Hãy bấm **▶ Xem hoạt họa** để quan sát các thanh kết nối tới domain bên thứ 3 được mở trước song song từ `0ms`:
 
-### 4. So sánh Preconnect vs. DNS-Prefetch
+<DevToolsSim preset="ch3-preconnect" />
+
+Mỗi lần trình duyệt lần đầu gọi tới một **cross-origin server** (như `cdn.myshop.com` hay `fonts.gstatic.com`), nó phải đi qua 3 chặng tốn **100–500ms** trên mạng di động ([web.dev - Establish network connections early](https://web.dev/articles/preconnect-and-dns-prefetch)):
+1. **DNS Lookup:** Phân giải tên miền ra địa chỉ IP.
+2. **TCP Handshake:** Bắt tay 3 bước thiết lập kết nối với máy chủ.
+3. **TLS/SSL Negotiation:** Đàm phán mã hóa bảo mật HTTPS.
 
 | Tiêu chí | `rel="preconnect"` | `rel="dns-prefetch"` |
 | :--- | :--- | :--- |
-| **Các bước thực hiện trước** | DNS Lookup + TCP Handshake + TLS Negotiation | Chỉ DNS Lookup |
-| **Mức tiết kiệm thời gian** | Rất cao (100–500ms) | Nhẹ hơn (~20–120ms) |
-| **Chi phí CPU & băng thông** | Đáng kể (giữ socket & TLS handshake) | Rất nhỏ |
-| **Số lượng khuyến nghị** | Chỉ **2–4 origin tối quan trọng** dùng ngay | Có thể dùng cho nhiều third-party origin ít khẩn cấp hơn |
-| **Vai trò kết hợp** | Ưu tiên chính cho domain critical (đã đạt Baseline Widely Available trên mọi trình duyệt hiện đại) | Dành cho nhiều domain phụ ít khẩn cấp hơn (trước đây cũng từng dùng làm fallback cho trình duyệt rất cũ) |
+| **Các bước thực hiện trước** | **Cả 3 bước** (DNS + TCP + TLS) | **Chỉ bước 1** (DNS Lookup) |
+| **Thời gian tiết kiệm** | Rất cao (**100–500ms**) | Nhẹ hơn (~20–120ms) |
+| **Chi phí CPU & băng thông** | Đáng kể (giữ socket mở & tính toán TLS) | Cực kỳ nhỏ |
+| **Giới hạn khuyến nghị** | **Tối đa 2–4 origin quan trọng nhất** dùng ngay lập tức | Dùng được cho nhiều domain phụ ít khẩn cấp hơn |
+| **Vai trò hiện đại** | Ưu tiên chính cho domain critical (đã Baseline Widely Available) | Dành cho domain phụ (trước đây còn dùng làm fallback trình duyệt rất cũ) |
 
-### 5. Ví dụ minh họa cụ thể
+**3 quy tắc vàng khi dùng `preconnect`:**
+1. **KHÔNG bao giờ `preconnect` cho chính domain của trang hiện tại** (trình duyệt đã mở sẵn kết nối để tải HTML rồi!).
+2. **Giới hạn 2–4 domain tối quan trọng:** Mở quá nhiều TLS handshake lúc 0ms gây nghẽn tài nguyên quan trọng hơn; ngoài ra Chrome sẽ **tự đóng kết nối `preconnect` nếu không dùng trong vòng ~10 giây**!
+3. **Cảnh giác `crossorigin`:** Với domain trả tài nguyên cần CORS (như Web Fonts từ `fonts.gstatic.com`), bắt buộc thêm `crossorigin` vào `<link rel="preconnect">`; nếu thiếu, trình duyệt mở socket non-CORS rồi lúc tải font lại phải bắt tay mở thêm 1 kết nối CORS mới!
 
-<DevToolsSim preset="ch3-preconnect" />
+<QuickCheck id="ch3_l4" />
+
+### Code chuẩn Production & Góc nhìn Giao thức hiện đại
+
 ```html
 <head>
   <!-- Ví dụ kinh điển của Google Fonts:
@@ -68,7 +69,7 @@ Theo [web.dev - Establish network connections early](https://web.dev/articles/pr
   <link rel="dns-prefetch" href="https://www.google-analytics.com" />
 </head>
 ```
-*Lưu ý:* Không gộp `rel="preconnect dns-prefetch"` trong cùng 1 thẻ `<link>` vì một số trình duyệt cũ xử lý sai thuộc tính kép; nếu cần dùng cả hai hãy tách thành 2 thẻ `<link>` riêng như hướng dẫn của [web.dev](https://web.dev/articles/efficiently-load-third-party-javascript).
+*Lưu ý:* Không gộp `rel="preconnect dns-prefetch"` trong cùng 1 thẻ `<link>`; nếu muốn kết hợp cả hai hãy tách thành 2 thẻ riêng theo hướng dẫn của [web.dev](https://web.dev/articles/efficiently-load-third-party-javascript).
 
 ::: details Góc nhìn thực tế: Socket Pool, HTTP/2 Coalescing & HTTP/3 (QUIC)
 - **Socket Pools & Credential Partitioning:** Chrome phân tách socket theo Origin, Protocol và chế độ Credentials/CORS. Thiếu `crossorigin` sẽ mở socket vào ngăn non-CORS, khiến lúc tải font (CORS) trình duyệt phải bắt tay mở kết nối mới từ đầu. Giới hạn tự đóng sau **10 giây** không dùng cũng là cơ chế bảo vệ tài nguyên của Chromium.
@@ -76,10 +77,18 @@ Theo [web.dev - Establish network connections early](https://web.dev/articles/pr
 - **HTTP/3 (QUIC):** Chạy trên UDP, gộp transport + TLS 1.3 handshake còn 1-RTT (hoặc 0-RTT khi quay lại); `preconnect` cũng hỗ trợ mở sớm kết nối QUIC khi máy chủ quảng bá qua header `Alt-Svc` hoặc bản ghi DNS `HTTPS`.
 :::
 
-### 6. Bài tập thực hành
-Mở một trang web dùng Google Fonts hoặc ảnh từ CDN rời trong Chrome DevTools → **Network Tab** → click vào request đầu tiên tới domain đó → mở sub-tab **Timing** để đo thời gian của 3 mục **DNS Lookup**, **Initial connection**, và **SSL**. Thử thêm `<link rel="preconnect">` trong bản demo local của bạn và đo lại xem 3 thanh thời gian đó có biến mất (hoặc chuyển sang chạy song song sớm hơn) hay không.
+::: tip Giải mã tình huống đầu bài
+Trên trang chủ đó, gắn `preconnect` cho **2 domain cốt lõi** (`https://fonts.googleapis.com` và `https://fonts.gstatic.com` kèm `crossorigin`, cộng `https://cdn.myshop.com`) là quá đủ để xóa sạch 420ms chờ bắt tay trước khi tải font và ảnh! Còn 12 domain tracking/quảng cáo tuyệt đối không gắn `preconnect` tràn lan — chỉ dùng tối đa `dns-prefetch` cho các domain phụ cần thiết.
+:::
 
-### 7. Tài liệu tham khảo
+### Thử tay ngay 2 phút
+Mở một website dùng Google Fonts hoặc CDN rời → DevTools **Network Tab** → click request đầu tiên tới domain đó → tab **Timing** để đo 3 dòng **DNS Lookup**, **Initial connection** và **SSL**. Thử gắn `preconnect` vào demo local của bạn để kiểm chứng 3 mục này rút ngắn hoặc dịch lên sớm hơn.
+
+::: info Hé lộ bài tiếp theo
+Bạn đã nắm hết vũ khí của Chương 3: `lazy`, `defer`, `preload`, `prefetch`, `preconnect`. Đến lúc lắp ghép toàn bộ thành **Ma trận Critical vs. Non-Critical Resources** ở **Bài 3.5** — kèm bí mật vì sao giới kỹ sư hay truyền tai nhau con số ma thuật **"14KB đầu tiên"** khi nhúng Critical CSS!
+:::
+
+### Tài liệu tham khảo
 - [Establish network connections early to improve perceived page speed | web.dev](https://web.dev/articles/preconnect-and-dns-prefetch)
 - [Assist the browser with resource hints | web.dev](https://web.dev/learn/performance/resource-hints)
 - [Efficiently load third-party JavaScript | web.dev](https://web.dev/articles/efficiently-load-third-party-javascript)

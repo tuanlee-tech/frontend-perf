@@ -1,10 +1,72 @@
 import { computed, onMounted, toValue, type MaybeRefOrGetter } from 'vue'
 import { checkpointManager } from './checkpointStore'
-import type { CourseProgressStats } from './types'
+import type { CourseCheckpoint, CourseProgressStats } from './types'
 import { getCourseById } from '../../data/courses'
 
 function nowIso(): string {
   return new Date().toISOString()
+}
+
+function todayLocalDate(date = new Date()): string {
+  const y = date.getFullYear()
+  const m = String(date.getMonth() + 1).padStart(2, '0')
+  const d = String(date.getDate()).padStart(2, '0')
+  return `${y}-${m}-${d}`
+}
+
+function parseDateDayIndex(yyyyMmDd: string): number | null {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(yyyyMmDd)
+  if (!m) return null
+  return Math.floor(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])) / 86400000)
+}
+
+function computeStreaks(dates: string[]): { current: number; best: number } {
+  const dayIndices = Array.from(
+    new Set(dates.map(parseDateDayIndex).filter((x): x is number => x !== null))
+  ).sort((a, b) => a - b)
+
+  if (!dayIndices.length) return { current: 0, best: 0 }
+
+  let best = 1
+  let run = 1
+  for (let i = 1; i < dayIndices.length; i++) {
+    if (dayIndices[i] === dayIndices[i - 1] + 1) {
+      run += 1
+      if (run > best) best = run
+    } else {
+      run = 1
+    }
+  }
+
+  const todayIdx = parseDateDayIndex(todayLocalDate()) ?? dayIndices[dayIndices.length - 1]
+  const lastIdx = dayIndices[dayIndices.length - 1]
+  if (lastIdx < todayIdx - 1) {
+    return { current: 0, best }
+  }
+
+  let current = 1
+  for (let i = dayIndices.length - 2; i >= 0; i--) {
+    if (dayIndices[i + 1] - dayIndices[i] === 1) {
+      current += 1
+    } else {
+      break
+    }
+  }
+
+  return { current, best }
+}
+
+function recordStudyActivity(c: CourseCheckpoint) {
+  const today = todayLocalDate()
+  const meta = (c.meta = c.meta ?? {})
+  const raw = Array.isArray(meta.activityDates)
+    ? meta.activityDates.filter((d): d is string => typeof d === 'string')
+    : []
+  if (!raw.includes(today)) {
+    raw.push(today)
+    raw.sort()
+  }
+  meta.activityDates = raw
 }
 
 export function useCheckpoints(courseIdInput: MaybeRefOrGetter<string> = 'beginner') {
@@ -42,7 +104,55 @@ export function useCheckpoints(courseIdInput: MaybeRefOrGetter<string> = 'beginn
       completedAt: nextCompleted ? ts : undefined,
       updatedAt: ts,
     }
+    if (nextCompleted) {
+      recordStudyActivity(c)
+    }
     checkpointManager.persist()
+  }
+
+  function getQuickCheckState(lessonId: string): { answer?: number; correct?: boolean } {
+    const custom = course.value.lessons[lessonId]?.custom
+    if (!custom || typeof custom !== 'object') return {}
+    return {
+      answer: typeof custom.quickCheckAnswer === 'number' ? custom.quickCheckAnswer : undefined,
+      correct: typeof custom.quickCheckCorrect === 'boolean' ? custom.quickCheckCorrect : undefined,
+    }
+  }
+
+  function saveQuickCheckAnswer(lessonId: string, optionIndex: number, isCorrect: boolean) {
+    const c = checkpointManager.ensureCourse(activeCourseId.value)
+    const prev = c.lessons[lessonId] ?? { completed: false }
+    c.lessons[lessonId] = {
+      ...prev,
+      custom: {
+        ...(prev.custom ?? {}),
+        quickCheckAnswer: optionIndex,
+        quickCheckCorrect: isCorrect,
+      },
+      updatedAt: nowIso(),
+    }
+    recordStudyActivity(c)
+    checkpointManager.persist()
+  }
+
+  function getChapterProgress(lessonId: string): {
+    chapterTitle: string
+    completed: number
+    total: number
+    isChapterComplete: boolean
+  } | null {
+    const meta = getCourseById(activeCourseId.value)
+    if (!meta) return null
+    const chapter = meta.chapters.find((ch) => ch.lessons.some((l) => l.id === lessonId))
+    if (!chapter) return null
+    const total = chapter.lessons.length
+    const completed = chapter.lessons.filter((l) => course.value.lessons[l.id]?.completed).length
+    return {
+      chapterTitle: chapter.title,
+      completed,
+      total,
+      isChapterComplete: total > 0 && completed >= total,
+    }
   }
 
   function getLessonNote(lessonId: string): string {
@@ -92,10 +202,14 @@ export function useCheckpoints(courseIdInput: MaybeRefOrGetter<string> = 'beginn
   function toggleFlashcardMastered(cardId: string) {
     const c = checkpointManager.ensureCourse(activeCourseId.value)
     const prev = c.flashcards[cardId] ?? { mastered: false, reviewCount: 0 }
+    const nextMastered = !prev.mastered
     c.flashcards[cardId] = {
-      mastered: !prev.mastered,
+      mastered: nextMastered,
       reviewCount: Math.max(1, prev.reviewCount + (prev.mastered ? 0 : 1)),
       lastReviewedAt: nowIso(),
+    }
+    if (nextMastered) {
+      recordStudyActivity(c)
     }
     checkpointManager.persist()
   }
@@ -211,6 +325,13 @@ export function useCheckpoints(courseIdInput: MaybeRefOrGetter<string> = 'beginn
       0
     )
     const notesCount = Object.values(course.value.lessons).filter((l) => l.note && l.note.trim()).length
+    const quickChecksSolved = Object.values(course.value.lessons).filter(
+      (l) => l.custom?.quickCheckCorrect === true
+    ).length
+    const rawActivity = Array.isArray(course.value.meta?.activityDates)
+      ? course.value.meta.activityDates.filter((d): d is string => typeof d === 'string')
+      : []
+    const streaks = computeStreaks(rawActivity)
 
     return {
       completedLessons,
@@ -221,6 +342,9 @@ export function useCheckpoints(courseIdInput: MaybeRefOrGetter<string> = 'beginn
       bestQuizScore,
       totalQuizzes,
       notesCount,
+      currentStreak: streaks.current,
+      bestStreak: streaks.best,
+      quickChecksSolved,
       lastVisitedLessonId: course.value.lastVisitedLessonId,
       lastVisitedPath: course.value.lastVisitedPath,
     }
@@ -232,6 +356,9 @@ export function useCheckpoints(courseIdInput: MaybeRefOrGetter<string> = 'beginn
     stats,
     isLessonCompleted,
     toggleLessonComplete,
+    getQuickCheckState,
+    saveQuickCheckAnswer,
+    getChapterProgress,
     getLessonNote,
     setLessonNote,
     markLessonVisited,

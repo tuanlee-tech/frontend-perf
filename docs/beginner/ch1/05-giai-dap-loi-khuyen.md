@@ -14,43 +14,35 @@ readingTime: "4 phút"
   <Badge type="info" text="Best Practices" /> <Badge type="info" text="CRP" /> <Badge type="tip" text="~4 phút đọc" />
 </div>
 
-### 1. Giới thiệu và mục tiêu bài học
-Trong cộng đồng Frontend có rất nhiều "lời khuyên truyền miệng" từ 10 năm trước như *"Luôn đặt CSS ở `<head>` và JS ở cuối `<body>`"* hay *"Inline hết CSS để giảm HTTP Request"*. Có lời khuyên vẫn đúng, có lời khuyên đã lỗi thời hoặc chỉ đúng trong điều kiện cụ thể.
+::: warning Tình huống thực chiến: Cuộc tranh luận nảy lửa trong buổi Code Review
+Trong buổi review PR, đồng nghiệp Senior gợi ý inline toàn bộ `120KB` CSS vào `<head>` để *"giảm bớt 1 HTTP request"*, còn một bạn khác bảo *"cứ gắn `async` cho mọi `<script>` là web tự động nhanh"* và *"quăng script cuối `<body>` khỏi cần `defer`"*. Cả team chia phe tranh cãi vì ai cũng từng đọc mấy câu này trên blog từ nhiều năm trước!
 
-::: tip Mục tiêu sau bài học
-- Giải mã cơ sở khoa học đằng sau 4 lời khuyên kinh điển về Blocking Resources.
-- Biết cách chọn giải pháp hiện đại thay thế cho các thói quen cũ.
+**Câu hỏi mở màn:** Trong 4 lời khuyên truyền miệng kinh điển về HTML/CSS/JS đó, câu nào vẫn còn đúng và câu nào đã trở thành bẫy hiệu năng thời hiện đại?
+
+Sau bài này bạn sẽ làm chủ:
+- Khả năng "giải ảo" **4 lời khuyên truyền miệng** bằng bản chất CRP & HTTP/2–HTTP/3.
+- Bảng ra quyết định chuẩn mực đặt `<link>`, `<script>` và `<style>` trong mọi dự án hiện đại.
 :::
 
-### 2. Phân tích từng lời khuyên kinh điển
+### Mổ xẻ 4 lời khuyên kinh điển bằng lăng kính Browser Internals
 
-#### Lời khuyên 1: "Luôn đặt `<link rel="stylesheet">` ở trong `<head>`"
-- **Đánh giá:** **ĐÚNG và vẫn là chuẩn mực.**
-- **Bản chất:** Nếu đặt `<link rel="stylesheet">` ở giữa hoặc cuối `<body>`, trình duyệt sẽ bắt đầu vẽ HTML trước khi thấy CSS, rồi khi gặp CSS lại phải dựng lại CSSOM và vẽ lại toàn bộ trang — gây ra hiện tượng **FOUC** giật màn hình cực kỳ khó chịu và tăng CLS. Đặt trong `<head>` giúp Preload Scanner tải sớm nhất và đảm bảo lần vẽ đầu tiên đã chuẩn giao diện.
+#### 1. "Luôn đặt `<link rel="stylesheet">` ở trong `<head>`" → **ĐÚNG, vẫn là chuẩn mực!**
+Nếu đặt `<link rel="stylesheet">` ở giữa hoặc cuối `<body>`, trình duyệt bắt đầu vẽ HTML trước khi thấy CSS, rồi khi gặp CSS lại phải dựng lại CSSOM và vẽ lại toàn bộ trang — gây ra **FOUC** giật màn hình và tăng CLS. Đặt trong `<head>` giúp Preload Scanner tải sớm nhất và lần vẽ đầu tiên đã chuẩn giao diện.
 
-#### Lời khuyên 2: "Luôn đặt `<script>` ngay trước thẻ đóng `</body>`"
-- **Đánh giá:** **ĐÚNG với trình duyệt cổ xưa, nhưng CHƯA TỐI ƯU bằng `<script defer>` đặt trong `<head>` ở trình duyệt hiện đại.**
-- **Phân tích so sánh:**
-  - Nếu đặt `<script src="app.js"></script>` ở cuối `<body>`: Trình duyệt không bị chặn parse HTML ở phần trên, nhưng **tới tận cuối file HTML** mới nhìn thấy script *(đặc biệt bất lợi khi file HTML lớn hoặc được stream chậm từ SSR; nếu HTML rất nhỏ, Preload Scanner vẫn thấy nhanh nhưng `defer` ở `<head>` luôn nhất quán hơn)*.
-  - Nếu đặt `<script src="app.js" defer></script>` trong `<head>`: Trình duyệt phát hiện và tải song song **ngay từ những byte đầu tiên** trong `<head>`, KHÔNG chặn HTML Parser, và chỉ thực thi sau khi DOM đã parse xong (trước `DOMContentLoaded`), đồng thời giữ đúng thứ tự các script ([MDN - `<script>`](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/script)).
+#### 2. "Luôn đặt `<script>` ngay trước thẻ đóng `</body>`" → **CHƯA TỐI ƯU bằng `<script defer>` trong `<head>`!**
+- Đặt ở cuối `<body>`: Không chặn parse HTML phần trên, nhưng **tới tận cuối file HTML** mới nhìn thấy script *(rất bất lợi nếu file HTML lớn hoặc stream chậm từ SSR; nếu HTML rất nhỏ Preload Scanner vẫn thấy nhanh nhưng `defer` trong `<head>` luôn nhất quán hơn)*.
+- Đặt `<script src="app.js" defer></script>` trong `<head>`: Trình duyệt phát hiện và tải song song **ngay từ những byte đầu tiên**, không chặn HTML Parser, chỉ thực thi sau khi DOM parse xong (trước `DOMContentLoaded`) và giữ nguyên thứ tự các script ([MDN - `<script>`](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/script)).
 
-#### Lời khuyên 3: "Inline toàn bộ CSS và JS vào HTML để giảm số lượng HTTP Request"
-- **Đánh giá:** **SAI nếu làm đại trà, CHỈ ĐÚNG cho phần Critical siêu nhỏ.**
-- **Bản chất:**
-  - Nếu inline file CSS 100KB vào HTML, mỗi lần người dùng chuyển sang trang khác trong website, họ phải tải lại 100KB đó vì **HTML thường không được cache lâu dài**, trong khi file `.css` rời có thể cache 1 năm (`Cache-Control: immutable`).
-  - Hơn nữa, trong kỷ nguyên HTTP/2 và HTTP/3 (hỗ trợ multiplexing — tải nhiều file song song trên 1 kết nối), việc tách file hợp lý không còn tốn chi phí kết nối như thời HTTP/1.1.
-  - Chỉ nên inline **Critical CSS** nhỏ gọn (mục tiêu tổng HTML + Critical CSS nằm gọn trong ~14KB nén của vòng TCP slow-start đầu tiên — [web.dev - Extract critical CSS](https://web.dev/articles/extract-critical-css)).
+#### 3. "Inline toàn bộ CSS và JS vào HTML để giảm số lượng HTTP Request" → **SAI nếu làm đại trà, CHỈ ĐÚNG cho Critical siêu nhỏ!**
+- Nếu nhét 100KB CSS vào HTML, mỗi lần chuyển trang người dùng lại phải tải lại 100KB đó vì **HTML ít được cache dài hạn**, trong khi file `.css` rời có thể cache tới 1 năm (`Cache-Control: immutable`).
+- Thời HTTP/2 và HTTP/3 hỗ trợ *multiplexing* (tải nhiều file song song trên 1 kết nối) nên tách file hợp lý không còn đắt kết nối như thời HTTP/1.1. Chỉ nên inline phần **Critical CSS** thật gọn (mục tiêu tổng phản hồi đầu gọn trong ~14KB nén của TCP slow-start — [web.dev - Extract critical CSS](https://web.dev/articles/extract-critical-css)).
 
-#### Lời khuyên 4: "Cứ thêm `async` cho tất cả thẻ `<script>` là web sẽ nhanh"
-- **Đánh giá:** **NGUY HIỂM — Dễ gây lỗi logic và vẫn có thể chặn HTML Parser.**
-- **Bản chất:** Script gắn `async` tải song song, nhưng **nếu HTML vẫn đang được parse lúc script tải xong**, nó lập tức ngắt ngang HTML Parser để chạy ngay và **không đảm bảo thứ tự chạy** ([web.dev - Efficiently load third-party JavaScript](https://web.dev/articles/efficiently-load-third-party-javascript)). Nếu `app.js` phụ thuộc vào `vendor.js` mà cả hai đều gắn `async`, file nào nhỏ hơn tải xong trước sẽ chạy trước → lỗi `ReferenceError` ngẫu nhiên!
+#### 4. "Cứ thêm `async` cho tất cả thẻ `<script>` là web sẽ nhanh" → **NGUY HIỂM!**
+Script `async` tải song song, nhưng **nếu tải xong giữa lúc HTML vẫn đang được parse**, nó ngắt ngang HTML Parser để chạy ngay và **không đảm bảo thứ tự** ([web.dev - Efficiently load third-party JavaScript](https://web.dev/articles/efficiently-load-third-party-javascript)). Nếu `app.js` phụ thuộc `vendor.js` mà cả hai đều gắn `async`, file nhẹ hơn tải xong trước chạy trước → văng lỗi `ReferenceError` ngẫu nhiên!
 
-::: details Góc nhìn thực tế về "ngưỡng 14KB TCP slow-start" & Streaming CSS trong thẻ body
-- **Về ngưỡng ~14KB:** Con số này xuất phát từ cửa sổ khởi tạo mặc định `initcwnd = 10` (~14.6KB) trên kết nối TCP mới — và ngân sách ~14KB đó phải chứa cả **HTTP Response Headers**, không chỉ HTML + Critical CSS. Thực tế hiện đại, nhiều CDN lớn tăng `initcwnd`, kết nối tái sử dụng có cửa sổ rộng sẵn và HTTP/3 (QUIC) vận hành khác; hãy coi ~14KB là **ngưỡng định hướng giữ Critical CSS thật gọn**, không phải ranh giới cứng tuyệt đối.
-- **Về `<link rel="stylesheet">` trong `<body>`:** Dù đặt CSS chính ở `<head>` vẫn là chuẩn mực, các trình duyệt hiện đại cho phép framework (như React 19 Streaming SSR) đặt CSS riêng của một section dưới trang ngay trước section đó trong `<body>` mà không gây FOUC cho phần đầu trang.
-:::
+<QuickCheck id="ch1_l5" />
 
-### 3. Bảng tổng kết quyết định nhanh
+### Bảng tổng kết quyết định nhanh & Góc nhìn thực tế
 
 | Tình huống | Nên làm gì? | Tránh làm gì? |
 | :--- | :--- | :--- |
@@ -59,10 +51,23 @@ Trong cộng đồng Frontend có rất nhiều "lời khuyên truyền miệng"
 | Script độc lập (Analytics, Ads) | `<script async>` (hoặc tải trễ sau khi trang ổn định) | `<script>` đồng bộ chặn parser |
 | Critical CSS siêu nhỏ (< 10KB) | Inline `<style>` trong `<head>` + tải phần còn lại bất đồng bộ | Inline toàn bộ 200KB CSS của cả app |
 
-### 4. Bài tập thực hành
-Kiểm tra mã nguồn `index.html` của một dự án bạn đã làm (hoặc một website bất kỳ bằng `View Page Source`). Liệt kê tất cả các thẻ `<link>` và `<script>` trong `<head>` và phân loại: thẻ nào đang là Render-Blocking, thẻ nào là Parser-Blocking, và đề xuất cách sửa lại theo bảng trên.
+::: details Góc nhìn thực tế về "ngưỡng 14KB TCP slow-start" & Streaming CSS trong thẻ body
+- **Về ngưỡng ~14KB:** Con số này xuất phát từ cửa sổ khởi tạo mặc định `initcwnd = 10` (~14.6KB) trên kết nối TCP mới — và ngân sách ~14KB đó phải chứa cả **HTTP Response Headers**, không chỉ HTML + Critical CSS. Thực tế hiện đại, nhiều CDN lớn tăng `initcwnd`, kết nối tái sử dụng có cửa sổ rộng sẵn và HTTP/3 (QUIC) vận hành khác; hãy coi ~14KB là **ngưỡng định hướng giữ Critical CSS thật gọn**, không phải ranh giới cứng tuyệt đối.
+- **Về `<link rel="stylesheet">` trong `<body>`:** Dù đặt CSS chính ở `<head>` vẫn là chuẩn mực, các trình duyệt hiện đại cho phép framework (như React 19 Streaming SSR) đặt CSS riêng của một section dưới trang ngay trước section đó trong `<body>` mà không gây FOUC cho phần đầu trang.
+:::
 
-### 5. Tài liệu tham khảo
+::: tip Giải mã tình huống đầu bài
+Trong buổi Code Review đó, bạn có thể phản biện thuyết phục dựa trên cơ chế thật: (1) Không inline cả `120KB` CSS vì phá hỏng browser cache giữa các trang; (2) Dùng `<script defer>` hoặc `type="module"` trong `<head>` thay vì đẩy xuống cuối `<body>`; (3) Chỉ dùng `async` cho script độc lập như Analytics chứ tuyệt đối không gắn bừa cho toàn bộ bundle ứng dụng!
+:::
+
+### Thử tay ngay 2 phút
+Mở `View Page Source` của một website bất kỳ hoặc file `index.html` dự án bạn đang làm, phân loại toàn bộ `<link>` và `<script>` trong `<head>` theo bảng trên rồi đề xuất phương án tối ưu lại.
+
+::: info Hé lộ bài tiếp theo
+Bạn vừa gom đủ mọi mảnh ghép của Chương 1: CRP, CSS, JS, Preload Scanner và các best practices. Nhưng khi đối diện một trang web hỗn loạn hàng chục nút thắt cùng lúc, ta nên sửa cái nào trước? Sang **Bài 1.6**, hãy ghép chúng thành một **hệ thống 3 đòn bẩy** dẫn đường cho cả 4 chương còn lại!
+:::
+
+### Tài liệu tham khảo
 - [Understand the critical path | web.dev](https://web.dev/learn/performance/understanding-the-critical-path)
 - [`<script>` HTML script element | MDN Web Docs](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/script)
 - [Extract critical CSS | web.dev](https://web.dev/articles/extract-critical-css)

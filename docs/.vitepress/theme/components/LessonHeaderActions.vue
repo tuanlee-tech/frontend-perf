@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, watch } from 'vue'
 import { useData, useRoute } from 'vitepress'
-import { CheckCircle2, Circle, BookOpen } from 'lucide-vue-next'
+import { CheckCircle2, Circle, BookOpen, Flame } from 'lucide-vue-next'
 import { getCourseById } from '../../data/courses'
 import { useCheckpoints } from '../storage/useCheckpoints'
 
@@ -16,7 +16,7 @@ const chapterTitle = computed(() =>
   typeof frontmatter.value.chapterTitle === 'string' ? frontmatter.value.chapterTitle : ''
 )
 
-const { isLessonCompleted, toggleLessonComplete, markLessonVisited } = useCheckpoints(courseId)
+const { stats, isLessonCompleted, toggleLessonComplete, markLessonVisited } = useCheckpoints(courseId)
 
 function normalizeLessonPath(lid: string, rawPath: string): string {
   const course = getCourseById(courseId.value)
@@ -44,9 +44,15 @@ const done = computed(() => (lessonId.value ? isLessonCompleted(lessonId.value) 
 
 <template>
   <div v-if="lessonId" class="lesson-top-bar">
-    <div class="lesson-kicker">
-      <BookOpen :size="15" />
-      <span>{{ chapterTitle }}</span>
+    <div class="lesson-kicker-group">
+      <div class="lesson-kicker">
+        <BookOpen :size="15" />
+        <span>{{ chapterTitle }}</span>
+      </div>
+      <span v-if="(stats.currentStreak ?? 0) > 0" class="streak-pill compact">
+        <Flame :size="13" />
+        <span>{{ stats.currentStreak }} ngày</span>
+      </span>
     </div>
     <button
       type="button"

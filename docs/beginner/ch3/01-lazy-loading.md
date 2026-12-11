@@ -14,41 +14,41 @@ readingTime: "5 phút"
   <Badge type="info" text="Lazy Loading" /> <Badge type="info" text="LCP" /> <Badge type="info" text="CLS" /> <Badge type="tip" text="~5 phút đọc" />
 </div>
 
-### 1. Giới thiệu và mục tiêu bài học
-Một trang tin tức hoặc thương mại điện tử có thể chứa 50 hình ảnh và 3 video YouTube nhúng trải dài xuống phía dưới màn hình. Nếu trình duyệt tải tất cả 50 bức ảnh ngay khi người dùng vừa mở trang, các ảnh nằm tít dưới footer sẽ tranh giành băng thông với ảnh Hero và CSS quan trọng ở đầu trang. **Lazy Loading** (tải trì hoãn) giải quyết bài toán này.
+::: warning Tình huống thực chiến: "Sáng tạo" component SmartImage gắn cứng loading="lazy" và thảm họa LCP
+Một dev cẩn thận tạo component `<SmartImage>` dùng chung cho toàn bộ website tin tức, bên trong gắn mặc định `loading="lazy"` với suy nghĩ *"tối ưu mọi ảnh luôn cho gọn"*. Ngày hôm sau, điểm **LCP** trên PageSpeed Insights rớt thê thảm từ `1.9s` xuống `3.4s`! Tệ hơn, khi người dùng cuộn xuống bài viết có gắn YouTube embed hoặc ảnh chưa đặt kích thước, chữ nghĩa nhảy loạn xạ làm **CLS** nhảy lên `0.28`.
 
-::: tip Mục tiêu sau bài học
-- Áp dụng đúng chuẩn trình duyệt `loading="lazy"` cho `<img>` và `<iframe>`.
-- Hiểu cơ chế khoảng cách ngưỡng (distance-from-viewport), phòng chống CLS khi lazy-load, và kỹ thuật **Facade Pattern** cho các embed nặng.
-- Tránh tuyệt đối **cái bẫy kinh điển**: gắn `loading="lazy"` lên ảnh LCP (Above-the-fold).
+**Câu hỏi mở màn:** Tại sao một thuộc tính sinh ra để *tăng tốc* (`loading="lazy"`) lại phá nát điểm LCP của ảnh đầu trang?
+
+Sau bài này bạn sẽ làm chủ:
+- Ranh giới sống còn giữa **Above-the-fold** (cần tải ngay) vs **Below-the-fold** (`loading="lazy"`).
+- Kỹ thuật phòng chống nhảy khung (**CLS**) khi lazy-load ảnh/iframe.
+- **Facade Pattern (Mẫu mặt nạ)** giúp nhúng YouTube/Maps/Chat mà không gánh hàng trăm KB JS lúc tải trang.
 :::
 
-### 2. Các khái niệm và thuật ngữ quan trọng
-- **Above-the-fold (Trên đường gấp):** Phần nội dung hiển thị ngay trong khung nhìn ban đầu (initial viewport) mà người dùng chưa cần cuộn trang.
-- **Below-the-fold (Dưới đường gấp):** Phần nội dung nằm bên dưới khung nhìn ban đầu, chỉ thấy khi người dùng cuộn xuống.
-- **Browser-level Lazy Loading (`loading="lazy"`):** Thuộc tính chuẩn HTML (WHATWG) cho thẻ `<img>` và `<iframe>`, báo trình duyệt trì hoãn tải cho tới khi phần tử tiến gần đến viewport ([web.dev - Lazy load images and `<iframe>` elements](https://web.dev/learn/performance/lazy-load-images-and-iframe-elements)).
-- **Facade Pattern (Mẫu mặt nạ):** Thay thế một widget/embed bên thứ 3 cực nặng (như YouTube iframe, Google Maps, Live Chat) bằng một ảnh tĩnh/nút bấm nhẹ hều, và chỉ nạp iframe thật khi người dùng di chuột hoặc click vào ([web.dev - Lazy load images and `<iframe>` elements](https://web.dev/learn/performance/lazy-load-images-and-iframe-elements)).
+### Quan sát trên DevTools Simulator & Cơ chế của `loading="lazy"`
 
-### 3. Giải thích kiến thức từ cơ bản đến chuyên sâu
-::: info Nguồn tham khảo
-Theo [web.dev - Lazy load images and `<iframe>` elements](https://web.dev/learn/performance/lazy-load-images-and-iframe-elements) và [web.dev - The performance effects of too much lazy loading](https://web.dev/articles/lcp-lazy-loading):
-- Thuộc tính `loading` có 2 giá trị:
-  - `loading="eager"` (mặc định): Tải ngay lập tức bất kể vị trí trên trang.
-  - `loading="lazy"`: Trì hoãn tải cho tới khi phần tử nằm trong một khoảng cách ngưỡng tính từ viewport (khoảng cách này trình duyệt tự điều chỉnh linh hoạt theo tốc độ mạng — mạng 3G sẽ tải sớm hơn từ xa, mạng 4G/Wi-Fi tải gần hơn).
-- **Nghiên cứu dữ liệu thực tế của Google (Chrome/HTTP Archive):** Thử nghiệm trên Chrome Android (mạng 4G) cho thấy 97.5% ảnh below-the-fold dùng `loading="lazy"` tải xong trong vòng 10ms kể từ khi vào viewport (gần như tương đương 97.6% của ảnh eager), **NHƯNG** nếu lạm dụng gắn `loading="lazy"` cho ảnh **nằm ngay trong viewport ban đầu (ảnh LCP)**, chỉ số LCP sẽ bị **chậm đi đáng kể**! Lý do: ảnh gắn `loading="lazy"` không được Preload Scanner ưu tiên tải ngay; trình duyệt buộc phải đợi tải xong CSS, tính xong Layout để biết ảnh có nằm trong viewport hay không rồi mới bắt đầu tải ảnh.
-:::
-
-### 4. Phân tích bản chất & Cơ chế hoạt động
-::: info Phân tích & Tổng hợp chuyên sâu
-1. **Chống CLS khi dùng Lazy Loading:** Vì ảnh chưa tải ngay, trình duyệt chưa biết kích thước thật của ảnh. Nếu bạn không khai báo `width` và `height` (hoặc CSS `aspect-ratio`), khi người dùng cuộn tới và ảnh tải xong, nó đột ngột bung ra đẩy toàn bộ chữ bên dưới xuống → tăng **CLS**. Luôn đặt `width` và `height` trên mọi thẻ `<img>` và `<iframe>` ([web.dev - Browser-level lazy loading for CMSs](https://web.dev/articles/browser-level-lazy-loading-for-cmss)).
-2. **Khi nào cần dùng JavaScript (`IntersectionObserver`) thay vì `loading="lazy"`?**
-   - Thẻ `<video>` tự động phát (thay thế GIF) hoặc ảnh `poster` của `<video>` chưa hỗ trợ thuộc tính `loading="lazy"`.
-   - Ảnh nền CSS (`background-image`) của các section nằm sâu bên dưới trang.
-:::
-
-### 5. Ví dụ minh họa cụ thể
+Hãy bấm **▶ Xem hoạt họa** để thấy băng thông thay đổi khi trì hoãn ảnh nằm dưới màn hình vs tải toàn bộ ồ ạt:
 
 <DevToolsSim preset="ch3-lazy-loading" />
+
+Theo [web.dev - Lazy load images and `<iframe>` elements](https://web.dev/learn/performance/lazy-load-images-and-iframe-elements) và [web.dev - The performance effects of too much lazy loading](https://web.dev/articles/lcp-lazy-loading):
+- **Above-the-fold (Trên đường gấp):** Phần nội dung nằm ngay trong khung nhìn ban đầu lúc chưa cuộn trang.
+- **Below-the-fold (Dưới đường gấp):** Phần nội dung nằm bên dưới khung nhìn ban đầu, chỉ lộ ra khi người dùng cuộn xuống.
+- **Browser-level Lazy Loading:** Thẻ `<img>` và `<iframe>` hỗ trợ 2 chế độ:
+  - `loading="eager"` (mặc định): Tải ngay bất kể vị trí.
+  - `loading="lazy"`: Trình duyệt trì hoãn tải cho tới khi phần tử tiến vào một khoảng cách ngưỡng tính từ viewport (mạng 3G tải từ xa hơn 4G/Wi-Fi).
+
+Dữ liệu thực tế của Google trên Chrome Android (4G) chứng minh sức mạnh lẫn mặt trái của nó:
+- Với ảnh **below-the-fold**, `loading="lazy"` tải kịp thời 97.5% trường hợp mà **không làm tắc nghẽn băng thông ban đầu**.
+- **NHƯNG** nếu gắn `loading="lazy"` lên ảnh **nằm trong viewport ban đầu (ảnh Hero/LCP)**, chỉ số **LCP chậm đi rõ rệt**! Lý do: ảnh bị gạt ra ngoài lượt quét sớm của **Preload Scanner**; trình duyệt buộc phải đợi tải xong CSS, tính xong Layout để xác định ảnh có nằm trong viewport không rồi mới bắt đầu tải ảnh!
+
+<QuickCheck id="ch3_l1" />
+
+### Chống CLS, Facade Pattern & Lỗi thường gặp
+
+1. **Chống CLS khi Lazy Loading:** Vì ảnh chưa tải ngay, trình duyệt chưa biết tỷ lệ thật của ảnh. Nếu thiếu `width` và `height` (hoặc CSS `aspect-ratio`), khi cuộn tới và ảnh tải xong, trang đột ngột bung ra đẩy chữ xuống dưới → tăng **CLS** ([web.dev](https://web.dev/articles/browser-level-lazy-loading-for-cmss)).
+2. **Khi nào dùng JS `IntersectionObserver` thay cho `loading="lazy"`?** Cho thẻ `<video>` (hoặc ảnh `poster` của video) và ảnh nền CSS `background-image` ở các section sâu dưới trang.
+3. **Facade Pattern cho Embed nặng (YouTube, Google Maps, Live Chat):** Thay vì nhúng thẳng `<iframe>` YouTube ngốn ~500KB–1MB JS ngay khi mở trang dù khách chưa xem, hiển thị một `<button>` chứa ảnh thumbnail + icon Play siêu nhẹ; chỉ khi user `click`/hover mới tạo `<iframe>` thật đưa vào DOM!
 
 ::: code-group
 ```html [hero-and-gallery.html]
@@ -84,23 +84,25 @@ Theo [web.dev - Lazy load images and `<iframe>` elements](https://web.dev/learn/
 ```
 :::
 
-**Ví dụ Facade Pattern (nhúng YouTube siêu nhẹ bằng `lite-youtube-embed` hoặc tự viết):**
-Thay vì nhúng trực tiếp `<iframe>` YouTube (tốn ~500KB–1MB JS ngay cả khi user không xem), hiển thị 1 thẻ `<button>` có ảnh thumbnail + nút Play; chỉ khi user `click` mới tạo `<iframe>` gán vào DOM.
-
-### 6. Những lỗi thường gặp và Best Practices
-- **Lỗi số 1:** Dùng một component `<Image>` chung cho cả website và gắn cứng `loading="lazy"` vào mọi ảnh, vô tình làm chậm cả ảnh Hero LCP!
-- **Lỗi số 2:** Gắn đồng thời `fetchpriority="high"` và `loading="lazy"` lên cùng một ảnh (mâu thuẫn logic — `loading="lazy"` khiến Preload Scanner bỏ qua và buộc trình duyệt chờ tải CSS + tính Layout xong hoặc cuộn tới ngưỡng mới gửi request, lúc đó `fetchpriority="high"` mới kích hoạt nên hoàn toàn không cứu được LCP).
-- **Best Practice:** Mặc định chỉ lazy-load ảnh/iframe **below-the-fold**; luôn có `width` và `height`; dùng Facade Pattern cho các widget nặng (YouTube, Maps, Chat).
+- **Lỗi cực vô lý hay gặp:** Gắn đồng thời `fetchpriority="high"` và `loading="lazy"` lên cùng một ảnh — hai thuộc tính này tự mâu thuẫn nhau vì `loading="lazy"` đã đẩy ảnh khỏi Preload Scanner buộc chờ CSS + Layout hoặc cuộn tới ngưỡng mới gửi request, lúc đó `fetchpriority="high"` không cứu được LCP!
 
 ::: details Góc nhìn thực tế: Ngưỡng khoảng cách lazy-load & Baseline của fetchpriority
 - **Ngưỡng khoảng cách thực tế:** Trong Blink (Chrome), ngưỡng tải trước của `loading="lazy"` là **1250px** tính từ viewport trên mạng 4G/Wi-Fi và **2500px** trên mạng 3G chậm (Safari và Firefox dùng ngưỡng riêng). Vì vậy, một ảnh nằm ngay dưới màn hình đầu (ví dụ cách đáy viewport 400px) dùng `loading="lazy"` vẫn sẽ được tải ngay khi mở trang để người dùng không gặp ô trống khi bắt đầu cuộn.
 - **Tương thích `fetchpriority` & `decoding`:** `fetchpriority` đã đạt chuẩn **Baseline** trên mọi trình duyệt lớn (Chrome 102+, Safari 17.2+, Firefox 132+). Còn `decoding="async"` nên ưu tiên cho ảnh below-the-fold; tránh gắn tùy tiện lên ảnh LCP nếu thấy hiện tượng nhấp nháy khung hình trắng lúc mới vẽ.
 :::
 
-### 7. Bài tập thực hành
-Tạo trang HTML có 1 ảnh Hero ở đầu trang và 15 ảnh lớn bên dưới (mỗi ảnh cách nhau đủ chiều cao màn hình). Gắn `loading="lazy"` cho 15 ảnh dưới, giữ nguyên ảnh Hero. Mở Chrome DevTools → Network Tab (lọc `Img`) → tải trang và quan sát chỉ những ảnh đầu được tải; sau đó cuộn từ từ xuống dưới để thấy các request ảnh mới tự động kích hoạt đúng lúc.
+::: tip Giải mã tình huống đầu bài
+Component `<SmartImage>` gắn cứng `loading="lazy"` đã vô tình biến chính ảnh Hero LCP đầu trang thành nạn nhân — Preload Scanner bỏ qua nó và buộc trình duyệt chờ xong CSSOM + Layout mới đi tải! Hãy tách prop `priority` (gắn `fetchpriority="high"` và bỏ `loading="lazy"` cho vùng Above-the-fold), giữ đủ `width`/`height` chống CLS, và bọc YouTube embed bằng Facade Pattern.
+:::
 
-### 8. Tài liệu tham khảo
+### Thử tay ngay 2 phút
+Tạo trang HTML gồm 1 ảnh Hero ở đầu trang và 15 ảnh lớn bên dưới (cách nhau đủ chiều cao màn hình). Chỉ gắn `loading="lazy"` cho 15 ảnh dưới, mở Chrome DevTools → **Network Tab** (lọc `Img`) và quan sát các request ảnh chỉ bắn lên đúng lúc bạn cuộn xuống gần tới nơi.
+
+::: info Hé lộ bài tiếp theo
+Quản lý xong đống hình ảnh nặng nề, ta chuyển sang điều phối các file JavaScript ngoài. Chắc hẳn bạn từng nghe `async` và `defer` — nhưng tại sao gắn nhầm `async` cho 2 script có phụ thuộc lại tạo ra **lỗi Race Condition lúc chạy được, lúc chết** cực kỳ khó tái hiện ở máy dev? Xem ngay hoạt họa 3 làn song song ở **Bài 3.2**!
+:::
+
+### Tài liệu tham khảo
 - [Lazy load images and `<iframe>` elements | web.dev](https://web.dev/learn/performance/lazy-load-images-and-iframe-elements)
 - [The performance effects of too much lazy loading | web.dev](https://web.dev/articles/lcp-lazy-loading)
 - [Browser-level lazy loading for CMSs | web.dev](https://web.dev/articles/browser-level-lazy-loading-for-cmss)

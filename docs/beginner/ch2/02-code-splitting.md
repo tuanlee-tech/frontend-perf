@@ -14,45 +14,42 @@ readingTime: "6 phút"
   <Badge type="info" text="Code Splitting" /> <Badge type="info" text="Bundle" /> <Badge type="tip" text="~6 phút đọc" />
 </div>
 
-### 1. Giới thiệu và mục tiêu bài học
-Khi ứng dụng SPA (React, Vue, Angular) lớn lên tới 20 trang, nếu đóng gói toàn bộ vào một file `bundle.js` duy nhất nặng 1.5MB, người dùng chỉ vào **Trang chủ** cũng bị ép tải cả code của trang **Thanh toán**, **Cài đặt**, và **Biểu đồ Admin**. **Code Splitting** giải quyết triệt để vấn đề này.
+::: warning Tình huống thực chiến: Khách chỉ xem Trang chủ, tại sao phải tải cả trang... Xuất Báo Cáo Admin?
+Một ứng dụng React/Vite lớn lên tới 25 màn hình, đội dev đóng gói toàn bộ vào một `bundle.js` nặng `1.5 MB`. Kết quả là một khách hàng mới chỉ vào đọc bài giới thiệu ở Trang chủ đã phải tải cả code của trang Thanh toán, Cài đặt, Trình chỉnh sửa văn bản và thư viện biểu đồ Admin. Sau đó có bạn sửa lại bằng cách... tách nhỏ thành **140 file chunk bé tí 2KB**, làm trình duyệt tải lắt nhắt còn tệ hơn!
 
-::: tip Mục tiêu sau bài học
-- Hiểu cơ chế hoạt động của Code Splitting và Dynamic `import()`.
-- Biết áp dụng 3 chiến lược tách code phổ biến: Route-based, Component/Interaction-based, và Vendor/Common Chunk Splitting.
-- Biết cách cấu hình cơ bản trong Vite và Webpack.
+**Câu hỏi mở màn:** Làm sao chia nhỏ `bundle.js` 1.5MB một cách "đúng liều lượng" để trang đầu siêu nhẹ mà không dính bẫy chia vụn?
+
+Sau bài này bạn sẽ làm chủ:
+- Bản chất **Code Splitting**, **Bundle vs. Chunk** và cơ chế **Dynamic `import()`**.
+- **3 chiến lược tách mã** từ an toàn nhất đến tinh vi nhất (Route, Component/Interaction, Vendor).
+- Cách nhìn trực tiếp sự khác biệt trên **DevTools Simulator** và cấu hình chuẩn Vite/React.
 :::
 
-### 2. Các khái niệm và thuật ngữ quan trọng
-- **Code Splitting (Tách mã):** Kỹ thuật chia mã nguồn thành nhiều gói nhỏ (chunks) để trình duyệt chỉ tải phần cần thiết cho màn hình hiện tại và tải các phần còn lại theo nhu cầu (on-demand) ([webpack - Code Splitting](https://webpack.js.org/guides/code-splitting/)).
-- **Bundle vs. Chunk:** **Bundle** thường dùng để chỉ tổng thể gói mã đầu ra sau quá trình đóng gói; **Chunk** là từng mảnh mã cụ thể mà bundler tách ra (*initial chunk* tải lúc đầu, *async chunk* tải động khi cần, *shared chunk* dùng chung) — mỗi chunk thường xuất ra một file JS (và CSS) riêng cho trình duyệt tải về.
-- **Dynamic `import()`:** Cú pháp chuẩn ES2020 trả về một `Promise`, báo hiệu cho bundler (Webpack, Rollup/Vite) tự động tách module được import thành một file chunk riêng biệt ([web.dev - Reduce JavaScript payloads with code splitting](https://web.dev/articles/reduce-javascript-payloads-with-code-splitting)).
+### Quan sát DevTools Simulator & Cơ chế của Dynamic `import()`
 
-### 3. Giải thích kiến thức từ cơ bản đến chuyên sâu
-::: info Nguồn tham khảo
-Theo [web.dev - Reduce JavaScript payloads with code splitting](https://web.dev/articles/reduce-javascript-payloads-with-code-splitting) và [webpack - Code Splitting](https://webpack.js.org/guides/code-splitting/), có 3 cấp độ áp dụng Code Splitting từ dễ đến sâu:
-:::
-
-1. **Route-based Code Splitting (Tách theo trang/đường dẫn) — Hiệu quả cao nhất, ít rủi ro nhất:**
-   Người dùng đang ở `/home` chỉ tải chunk của trang Home. Khi bấm sang `/checkout`, trình duyệt mới tải chunk của trang Checkout.
-2. **Component / Interaction-based Code Splitting (Tách theo thành phần hoặc hành động người dùng):**
-   Những tính năng nặng không xuất hiện ngay (Modal chỉnh sửa ảnh, Rich Text Editor, thư viện xuất PDF/Excel, biểu đồ thống kê nằm cuối trang) chỉ được tải khi người dùng bấm nút mở hoặc cuộn tới.
-3. **Vendor / Common Chunk Splitting (Tách thư viện bên thứ 3 và mã dùng chung):**
-   Tách các thư viện ít thay đổi (như `react`, `react-dom`) thành chunk riêng để tận dụng **HTTP Browser Cache**: khi bạn sửa 1 dòng code giao diện và deploy bản mới, hash của chunk `app.js` thay đổi nhưng hash của chunk `vendor.js` giữ nguyên, nên người dùng không phải tải lại thư viện!
-
-### 4. Phân tích bản chất & Cơ chế hoạt động
-::: info Phân tích & Tổng hợp chuyên sâu
-Khi bundler (Vite/Rollup hoặc Webpack) quét mã nguồn và gặp câu lệnh `import('./heavy-chart.js')`:
-1. Bundler tạo một điểm tách (split point) trên Dependency Graph.
-2. Thay vì gộp mã của `heavy-chart.js` vào `main.js`, bundler xuất ra một file riêng (ví dụ `assets/heavy-chart-D8a3f1.js`) kèm theo file CSS riêng của nó nếu bật CSS Code Splitting ([Vite - Build Options](https://vite.dev/config/build-options)).
-3. Trong `main.js`, **Webpack** sẽ thay `import(...)` bằng một hàm runtime chèn thẻ `<script>` để tải chunk; còn **Vite / Rollup** giữ nguyên `import()` ESM gốc của trình duyệt (bọc thêm helper nhỏ để preload song song CSS và chunk phụ thuộc qua `<link rel="modulepreload">`), rồi resolve `Promise` với module vừa tải.
-:::
-
-### 5. Ví dụ minh họa cụ thể
+Hãy bấm **▶ Xem hoạt họa** trên Simulator dưới đây để xem initial bundle nhỏ đi và chunk phụ chỉ được tải đúng lúc người dùng bấm nút:
 
 <DevToolsSim preset="ch2-code-splitting" />
 
-**Ví dụ 1 — Vanilla JS (Interaction-based Splitting):**
+Trước khi cấu hình, phân biệt nhanh 2 khái niệm hay bị dùng lẫn: **Bundle** là tổng thể gói mã đầu ra sau build; còn **Chunk** là từng mảnh mã cụ thể mà bundler tách ra (*initial chunk* tải lúc đầu, *async chunk* tải động khi cần, *shared chunk* dùng chung) — mỗi chunk thường xuất ra một file JS (và CSS) riêng.
+
+Theo [web.dev - Reduce JavaScript payloads with code splitting](https://web.dev/articles/reduce-javascript-payloads-with-code-splitting) và [webpack - Code Splitting](https://webpack.js.org/guides/code-splitting/), khi bundler (Vite/Rollup hoặc Webpack) quét Dependency Graph và gặp **Dynamic `import('./heavy-chart.js')`** (cú pháp ES2020 trả về `Promise`):
+1. Bundler tạo một **split point**, xuất `heavy-chart.js` thành file async chunk riêng (VD: `assets/heavy-chart-D8a3f1.js`) kèm CSS riêng nếu bật CSS Code Splitting ([Vite - Build Options](https://vite.dev/config/build-options)).
+2. Trong `main.js`, **Webpack** thay `import(...)` bằng hàm runtime chèn thẻ `<script>` để tải chunk; còn **Vite / Rollup** giữ nguyên `import()` ESM gốc của trình duyệt (bọc helper nhỏ preload song song CSS và chunk phụ thuộc qua `<link rel="modulepreload">`), rồi resolve `Promise` với module vừa tải.
+
+### 3 cấp độ Code Splitting từ dễ đến sâu
+
+| Chiến lược | Khi nào dùng? | Ưu điểm | Nhược điểm cần tránh |
+| :--- | :--- | :--- | :--- |
+| **1. Route-based** *(Hiệu quả cao nhất, ít rủi ro nhất)* | Mọi ứng dụng đa trang (SPA/MPA) | Giảm mạnh initial bundle (`/home` không tải code `/checkout`) | Độ trễ nhỏ khi chuyển trang (khắc phục bằng `prefetch` ở Bài 3.3) |
+| **2. Component / Interaction-based** | Modal nặng, Rich Text Editor, Export PDF, Chart cuối trang | Không tốn 1 byte nào cho tính năng chỉ 3–5% user bấm vào | Tách quá vụn (component 2KB cũng tách) gây nhiều request nhỏ dư thừa |
+| **3. Vendor / Common Chunking** | Thư viện lớn ổn định ít đổi phiên bản (`react`, `react-dom`) | Tối ưu HTTP Browser Cache khi sửa UI deploy lại | Gộp tất cả thư viện vào 1 `vendor.js` khổng lồ làm chậm lần tải đầu |
+
+<QuickCheck id="ch2_l2" />
+
+### Code minh họa thực chiến (Vanilla JS, React & Vite)
+
+**Ví dụ 1 — Interaction-based Splitting (Vanilla JS):**
 
 ::: code-group
 ```javascript [❌ Trước tối ưu (Static Import)]
@@ -105,7 +102,7 @@ export function App() {
 }
 ```
 
-**Ví dụ 3 — Cấu hình tách chunk thủ công trong `vite.config.js`:**
+**Ví dụ 3 — Tách chunk thủ công trong `vite.config.js`:**
 ```javascript
 export default {
   build: {
@@ -122,18 +119,10 @@ export default {
 };
 ```
 
-### 6. So sánh các chiến lược Code Splitting
-
-| Chiến lược | Khi nào dùng? | Ưu điểm | Nhược điểm cần tránh |
-| :--- | :--- | :--- | :--- |
-| **Route-based** | Mọi ứng dụng đa trang (SPA/MPA) | Giảm mạnh initial bundle, dễ triển khai | Có độ trễ nhỏ khi chuyển trang (khắc phục bằng `prefetch` ở Bài 3.3) |
-| **Component / Interaction** | Modal nặng, Chart, Editor, Export PDF | Không tốn byte cho tính năng ít dùng | Tách quá vụn (component 2KB cũng tách) gây nhiều request nhỏ dư thừa |
-| **Vendor Chunking** | Thư viện lớn ổn định ít đổi phiên bản | Tối ưu Cache dài hạn cho lần truy cập sau | Gộp quá nhiều thư viện vào 1 file `vendor.js` khổng lồ làm chậm lần tải đầu |
-
-### 7. Những lỗi thường gặp và Best Practices
-- **Lỗi 1 (Over-splitting):** Tách quá nhỏ thành hàng trăm file 1–2KB khiến trình duyệt tốn chi phí xử lý nhiều request và nén kém hiệu quả (thuật toán nén nén tốt hơn trên file có kích thước vừa phải).
-- **Lỗi 2:** Không xử lý trạng thái loading (`Suspense` fallback) hoặc lỗi mạng khi dynamic `import()` thất bại (ví dụ khi vừa deploy bản mới làm đổi hash file chunk cũ).
-- **Best Practice:** Bắt đầu bằng Route-based Splitting trước, sau đó dùng Chrome DevTools **Coverage Tab** (Bài 5.4) để tìm các thư viện nặng chưa dùng lúc tải trang và tách tiếp bằng dynamic `import()`.
+### Lỗi thường gặp & Góc nhìn Production
+- **Lỗi 1 (Over-splitting):** Tách hàng trăm file 1–2KB làm tăng chi phí quản lý request và giảm hiệu quả nén Brotli/Gzip.
+- **Lỗi 2:** Quên `Suspense` fallback hoặc thiếu xử lý lỗi khi mạng rớt / server vừa deploy bản mới làm đổi hash chunk cũ.
+- **Best Practice:** Tách theo **Route** trước, rồi dùng Chrome DevTools **Coverage Tab** (Bài 5.4) soi thư viện nặng chưa chạy lúc mở trang để tách tiếp bằng `import()`.
 
 ::: details Góc nhìn thực tế: Bẫy Static + Dynamic Import, HTTP/2–3 & Vite 8 (Rolldown)
 - **Bẫy Static + Dynamic Import:** Nếu một file khác nằm trong initial bundle vẫn dùng `import ... from './heavy-chart.js'` (static), bundler **không thể tách** file đó ra khỏi gói đầu dù nơi khác gọi `import('./heavy-chart.js')`.
@@ -141,10 +130,18 @@ export default {
 - **Lưu ý Vite 8+ (2026):** Vite 8 chuyển sang bundler **Rolldown** (ưu tiên `rolldownOptions` / `codeSplitting`, vẫn tương thích `rollupOptions`). Ngoài ra, nếu `chart.js` chỉ được gọi qua dynamic `import()`, bundler tự tách chunk mà không cần khai báo thủ công trong `manualChunks`.
 :::
 
-### 8. Bài tập thực hành
-Trong dự án `perf-lab`, tạo file `src/heavy-module.js` chứa một mảng dữ liệu lớn hoặc thư viện xử lý nặng. Gắn vào một nút bấm trong `index.html` bằng `await import('./heavy-module.js')`. Chạy `npm run build && npm run preview`, mở Network Tab và xác nhận file chunk chỉ được tải xuống **sau khi bạn bấm nút**.
+::: tip Giải mã tình huống đầu bài
+Để sửa đống `1.5 MB` mà không dính bẫy `140` chunks vụn: giữ các UI component nhẹ trong gói route chính, tách theo **Route** (`/home`, `/checkout`, `/admin`) và chỉ dùng **Dynamic `import()`** cho các tính năng nặng hiếm bấm như Xuất Báo Cáo hay Biểu đồ Admin!
+:::
 
-### 9. Tài liệu tham khảo
+### Thử tay ngay 2 phút
+Trong `perf-lab`, tạo `src/heavy-module.js` chứa một mảng dữ liệu lớn và gắn vào nút bấm qua `await import('./heavy-module.js')`. Chạy `npm run build && npm run preview`, mở Network Tab và xác nhận file chunk chỉ xuất hiện **đúng lúc bạn bấm nút**.
+
+::: info Hé lộ bài tiếp theo
+Code Splitting chỉ tách những thứ ta *chủ động hẹn giờ* tải sau. Thế còn hàng trăm hàm tiện ích trong thư viện bạn cài về nhưng **chẳng bao giờ gọi tới** (mã chết — Dead Code)? Làm sao để bundler tự động "rung cho rụng sạch" ngay lúc build — và vì sao một file `index.js` quen thuộc lại hay vô tình phá hỏng phép màu này? Xem ngay **Bài 2.3: Tree Shaking**!
+:::
+
+### Tài liệu tham khảo
 - [Reduce JavaScript payloads with code splitting | web.dev](https://web.dev/articles/reduce-javascript-payloads-with-code-splitting)
 - [Code Splitting | webpack](https://webpack.js.org/guides/code-splitting/)
 - [Build Options (`cssCodeSplit`) | Vite](https://vite.dev/config/build-options)

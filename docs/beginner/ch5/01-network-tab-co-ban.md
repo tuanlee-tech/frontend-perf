@@ -14,50 +14,55 @@ readingTime: "4 phút"
   <Badge type="info" text="DevTools" /> <Badge type="info" text="Network Tab" /> <Badge type="tip" text="~4 phút đọc" />
 </div>
 
-### 1. Giới thiệu và mục tiêu bài học
-**Network Tab** là "kính hiển vi mạng" cho phép bạn nhìn thấy từng yêu cầu HTTP/HTTPS mà trang web gửi đi, dung lượng thực tải, thời điểm bắt đầu, và chính xác mili-giây nào đang bị lãng phí ở khâu DNS, SSL, TTFB hay tải nội dung.
+::: warning Tình huống thực chiến: "Trang web mở rất chậm, chắc do file JS nặng — nhưng sự thật không phải vậy!"
+*(Mở màn chuỗi điều tra DevTools trên ShopFast)* — Khách phàn nàn trang **ShopFast** quay vòng tròn cả 2 giây trước khi hiện chữ. Cả team Frontend lao vào đòi cắt giảm dung lượng JS, nhưng khi bạn mở **Network Tab** lên bấm `Slow 4G + Disable cache` thì thấy file `shopfast-api/products` chỉ nặng có `12 KB` mà thanh **màu xanh lá (Waiting / TTFB)** của nó kéo dài tới `1.4 giây`! Còn file `app.js` ghi `251 kB / 250 kB`.
 
-::: tip Mục tiêu sau bài học
-- Thiết lập đúng môi trường đo trong Network Tab (`Disable cache`, `Network Throttling`, `Preserve log`).
-- Đọc hiểu chính xác các cột cốt lõi: **Status**, **Type**, **Size (Transferred vs. Resource)**, **Time**, và **Waterfall**.
-- Phân tích được 6 giai đoạn thời gian trong tab **Timing** của một request.
+**Câu hỏi mở màn:** Nhìn vào 2 manh mối (`Waiting 1.4s` và Size `251 kB / 250 kB`), đâu là nút thắt Backend, đâu là nút thắt Frontend?
+
+Sau bài này bạn sẽ làm chủ:
+- Thiết lập đo mạng chuẩn trong Network Tab (`Disable cache`, `Throttling`, Cold vs Warm cache).
+- Đọc hiểu **Summary Bar**, **Transferred vs. Resource Size**, **vạch xanh dương / vạch đỏ** trên **Waterfall**.
+- Giải phẫu **6 pha trong sub-tab Timing** để chỉ mặt đúng thủ phạm (Frontend vs Backend vs Mạng).
 :::
 
-### 2. Các khái niệm và thuật ngữ quan trọng
-- **Waterfall (Biểu đồ thác nước):** Thanh ngang trực quan hóa toàn bộ vòng đời của từng request theo trục thời gian, giúp phát hiện nhanh các chuỗi tải nối tiếp (blocking chains) và các tài nguyên tải chậm ([Chrome DevTools - Network panel overview](https://developer.chrome.com/docs/devtools/network/overview)).
-- **Transferred Size vs. Resource Size:** Khi bật chế độ *Big request rows* (hoặc xem cột Size), dòng trên là **dung lượng thực sự truyền qua mạng** (Transferred — gồm cả HTTP response headers và thân dữ liệu đã nén), dòng dưới là **dung lượng gốc sau khi giải nén** (Resource).
-- **Vạch xanh dương & Vạch đỏ trên Waterfall:**
-  - **Đường dọc xanh dương:** Thời điểm sự kiện **`DOMContentLoaded`** (HTML đã parse xong + các script `defer` đã chạy xong).
-  - **Đường dọc đỏ:** Thời điểm sự kiện **`load`** (toàn bộ tài nguyên ban đầu gồm ảnh, CSS, iframe đã tải xong).
+### "Kính hiển vi mạng" trên DevTools Simulator & Quy trình đọc 4 bước
 
-### 3. Giải thích kiến thức từ cơ bản đến chuyên sâu
-::: info Nguồn tham khảo
-Theo [Chrome DevTools - Network panel overview](https://developer.chrome.com/docs/devtools/network/overview), quy trình đọc nhanh một lần tải trang trong Network Tab gồm 4 bước:
-1. **Bật `Disable cache`** (mô phỏng khách truy cập lần đầu) và chọn **Throttling** (VD: `Slow 4G` hoặc `Fast 4G`), sau đó tải lại trang (`Ctrl+R` / `Cmd+R`).
-2. **Đọc thanh trạng thái dưới cùng (Summary Bar):** Tổng số requests, tổng `kB transferred`, tổng `MB resources`, thời gian `Finish`, `DOMContentLoaded` và `Load`.
-3. **Sắp xếp theo cột `Size` và `Time`:** Nhanh chóng tóm gọn các "thủ phạm" lớn nhất (ảnh 3MB chưa nén, file `vendor.js` 800KB, hoặc API mất 2 giây).
-4. **Phân tích sub-tab `Timing` của các request chậm nhất:**
-   - **Queueing / Stalled:** Request phải xếp hàng chờ vì trình duyệt giới hạn kết nối (đặc biệt trên HTTP/1.1: tối đa 6 kết nối/domain) hoặc bị chặn bởi tài nguyên ưu tiên cao hơn.
-   - **DNS Lookup:** Thời gian phân giải tên miền → *Cách chữa:* `dns-prefetch` hoặc `preconnect` (Bài 3.4).
-   - **Initial connection (TCP):** Thời gian bắt tay TCP 3 bước → *Cách chữa:* `preconnect` (Bài 3.4), dùng HTTP/2–HTTP/3, giảm số domain thừa.
-   - **SSL / TLS:** Thời gian đàm phán chứng chỉ bảo mật HTTPS → *Cách chữa:* `preconnect` (Bài 3.4), bật TLS 1.3 & HTTP/3.
-   - **Waiting for server response (TTFB):** Thời gian chờ máy chủ xử lý và trả byte đầu tiên → *Cách chữa:* CDN, caching phía server, tối ưu truy vấn DB, giảm redirect.
-   - **Content Download:** Thời gian tải phần thân dữ liệu → *Cách chữa:* Code Splitting, Tree Shaking, Minify, Brotli/Gzip, nén ảnh WebP/AVIF (Chương 2).
-:::
-
-### 4. Ví dụ minh họa thực tế
+Hãy bấm **▶ Xem hoạt họa** để quan sát từng thanh màu Waterfall và hai vạch mốc thời gian trên Simulator:
 
 <DevToolsSim preset="ch5-network-basic" />
-Khi kiểm tra một file `app.js` trong Network Tab:
-- **Headers → Response Headers:** Kiểm tra `content-encoding: br` (hoặc `gzip`) và `cache-control: public, max-age=31536000, immutable`.
-- **Size:** Nếu thấy `251 kB / 250 kB` (Transferred xấp xỉ hoặc hơi lớn hơn Resource do cộng thêm HTTP headers) → File đó **CHƯA ĐƯỢC NÉN** Gzip/Brotli! Nếu thấy `62 kB / 250 kB` → Đã nén rất tốt (~75%).
 
-### 5. Những lỗi thường gặp và Best Practices
-- **Lỗi:** Quên tích `Disable cache`, thấy cột Size ghi `(memory cache)` hoặc `(disk cache)` rồi tưởng trang tải trong 20ms!
-- **Best Practice:** Luôn kiểm tra cả **Cold Cache** (tích `Disable cache` để đo khách mới) và **Warm Cache** (bỏ tích để xác minh chiến lược `Cache-Control` có hoạt động đúng với khách quay lại không).
+Theo [Chrome DevTools - Network panel overview](https://developer.chrome.com/docs/devtools/network/overview), quy trình đọc một lần tải trang trong **Network Tab** chỉ gồm 4 bước cực gọn:
 
-### 6. Bài tập thực hành
-Mở 1 website bán hàng bất kỳ → mở Network Tab → tích `Disable cache`, bật `Slow 4G` → Reload → ghi lại: (1) Tổng số request, (2) Tổng Transferred vs. Resource size, (3) 3 tài nguyên nặng nhất và xem chúng có `Content-Encoding: br` hoặc `gzip` hay không.
+1. **Thiết lập chuẩn:** Tích **`Disable cache`** (mô phỏng khách vào lần đầu — Cold Cache), chọn Throttling (`Slow 4G` hoặc `Fast 4G`), rồi Reload (`Ctrl+R` / `Cmd+R`). *(Khi cần kiểm tra khách quay lại — Warm Cache — mới bỏ tích `Disable cache`).*
+2. **Đọc Summary Bar (thanh dưới cùng):** Xem tổng số request, tổng `kB transferred`, tổng `MB resources`, `Finish`, `DOMContentLoaded` (**đường dọc xanh dương** — parse xong HTML & chạy xong script `defer`) và `Load` (**đường dọc đỏ** — toàn bộ ảnh, CSS, iframe ban đầu đã tải xong).
+3. **Sắp xếp theo cột `Size` và `Time`:** Bắt ngay 3 "cá mập" nặng nhất hoặc chậm nhất. Lưu ý cột Size khi bật *Big request rows*: dòng trên là **Transferred** (payload sau nén + HTTP response headers thực gửi qua mạng), dòng dưới là **Resource** (dung lượng gốc sau giải nén).
+   - Thấy **`251 kB / 250 kB`** → File **CHƯA ĐƯỢC NÉN** Gzip/Brotli (Transferred còn nhỉnh hơn Resource một chút vì cộng thêm HTTP headers!).
+   - Thấy **`62 kB / 250 kB`** → Đã bật nén chuẩn (tiết kiệm ~75%). Kiểm tra thêm Response Headers xem có `content-encoding: br` (hoặc `gzip`) và `cache-control: public, max-age=31536000, immutable` chưa.
+4. **Mổ xẻ 6 giai đoạn trong sub-tab `Timing`:**
+   - **Queueing / Stalled:** Đứng xếp hàng chờ vì giới hạn kết nối (HTTP/1.1 tối đa 6 kết nối/domain) hoặc nhường tài nguyên ưu tiên cao hơn.
+   - **DNS Lookup:** Phân giải tên miền → *Chữa:* `dns-prefetch` / `preconnect` (Bài 3.4).
+   - **Initial connection (TCP):** Bắt tay TCP 3 bước → *Chữa:* `preconnect`, HTTP/2–3, giảm domain lẻ.
+   - **SSL / TLS:** Đàm phán chứng chỉ HTTPS → *Chữa:* `preconnect`, TLS 1.3 & HTTP/3.
+   - **Waiting for server response (TTFB — màu xanh lá):** Chờ máy chủ xử lý và trả byte đầu tiên → *Chữa:* **CDN, server cache, tối ưu DB query, giảm redirect**.
+   - **Content Download (màu xanh dương):** Tải thân dữ liệu → *Chữa:* **Code Splitting, Tree Shaking, Minify, Brotli/Gzip, nén ảnh WebP/AVIF** (Chương 2).
 
-### 7. Tài liệu tham khảo
+<QuickCheck id="ch5_l1" />
+
+### Lỗi thường gặp & Giải mã ca ShopFast
+
+- **Lỗi hay mắc:** Quên tích `Disable cache`, thấy cột Size hiện `(memory cache)` / `(disk cache)` rồi tưởng web tải mất 20ms trên mạng khách mới!
+- **Best Practice:** Luôn kiểm tra cả **Cold Cache** (tích `Disable cache`) lẫn **Warm Cache** (bỏ tích để kiểm chứng chiến lược `Cache-Control` có hoạt động đúng không).
+
+::: tip Giải mã tình huống đầu bài
+Hai manh mối trên ShopFast chỉ rõ 2 việc tách bạch: (1) Request API có thanh **Waiting (TTFB)** dài `1.4s` là nút thắt Backend/Database/Thiếu CDN cache — cắt JS ở client không cứu được khúc này; (2) File `app.js` hiện `251 kB / 250 kB` tố cáo server **chưa bật nén Brotli/Gzip** và Transferred còn gánh thêm ~1KB HTTP headers!
+:::
+
+### Thử tay ngay 2 phút
+Mở 1 website bán hàng bất kỳ → Network Tab → bật `Disable cache` + `Slow 4G` → Reload → ghi lại: (1) Tổng số request, (2) Tổng `Transferred` vs `Resource` size, (3) 3 tài nguyên nặng nhất xem chúng đã có `Content-Encoding: br` hoặc `gzip` chưa.
+
+::: info Hé lộ bài tiếp theo
+Bạn vừa biết đọc bảng Network mặc định — nhưng kho báu thật sự lại nằm ở những **cột đang bị ẩn** và khả năng **"sửa nóng code live ngay trên web thật mà không đụng repo"**! Sang **Bài 5.2**, hãy học cách nhấn giữ phím `Shift` soi Critical Request Chain và chặn thử script đối tác chỉ trong 3 giây!
+:::
+
+### Tài liệu tham khảo
 - [Network panel: Analyze network load and resources | Chrome DevTools](https://developer.chrome.com/docs/devtools/network/overview)

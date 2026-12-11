@@ -14,52 +14,52 @@ readingTime: "6 phút"
   <Badge type="info" text="Performance Tab" /> <Badge type="info" text="Flame Chart" /> <Badge type="tip" text="~6 phút đọc" />
 </div>
 
-### 1. Giới thiệu và mục tiêu bài học
-Nếu Network Tab soi mạng và Coverage Tab soi mã thừa, thì **Performance Tab** chính là máy chụp MRI toàn diện nhất của trình duyệt — cho phép bạn nhìn thấy **từng mili-giây** chuyện gì đang xảy ra trên CPU, Main Thread, Network, GPU, và từng lần dịch chuyển bố cục (Layout Shift).
+::: warning Tình huống thực chiến: Cuộc điều tra cuối cùng trên ShopFast — "Bấm Lọc giá mà đơ 420ms + màn hình bị giật nhảy!"
+*(Hồi kết chuỗi điều tra ShopFast)* — Tất cả file JS/CSS của **ShopFast** đều đã nén Brotli và tách chunk gọn gàng. Thế nhưng khi khách bấm nút "Lọc theo giá" trên mobile, độ phản hồi **INP nhảy lên `420ms`**, còn banner khuyến mãi bật ra sau đó làm chữ nhảy tụt xuống! Đã tới lúc bật **"máy chụp MRI toàn thân"** mạnh nhất của Chrome DevTools — **Performance Tab** — để tóm sống đích danh số dòng code gây đơ trong vòng 30 giây.
 
-::: tip Mục tiêu sau bài học
-- Sử dụng màn hình **Live Metrics** để theo dõi tức thời LCP, CLS và INP ngay khi thao tác trên trang.
-- Biết cách cấu hình ghi trace chuẩn (`CPU 4x slowdown`, `Network throttling`, `Screenshots`) và đọc **Flame Chart** trên Main Thread.
-- Phát hiện chính xác **Long Tasks** (góc đỏ), phân biệt màu sắc hoạt động (Scripting / Rendering / Painting), đọc **Bottom-Up / Call Tree**, và tận dụng **Performance Insights** sidebar.
+**Câu hỏi mở màn:** Trên Flame Chart dày đặc hàng trăm khối màu, những dấu hiệu hình học nào báo ngay cho bạn vị trí **Long Task (>50ms)**, **Rớt khung hình** và **Layout Shift** chỉ trong 3 giây nhìn lướt?
+
+Sau bài này bạn sẽ làm chủ:
+- Màn hình **Live Metrics View** và quy trình ghi trace ngắn chuẩn (`CPU 4x slowdown`, `Screenshots`, 3–7 giây).
+- Ngôn ngữ màu sắc & ký hiệu của **Flame Chart**, **Frames**, **Layout Shifts** và **Interactions (3 pha INP)**.
+- Chuyển từ khung hình lỗi sang tab **Bottom-Up** để nhảy thẳng tới `file.js:dòng` thủ phạm.
 :::
 
-### 2. Các khái niệm và thuật ngữ quan trọng
-- **Live Metrics View:** Giao diện mở đầu của Performance Panel hiện đại, hiển thị ngay giá trị **LCP**, **CLS**, và **INP** cục bộ theo thời gian thực (và so sánh với dữ liệu CrUX của người dùng thật nếu có) ([Chrome DevTools - Performance panel overview](https://developer.chrome.com/docs/devtools/performance/overview)).
-- **Flame Chart (Biểu đồ ngọn lửa):** Biểu diễn Call Stack của Main Thread theo trục ngang (thời gian) và trục dọc (độ sâu hàm gọi hàm — hàm cha ở trên, hàm con được gọi nằm ngay bên dưới). Thanh càng **rộng** theo chiều ngang thì hàm đó chạy càng **lâu**!
-- **Mã màu chuẩn của Chrome Performance Panel:**
-  - **Vàng (Scripting):** Thực thi JavaScript (Parse, Compile, Function Call, GC).
+### Đọc "Bản chụp MRI Trình duyệt" trên DevTools Simulator
+
+Hãy bấm **▶ Xem hoạt họa** để xem một tương tác chậm `INP = 420ms` được phân rã qua từng track trên Performance Panel:
+
+<DevToolsSim preset="ch5-performance" />
+
+Theo [Chrome DevTools - Analyze runtime performance](https://developer.chrome.com/docs/devtools/performance) và [Performance panel overview](https://developer.chrome.com/docs/devtools/performance/overview), đây là từ điển trực quan bạn cần nhớ:
+
+- **Live Metrics View:** Giao diện mở đầu của Performance Panel hiện đại — hiển thị tức thì **LCP**, **CLS**, **INP** theo thời gian thực khi bạn tự thao tác trên trang (kèm đối chiếu CrUX ngoài đời thật nếu có).
+- **Flame Chart (Biểu đồ ngọn lửa):** Call Stack của **Main Thread** trải theo trục ngang (thời gian) và trục dọc (cha ở trên, con ở dưới). Thanh càng **rộng** theo chiều ngang thì hàm đó chạy càng **lâu**!
+- **Mã màu chuẩn Chrome Performance Panel:**
+  - **Vàng (Scripting):** Chạy JavaScript (Parse, Compile, Function Call, GC).
   - **Xanh dương (Loading):** Tải qua mạng, Parse HTML.
   - **Tím (Rendering):** Recalculate Style, Layout (Reflow).
   - **Xanh lá (Painting):** Paint (ghi Display List), Raster, Composite Layers.
   - **Xám (System / Idle):** Thời gian hệ thống hoặc Main Thread đang rảnh.
-- **Long Task Indicator:** Mọi task kéo dài > 50ms trên track **Main** được gạch chéo đỏ ở phần vượt quá 50ms kèm **tam giác đỏ ở góc trên bên phải**.
-- **Insights Sidebar:** Bảng gợi ý chẩn đoán tự động tích hợp sẵn trong Performance Panel (hiển thị `LCP breakdown`, `LCP request discovery`, `INP breakdown`, `Render blocking requests`, `Layout shift culprits`, `Forced reflow`...).
+- **3 Ký hiệu Báo Động Phải Bắt Ngay:**
+  1. **Tam giác đỏ góc trên bên phải** (+ vạch gạch chéo đỏ vượt 50ms) trên track **Main** → **Long Task (> 50ms)**!
+  2. **Khối gạch chéo đỏ (*Dropped frames*) / vàng (*Partially presented*)** trên track **Frames** → Đang rớt khung hình!
+  3. **Hình thoi màu tím** trên track **Layout Shifts** → Click vào để xem phần tử nào vừa bị đẩy nhảy (**CLS**)!
+- **Insights Sidebar:** Thanh chẩn đoán tự động ngay bên cạnh trace (`LCP breakdown`, `LCP request discovery`, `INP breakdown`, `Render blocking requests`, `Layout shift culprits`, `Forced reflow`...).
 
-### 3. Quy trình phân tích một Performance Trace chuyên nghiệp
-::: info Nguồn tham khảo
-Dựa trên [Chrome DevTools - Analyze runtime performance](https://developer.chrome.com/docs/devtools/performance) và [Performance panel overview](https://developer.chrome.com/docs/devtools/performance/overview):
-:::
+<QuickCheck id="ch5_l5" />
 
-1. **Chuẩn bị:** Mở Chrome Incognito → Performance Tab → bấm biểu tượng bánh răng (Capture Settings) → bật **Screenshots**, chọn **CPU: 4x slowdown** (mô phỏng điện thoại tầm trung).
-2. **Ghi hình theo mục tiêu:**
-   - Muốn tối ưu **Tải trang (FCP/LCP/TBT):** Bấm nút **Record and reload page** (`Ctrl+Shift+E` / `Cmd+Shift+E`).
-   - Muốn tối ưu **Tương tác (INP/Animation):** Bấm nút **Record** (`Ctrl+E`), thực hiện click/gõ phím/cuộn trang, rồi bấm **Stop**.
-3. **Đọc từ tổng quan xuống chi tiết (Top-Down Inspection):**
-   - Nhìn thanh **Timeline Overview** trên cùng: các khối màu vàng cao vút là nơi JS đang đốt CPU; đồng thời soi track **Frames** ngay bên dưới — các khối gạch chéo **màu đỏ** (*Dropped frames*) hoặc **vàng** (*Partially presented*) là nơi bị rớt khung hình.
-   - Nhìn track **Network** ngay bên dưới để đối chiếu xem tài nguyên nào tải chậm gây rỗng Main Thread.
-   - Nhìn track **Layout Shifts**: click vào từng **hình thoi màu tím** để xem chính xác phần tử nào bị nhảy và phần tử nào đẩy nó nhảy (CLS).
-   - Nhìn track **Interactions** (khi test INP): xem thời gian tương tác bị chia làm 3 phần: *Input Delay* (chờ Long Task cũ) + *Processing Duration* (chạy event handler) + *Presentation Delay* (Style/Layout/Paint).
-4. **Khoanh vùng 1 Long Task (tam giác đỏ) trên track Main:**
-   - Phóng to vào khối đó, đi từ trên xuống dưới theo Flame Chart để tìm hàm con rộng nhất gây tốn thời gian.
-   - Chuyển xuống tab **Bottom-Up** ở khung dưới cùng, sắp xếp theo **Self Time** (thời gian riêng hàm đó tiêu tốn) hoặc **Total Time** (tổng thời gian gồm cả hàm con nó gọi) → click trực tiếp vào link `file.js:dòng` để nhảy thẳng tới dòng code thủ phạm!
+### Quy trình Mổ Trace 4 bước & Giải mã ca `INP = 420ms`
 
-### 4. Ví dụ chẩn đoán thực tế (Đọc 1 tương tác chậm INP = 420ms)
+1. **Chuẩn bị sạch:** Chrome Incognito → Performance Tab → bánh răng (Capture Settings) → bật **Screenshots**, chọn **CPU: 4x slowdown**.
+2. **Ghi hình ngắn (3–7 giây cho đúng 1 kịch bản):** Tối ưu tải trang thì bấm **Record and reload page** (`Ctrl/Cmd+Shift+E`); tối ưu tương tác thì bấm **Record** (`Ctrl/Cmd+E`) → click/lọc/cuộn → **Stop**. *(Lỗi hay gặp: quên bật `CPU 4x slowdown` khiến Long Task 80ms ở mobile bị ẩn thành 20ms trên máy mạnh, hoặc ghi trace dài 60 giây cực kỳ rối mắt).*
+3. **Đọc từ trên xuống (Top-Down):** Soi Timeline Overview → track **Frames** → **Network** → **Layout Shifts** (hình thoi tím) → **Interactions** (chia 3 pha: *Input Delay* + *Processing Duration* + *Presentation Delay*).
+4. **Truy tới dòng code thủ phạm (Bottom-Up):** Click vào Long Task (tam giác đỏ) → mở tab **Bottom-Up** ở đáy màn hình → sắp xếp theo **Self Time** hoặc **Total Time** → bấm link `file.js:dòng` để nhảy thẳng tới thủ phạm!
 
-<DevToolsSim preset="ch5-performance" />
-Khi ghi trace và click vào thanh tương tác trong track **Interactions**:
-- **Input Delay = 280ms:** Nhìn ngay phía trên ở track **Main**, thấy một Long Task của script bên thứ 3 đang chạy đúng lúc user click → *Giải pháp:* Trì hoãn/chia nhỏ Long Task khởi tạo đó (Bài 4.2).
-- **Processing Duration = 110ms:** Nhìn vào Bottom-Up, thấy hàm `filterAndSort()` tốn 105ms → *Giải pháp:* Debounce hoặc đẩy sang Web Worker / tối ưu thuật toán (Bài 4.2).
-- **Presentation Delay = 30ms:** Nhìn thấy `Recalculate Style` + `Layout` trên 4.000 DOM nodes → *Giải pháp:* Dùng virtualization (chỉ render các dòng đang thấy trong viewport) để giảm kích thước DOM (Bài 1.1).
+**Ví dụ đọc ca `INP = 420ms` ngay trên track Interactions:**
+- **Input Delay = `280ms`:** Nhìn lên track **Main** thấy một Long Task script bên thứ 3 đang chạy đúng lúc user bấm → *Chữa:* Trì hoãn / yield Long Task (Bài 4.2).
+- **Processing Duration = `110ms`:** Mở **Bottom-Up** thấy hàm `filterAndSort()` ngốn `105ms` → *Chữa:* Debounce hoặc đẩy sang **Web Worker** (Bài 4.2).
+- **Presentation Delay = `30ms`:** Thấy `Recalculate Style` + `Layout` trên 4.000 DOM nodes → *Chữa:* Giảm kích thước DOM / dùng virtualization (Bài 1.1).
 
 ::: details Góc nhìn thực tế: Calibrated CPU Throttling, INP Whiskers & LoAF API
 - **Calibrated CPU Throttling (Chrome 134+):** `4x slowdown` trên máy Apple M3/M4 vẫn quá nhanh so với điện thoại phổ thông. Trong dropdown CPU, bấm **Calibrate...** để DevTools tự đo máy bạn và mở khóa 2 mức chuẩn hóa **Mid-tier mobile** & **Low-tier mobile**.
@@ -67,18 +67,21 @@ Khi ghi trace và click vào thanh tương tác trong track **Interactions**:
 - **Giám sát ngoài Production (Khóa Advanced):** Dùng **Long Animation Frames (LoAF) API** (`PerformanceObserver({ type: 'long-animation-frame' })`) để đo các khung hình > 50ms kèm tên script thủ phạm ngay trên người dùng thật (RUM).
 :::
 
-### 5. Những lỗi thường gặp và Best Practices
-- **Lỗi 1:** Không bật `CPU 4x slowdown`, dẫn đến Long Task 80ms trên điện thoại người dùng chỉ hiển thị là 20ms trên laptop mạnh và bị bỏ sót hoàn toàn.
-- **Lỗi 2:** Ghi trace kéo dài 30–60 giây khiến file trace quá nặng và rối mắt.
-- **Best Practice:** Mỗi lần ghi trace chỉ tập trung vào **1 kịch bản cụ thể** dài **3–7 giây** (1 lần load trang, hoặc 1 thao tác click/filter bị lag), bật **Insights sidebar** để định vị nhanh trước khi đào sâu Flame Chart.
+::: tip Giải mã tình huống đầu bài
+Trên ShopFast, chỉ một trace 5 giây ở Performance Tab đã lột trần cả 2 thủ phạm cùng lúc: (1) Ở track **Interactions**, cú bấm "Lọc giá" dính *Input Delay + Processing Duration* kéo tổng **INP = 420ms** do hàm lọc đồng bộ chạm **tam giác đỏ Long Task** trên track Main (mở **Bottom-Up** chỉ đúng số dòng JS); (2) Ở track **Layout Shifts**, **hình thoi màu tím** chỉ mặt banner bật ra muộn chưa chừa chỗ (`height` / `aspect-ratio`)!
+:::
 
-### 6. Bài tập tổng hợp Chương 5
-Thực hành trên trang demo jank chính thức của Chrome DevTools (`https://googlechrome.github.io/devtools-samples/jank/` — được trích dẫn trực tiếp trong [Chrome DevTools - Analyze runtime performance](https://developer.chrome.com/docs/devtools/performance)):
+### Bài tập tổng hợp Chương 5 (Demo Jank chính thức từ Chrome DevTools)
+Thực hành ngay trên trang demo jank chính thức của Chrome DevTools (`https://googlechrome.github.io/devtools-samples/jank/` — trích dẫn trong [Chrome DevTools](https://developer.chrome.com/docs/devtools/performance)):
 1. Mở bằng Chrome Incognito, bật **CPU 4x slowdown**.
-2. Bấm nút **Add 10** vài lần cho đến khi các ô vuông xanh di chuyển giật rõ rệt.
-3. Ghi một Performance Trace dài 3 giây → tìm các khung hình có **Forced Reflow / Layout** lặp đi lặp lại màu tím trong Flame Chart → xác định chính xác dòng JS trong tab **Bottom-Up** đang đọc `offsetTop` xen kẽ với ghi `style.top`.
+2. Bấm nút **Add 10** vài lần cho tới khi các ô vuông xanh di chuyển giật rõ rệt.
+3. Ghi trace dài 3 giây → soi các khung hình **Forced Reflow / Layout** lặp đi lặp lại màu tím trong Flame Chart → mở **Bottom-Up** để tìm chính xác dòng JS đọc `offsetTop` xen kẽ ghi `style.top`.
 
-### 7. Tài liệu tham khảo
+::: info Chặng tiếp theo: Phòng Lab Capstone ShopFast
+Chúc mừng bạn đã hoàn thành trọn vẹn **24/24 bài giảng** từ CRP, Payload, Delivery, Event Loop tới Bộ tứ DevTools! Giờ là lúc bước vào **Phòng Lab Capstone & Tổng ôn**: tự tay đo đối chiếu phiên bản **ShopFast `v1-before` vs `v2-after`** trực tiếp trên DevTools, chinh phục **20 câu Trắc nghiệm** và làm chủ **Cheat Sheet 1 trang**! 👉 [Vào Phòng Lab Capstone ngay →](/beginner/practice)
+:::
+
+### Tài liệu tham khảo
 - [Analyze runtime performance | Chrome DevTools](https://developer.chrome.com/docs/devtools/performance)
 - [Performance panel: Analyze your website's performance | Chrome DevTools](https://developer.chrome.com/docs/devtools/performance/overview)
 - [Understanding Interaction to Next Paint (INP) | web.dev](https://web.dev/codelabs/understanding-inp)

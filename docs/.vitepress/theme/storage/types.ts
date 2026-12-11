@@ -68,6 +68,9 @@ export interface CourseProgressStats {
   bestQuizScore: number
   totalQuizzes: number
   notesCount: number
+  currentStreak?: number
+  bestStreak?: number
+  quickChecksSolved?: number
   lastVisitedLessonId?: string
   lastVisitedPath?: string
 }

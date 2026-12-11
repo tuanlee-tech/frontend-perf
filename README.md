@@ -21,7 +21,8 @@ Kho học tập tương tác **All-in-One** được xây dựng trên **VitePre
 - **Thành phần tương tác trực tiếp trên VitePress:**
   - **Khung giả lập Chrome DevTools & Hoạt họa Dòng thời gian (14 kịch bản + 3 làn Script Loading):** Mô phỏng chuẩn giao diện F12 trên máy tính (`Network Waterfall`, `Performance Flame Chart + Bottom-Up`, `Coverage + Sources Gutter`, `Lighthouse Score`) với chế độ **2 làn Trước/Sau chạy song song**, Spotlight highlight và nút **▶ Xem hoạt họa** để học mượt ngay trên điện thoại.
   - **Sơ đồ trực quan & Mermaid:** Chuỗi 6 bước CRP, dòng thời gian `<script>` vs `async` vs `defer`, Event Loop 60fps và thước đo ngưỡng Core Web Vitals.
-  - **24 Flashcards Ôn Tập Chủ Động:** Lật thẻ, lọc theo chương, đánh dấu đã thuộc và đếm số lần ôn tập.
+  - **24 QuickChecks giữa bài & Flashcard chốt cuối bài:** Kiểm tra phản xạ 10 giây ngay giữa bài giảng (`<QuickCheck />`) và lật thẻ chốt bài cuối trang (`<LessonMiniFlashcard />`) đồng bộ 1-1 với kho 27 Flashcards & Streak ngày học.
+  - **27 Flashcards Ôn Tập Chủ Động:** Lật thẻ, lọc theo chương, đánh dấu đã thuộc và đếm số lần ôn tập.
   - **20 Câu Trắc Nghiệm:** Chấm điểm tức thì, giải thích bản chất chi tiết, lưu kỷ lục điểm cao nhất.
   - **14 Câu Hỏi Đáp Tutor (Q&A):** Tổng hợp bẫy hiệu suất thực tế và câu hỏi phỏng vấn chuyên sâu.
   - **Ghi chú cá nhân từng bài:** Tự động lưu và xuất toàn bộ ghi chú thành tệp `.md`.

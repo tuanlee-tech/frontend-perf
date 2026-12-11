@@ -14,48 +14,45 @@ readingTime: "5 phút"
   <Badge type="info" text="Minify" /> <Badge type="info" text="Brotli" /> <Badge type="info" text="Gzip" /> <Badge type="tip" text="~5 phút đọc" />
 </div>
 
-### 1. Giới thiệu và mục tiêu bài học
-Sau khi Code Splitting và Tree Shaking đã đảm bảo ta chỉ gửi đúng mã cần thiết, bước cuối cùng của Chương 2 là **thu gọn hình thức mã nguồn (Minification)** và **nén luồng byte truyền qua mạng (Text Compression)**. Nhiều người hay nhầm lẫn hai khái niệm này là một — bài học này sẽ phân định rạch ròi bản chất và cách kết hợp cả hai.
+::: warning Tình huống thực chiến: Bật "Nén tối đa" lên API Server làm... TTFB tăng vọt!
+Nghe nói **Brotli mức 11** cho tỷ lệ nén nhỏ hơn Gzip rất nhiều, một kỹ sư liền vào cấu hình Nginx bật nén động **Brotli level 11** cho toàn bộ trang HTML SSR và JSON API trả về từ server. Đúng lúc Flash Sale có 5.000 người vào cùng lúc, CPU server vọt lên 100%, thời gian phản hồi **TTFB tăng từ 180ms lên 1.9 giây**! Trong khi đó, một bạn khác lại chỉ bật Gzip trên server mà **tắt mất Minify** lúc build để "đỡ mất công".
 
-::: tip Mục tiêu sau bài học
-- Phân biệt rõ **Minification** (tối ưu ở bước build, giảm cả kích thước tải lẫn kích thước parse) và **Compression** (tối ưu ở bước truyền tải HTTP, dùng Gzip/Brotli).
-- Hiểu sự khác nhau giữa **Gzip** và **Brotli**, cũng như **Nén động (Dynamic)** vs. **Nén tĩnh (Static Pre-compression)**.
+**Câu hỏi mở màn:** Minify và Compress khác nhau ở đâu để buộc phải dùng cả hai, và mức nén Brotli 11 nên dùng ở bước nào mới chuẩn?
+
+Sau bài này bạn sẽ làm chủ:
+- Ranh giới **Minification** (lúc build, giảm cả tải lẫn parse CPU) vs **Text Compression** (truyền tải HTTP: `Gzip` / `Brotli` / `Zstd`).
+- Khi nào dùng **Static Pre-compression (Brotli 11)** vs **Dynamic Compression (mức 4–5)**.
+- Cấu hình thực chiến Vite + Nginx đúng MIME type chuẩn mới nhất.
 :::
 
-### 2. Các khái niệm và thuật ngữ quan trọng
-- **Minification (Thu gọn mã):** Xóa bỏ các ký tự không cần thiết cho máy tính (khoảng trắng, xuống dòng, comment), rút ngắn tên biến cục bộ (mangling, ví dụ `calculateTotalPrice` → `a`), và rút gọn biểu thức mà không làm thay đổi logic chạy ([web.dev - Web performance made easy](https://web.dev/articles/web-performance-made-easy)).
-- **Text Compression (Nén văn bản HTTP):** Áp dụng thuật toán nén không mất dữ liệu (lossless) như **Gzip** hoặc **Brotli** lên các tài nguyên dạng văn bản (HTML, CSS, JS, JSON, SVG) trước khi truyền qua mạng; trình duyệt sẽ tự giải nén khi nhận được ([web.dev - Optimize the encoding and transfer size of text-based assets](https://web.dev/articles/optimizing-content-efficiency-optimize-encoding-and-transfer)).
-- **HTTP Headers liên quan:**
-  - Request header từ trình duyệt: `Accept-Encoding: gzip, deflate, br, zstd`
-  - Response header từ máy chủ: `Content-Encoding: br` (hoặc `zstd` / `gzip`)
+### Xem nhanh trên DevTools Simulator & Bảng phân định rạch ròi
 
-### 3. Giải thích kiến thức từ cơ bản đến chuyên sâu
-::: info Nguồn tham khảo
-Theo [web.dev - Minify and compress network payloads with brotli](https://web.dev/articles/codelab-text-compression-brotli) và [web.dev - Optimize encoding and transfer](https://web.dev/articles/optimizing-content-efficiency-optimize-encoding-and-transfer):
-- **Brotli (`br`)** là thuật toán nén hiện đại do Google phát triển, vượt trội hơn Gzip trên tài nguyên văn bản web. Theo số liệu trích dẫn trên web.dev (CertSimple):
-  - JavaScript nén Brotli nhỏ hơn **~14%** so với Gzip.
-  - HTML nén Brotli nhỏ hơn **~21%** so với Gzip.
-  - CSS nén Brotli nhỏ hơn **~17%** so với Gzip.
-- **Điều kiện dùng Brotli:** Máy chủ cần chạy qua **HTTPS** (hoặc `http://localhost` khi test cục bộ — trình duyệt chỉ gửi `br` và `zstd` trong môi trường Secure Context để tránh các proxy cũ trên mạng HTTP thuần làm hỏng dữ liệu nén).
-- **Mức độ nén (Quality Levels):**
-  - **Gzip:** mức `1` đến `9` (thường dùng mức `6` cho nén động).
-  - **Brotli:** mức `0` đến `11`. Mức `11` nén chặt nhất nhưng tốn rất nhiều CPU (chậm), nên chỉ dùng cho **Static Compression** (nén sẵn lúc build). Với **Dynamic Compression** (nén tức thời khi có request, ví dụ HTML sinh động từ server), chỉ nên dùng mức trung bình (`4`–`5`) để không làm tăng TTFB!
-:::
-
-### 4. So sánh Minify vs. Compress và Gzip vs. Brotli
-
-| Tiêu chí | Minification (Terser / esbuild / cssnano) | Compression (Gzip / Brotli) |
-| :--- | :--- | :--- |
-| **Thực hiện ở đâu?** | Lúc Build (CI/CD, Vite, Webpack) | Ở Web Server / CDN (Nginx, Cloudflare, Vercel) hoặc Build (Static) |
-| **Áp dụng cho** | JS, CSS, HTML | Mọi tài nguyên dạng text (HTML, CSS, JS, JSON, SVG) |
-| **Có giảm kích thước tải qua mạng không?** | Có | Có (giảm rất mạnh, thường 60%–80%) |
-| **Có giảm kích thước Parse/Compile trên CPU trình duyệt không?** | **Có** (vì file sau khi giải nén vẫn là file đã minify) | **Không** (trình duyệt phải giải nén lại nguyên gốc rồi mới parse) |
-| **Có nên dùng cả hai không?** | **Bắt buộc kết hợp cả hai!** Minify trước rồi mới Compress. | **Bắt buộc kết hợp cả hai!** |
-
-### 5. Ví dụ minh họa cụ thể
+Hãy bấm **▶ Xem hoạt họa** để so sánh kích thước trước/sau khi kết hợp Minify + Brotli:
 
 <DevToolsSim preset="ch2-minify-brotli" />
-**Cấu hình Minify trong Vite (`vite.config.js`):**
+
+Nhiều người nhầm Minify với Compress là một, nhưng chúng làm việc ở **2 công đoạn hoàn toàn khác nhau**:
+
+| Tiêu chí | Minification (`esbuild` / `terser` / `oxc` / `cssnano`) | Text Compression (`Gzip` / `Brotli` / `Zstd`) |
+| :--- | :--- | :--- |
+| **Chạy lúc nào?** | Lúc Build (Vite / Webpack / CI) | Lúc Build (Static `.br`/`.gz`) hoặc tại Web Server / CDN (Dynamic) |
+| **Cách làm** | Xóa khoảng trắng, comment, rút ngắn tên biến (`calculateTotalPrice` → `a`), gọn biểu thức ([web.dev](https://web.dev/articles/web-performance-made-easy)) | Nén không mất dữ liệu (lossless) luồng văn bản HTML, CSS, JS, JSON, SVG qua HTTP (`Accept-Encoding` → `Content-Encoding`) |
+| **Giảm dung lượng mạng?** | Có | Có (giảm rất mạnh, 60%–80%) |
+| **Giảm chi phí Parse/Compile CPU?** | **Có** (sau giải nén vẫn là mã ngắn gọn) | **Không** (trình duyệt phải giải nén nguyên gốc rồi mới parse!) |
+| **Có dùng thay thế nhau được không?** | **KHÔNG — Bắt buộc kết hợp cả hai!** Minify trước rồi mới Compress. | **KHÔNG — Bắt buộc kết hợp cả hai!** |
+
+Theo [web.dev - Brotli](https://web.dev/articles/codelab-text-compression-brotli) và [web.dev - Optimize encoding and transfer](https://web.dev/articles/optimizing-content-efficiency-optimize-encoding-and-transfer):
+- **Brotli (`br`)** nhỏ hơn Gzip khoảng **~14% với JS**, **~17% với CSS** và **~21% với HTML**.
+- **Điều kiện chạy:** Trình duyệt chỉ gửi `Accept-Encoding: gzip, deflate, br, zstd` trong **Secure Context** (**HTTPS** hoặc `http://localhost`) để tránh các proxy HTTP cũ làm hỏng gói nén.
+- **Chọn Quality Level chuẩn:**
+  - **Brotli level `11`** nén chặt nhất nhưng tốn rất nhiều CPU → **chỉ dùng cho Static Pre-compression lúc build** cho JS/CSS tĩnh!
+  - **Dynamic Compression** (nén tức thời mỗi request HTML SSR, API JSON) → chỉ đặt Brotli mức **`4`–`5`** (hoặc Gzip mức `5`–`6` / Zstd) để không làm chậm TTFB!
+
+<QuickCheck id="ch2_l4" />
+
+### Cấu hình thực chiến Vite & Nginx
+
+**Cấu hình Minify trong `vite.config.js`:**
 ```javascript
 export default {
   build: {
@@ -66,7 +63,8 @@ export default {
   },
 };
 ```
-**Ví dụ cấu hình Static Compression trên Nginx (ưu tiên trả file `.br` đã nén sẵn ở mức 11 lúc build):**
+
+**Cấu hình Static Pre-compression trên Nginx (ưu tiên trả file `.br` đã nén sẵn ở mức 11 lúc build):**
 ```nginx
 # Lưu ý: text/javascript là MIME type chuẩn (RFC 9239) cho file .js trên Nginx hiện đại;
 # text/html luôn được Nginx tự nén; cần cài module ngx_brotli nếu dùng Nginx gốc.
@@ -79,27 +77,29 @@ gzip_static on;
 gzip_types text/plain text/css text/javascript application/javascript application/json image/svg+xml;
 ```
 
-### 6. Những lỗi thường gặp và Best Practices
-- **Lỗi 1:** Nén Brotli mức 11 theo kiểu **Dynamic** (nén trực tiếp mỗi lần có request tới server) → CPU server quá tải và TTFB tăng vọt hàng trăm ms!
-- **Lỗi 2:** Cố bật Gzip/Brotli cho các định dạng ảnh/video đã nén sẵn (`.jpg`, `.png`, `.webp`, `.avif`, `.mp4`, `.woff2`) → Không giảm thêm được dung lượng mà còn tốn CPU vô ích, thậm chí làm file nặng hơn vài byte.
-- **Best Practice:**
-  - Luôn minify JS/CSS bằng build tool hiện đại (`esbuild` / `terser`).
-  - Nén sẵn tĩnh (Static pre-compression) bằng plugin (như `vite-plugin-compression2`) tạo ra `.br` (mức 11) và `.gz` (mức 9) ngay lúc build cho các file JS/CSS tĩnh; dùng nén động mức vừa phải (`br` mức 4–5 hoặc `gzip` mức 5–6) cho HTML/API trả về động (nếu deploy lên Cloudflare/Vercel/Netlify, CDN thường tự động nén Brotli/Zstd mà không cần plugin lúc build).
-  - Luôn kiểm tra header `Content-Encoding: br` (hoặc `zstd` / `gzip`) trong Chrome DevTools Network Tab sau khi deploy production.
-
 ::: details Góc nhìn thực tế 2025–2026: Zstandard (zstd) & Compression Dictionaries
 - **Brotli vs Zstd:** Từ 2024–2026, **Zstandard (`zstd`)** đã được hỗ trợ trên Chrome, Firefox và Safari (Baseline Newly Available). Với file tĩnh nén sẵn (JS/CSS), **Brotli mức 11** vẫn thường đạt kích thước nhỏ nhất; nhưng với **nén động (HTML SSR, JSON API)**, **Zstd** nén và giải nén nhanh vượt trội Brotli trong khi nhỏ hơn Gzip rất nhiều.
 - **Tệp font/binary đặc biệt:** `.woff2` đã nén sẵn bằng Brotli bên trong nên đừng nén lại, nhưng `.svg`, `.ttf`/`.otf` và `.wasm` **nên** bật nén HTTP.
 - **Nâng cao (Chromium / Khóa Advanced):** Chuẩn **Compression Dictionary Transport** (`dcb`/`dcz`) cho phép dùng chính bundle phiên bản cũ trong cache làm từ điển nén delta cho bản deploy mới, giảm thêm tới 70–90% dung lượng truyền tải khi cập nhật app.
 :::
 
-### 7. Bài tập tổng hợp Chương 2
-Lấy 1 dự án React/Vite hoặc `perf-lab`, thực hiện kiểm toán 3 bước:
-1. Ghi lại tổng kích thước JS ban đầu (chưa nén và sau gzip).
-2. Áp dụng ít nhất 1 điểm **Code Splitting** (dynamic `import()`), đảm bảo **Tree Shaking** loại bỏ được hàm thừa, và bật **Minify + Compression**.
-3. Lập bảng so sánh trước/sau về số lượng chunk, Transfer Size và Resource Size.
+### Lỗi thường gặp & Best Practices
+- **Lỗi 1:** Bật nén động Brotli level 11 cho API/SSR → quá tải CPU & TTFB tăng vọt.
+- **Lỗi 2:** Cố bật Gzip/Brotli cho ảnh/video/font đã nén sẵn (`.jpg`, `.png`, `.webp`, `.avif`, `.mp4`, `.woff2`) → tốn CPU vô ích.
+- **Best Practice:** Dùng `esbuild`/`terser` minify lúc build + `vite-plugin-compression2` tạo sẵn file `.br` (level 11) và `.gz` (level 9) cho assets tĩnh; dùng level vừa phải (`br` 4–5 / `zstd` / `gzip` 5–6) cho nội dung động (trên Cloudflare/Vercel/Netlify CDN thường tự nén sẵn). Luôn check header `Content-Encoding` trên DevTools Network Tab sau khi deploy.
 
-### 8. Tài liệu tham khảo
+::: tip Giải mã tình huống đầu bài
+Kỹ sư kia đã dùng **Brotli level 11 cho nén động** ngay trên server live khiến CPU server chết ngộp giữa Flash Sale, còn người kia tắt Minify làm CPU client phải parse toàn bộ khoảng trắng và tên biến dài dòng! Cách chuẩn: luôn **Minify lúc build**, tạo sẵn file `.br` level 11 tĩnh (`brotli_static on`), và chỉ đặt mức `4`–`5` (hoặc Zstd) cho các response HTML/JSON sinh động!
+:::
+
+### Bài tập tổng hợp Chương 2
+Lấy 1 dự án React/Vite hoặc `perf-lab`: (1) Ghi lại tổng kích thước JS ban đầu (chưa nén & gzip); (2) Áp dụng ít nhất 1 `import()` động, kiểm chứng Tree Shaking đã xóa hàm thừa, và bật Minify + Compression; (3) Lập bảng so sánh số chunk, Transfer Size và Resource Size trước/sau.
+
+::: info Hé lộ bài tiếp theo
+Chúc mừng bạn đã ép nhỏ dung lượng tài nguyên xuống mức tối đa ở Chương 2! Nhưng trang web vẫn còn 50 bức ảnh và chục script/font cần tải. Nếu quăng tất cả lên mạng tranh giành băng thông cùng 1 lúc, bức ảnh Banner chính vẫn về đích cuối cùng! Chương 3 sẽ dạy bạn **nghệ thuật làm nhạc trưởng điều phối thứ tự tải** — mở màn bằng một cái bẫy ở **Bài 3.1** khiến hàng ngàn trang web tụt thảm hại điểm LCP chỉ vì quá ham `loading="lazy"`!
+:::
+
+### Tài liệu tham khảo
 - [Optimize the encoding and transfer size of text-based assets | web.dev](https://web.dev/articles/optimizing-content-efficiency-optimize-encoding-and-transfer)
 - [Minify and compress network payloads with brotli | web.dev](https://web.dev/articles/codelab-text-compression-brotli)
 - [Build Options (`minify`) | Vite](https://vite.dev/config/build-options)

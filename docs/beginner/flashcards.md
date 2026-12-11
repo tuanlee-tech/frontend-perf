@@ -1,6 +1,6 @@
 ---
 title: Flashcards Ôn Tập Chủ Động
-description: 24 thẻ ghi nhớ chủ động theo từng chương của khóa học Optimize Frontend for Beginner.
+description: 27 thẻ ghi nhớ chủ động theo từng chương của khóa học Optimize Frontend for Beginner.
 courseId: beginner
 outline: false
 ---

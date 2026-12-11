@@ -24,6 +24,7 @@ import CwvMeter from './components/CwvMeter.vue'
 import ComparisonCard from './components/ComparisonCard.vue'
 import LabChecklist from './components/LabChecklist.vue'
 import DevToolsSim from './components/devtools/DevToolsSim.vue'
+import QuickCheck from './components/QuickCheck.vue'
 
 export default {
   extends: DefaultTheme,
@@ -42,6 +43,7 @@ export default {
     app.component('ComparisonCard', ComparisonCard)
     app.component('LabChecklist', LabChecklist)
     app.component('DevToolsSim', DevToolsSim)
+    app.component('QuickCheck', QuickCheck)
   },
   setup() {
     const route = useRoute()

@@ -14,40 +14,42 @@ readingTime: "5 phút"
   <Badge type="info" text="JavaScript" /> <Badge type="info" text="Parser Blocking" /> <Badge type="tip" text="~5 phút đọc" />
 </div>
 
-### 1. Giới thiệu và mục tiêu bài học
-Nếu CSS là **Render-Blocking** (chặn vẽ, không chặn đọc HTML), thì JavaScript truyền thống (classic `<script src="..."></script>` không có `async`, `defer` hay `type="module"`) còn nghiêm trọng hơn: nó là **Parser-Blocking** — buộc trình duyệt phải dừng hẳn việc đọc HTML lại.
+::: warning Tình huống thực chiến: 3 dòng script nhỏ đóng băng cả trang ShopFast
+*(Tiếp nối mạch ShopFast từ Bài 1.2)* — Sau khi gắn `media` cho file phụ, anh dev muốn đo xem màu nền mặc định của trang đang dùng gì nên chèn **3 dòng `<script>` inline** ngay bên dưới `<link rel="stylesheet" href="/slow-theme.css">` trong `<head>`. Trớ trêu thay: file JS không tốn 1KB mạng nào, nhưng trên Performance Tab toàn bộ việc đọc HTML xây DOM **đứng hình nguyên 1.5 giây**!
 
-::: tip Mục tiêu sau bài học
-- Hiểu rõ tại sao `<script>` thông thường chặn HTML Parser.
-- Hiểu "cái bẫy kép" nguy hiểm: mối quan hệ phụ thuộc giữa **CSSOM và JavaScript** (CSS có thể gián tiếp chặn thực thi JS, và JS chặn luôn HTML Parser!).
+**Câu hỏi mở màn:** Tại sao 3 dòng JS viết sẵn ngay trong HTML (không hề tải qua mạng) lại làm HTML Parser đóng băng chờ tới 1.5 giây?
+
+Sau bài này bạn sẽ làm chủ:
+- Bản chất **Parser-Blocking Resource** của classic `<script>`.
+- Cái bẫy dây chuyền nguy hiểm **CSS → JS → HTML** (*Script-Blocked-by-CSSOM*).
+- So sánh rõ độ nguy hiểm giữa Render-Blocking và Parser-Blocking.
 :::
 
-### 2. Các khái niệm và thuật ngữ quan trọng
-- **HTML Parser:** Bộ phân tích cú pháp đọc luồng HTML từ trên xuống dưới để dựng cây DOM.
-- **Parser-Blocking Resource:** Tài nguyên buộc HTML Parser phải dừng việc xây dựng DOM cho đến khi tài nguyên đó được tải về và thực thi xong ([web.dev - Don't fight the browser preload scanner](https://web.dev/articles/preload-scanner)).
-- **Script-Blocked-by-CSSOM:** Hiện tượng trình duyệt không dám chạy đoạn `<script>` inline hoặc external nếu phía trên nó có một file CSS đang tải dở.
+### Cú sốc trên Performance Tab: Xem `<script>` đồng bộ bóp nghẹt HTML Parser
 
-### 3. Giải thích kiến thức từ cơ bản đến chuyên sâu
-::: info Nguồn tham khảo
-Theo [web.dev - Don't fight the browser preload scanner](https://web.dev/articles/preload-scanner), khi HTML Parser gặp một classic `<script>` không có thuộc tính `async`, `defer` hoặc `type="module"`, nó phải tạm dừng phân tích tài liệu HTML vì trình duyệt không thể đoán trước liệu đoạn JavaScript đó có gọi `document.write()` hoặc sửa đổi trực tiếp cấu trúc cây DOM hay không.
-:::
+Hãy bấm **▶ Xem hoạt họa** để quan sát làn trên (script đồng bộ đóng băng Parser chờ CSSOM + JS) so với làn dưới (Parser chạy liền mạch):
 
-::: info Phân tích & Tổng hợp chuyên sâu
-Cơ chế **chặn dây chuyền (CSS → JS → HTML)** là điều rất nhiều lập trình viên bỏ sót:
-Giả sử trong `<head>` bạn viết:
+<DevToolsSim preset="ch1-parser-blocking" />
+
+Theo [web.dev - Don't fight the browser preload scanner](https://web.dev/articles/preload-scanner), **HTML Parser** là bộ đọc luồng HTML từ trên xuống để dựng cây DOM. Khi gặp một **classic `<script>`** (không có `async`, `defer`, hay `type="module"`), trình duyệt buộc phải **DỪNG HẲN HTML Parser lại** vì không thể đoán trước đoạn JS đó có gọi `document.write()` hay sửa cấu trúc DOM ngay lập tức hay không — đây chính là **Parser-Blocking Resource**.
+
+Nhưng "cú lừa" đau nhất nằm ở **chặn dây chuyền `CSS → JS → HTML`**:
+
 ```html
 <link rel="stylesheet" href="/slow-theme.css" />
 <script>
   const color = getComputedStyle(document.documentElement).color;
 </script>
 ```
-1. Trình duyệt gặp `slow-theme.css` → bắt đầu tải CSS (tốn 1.5 giây). HTML Parser vẫn đi tiếp.
-2. HTML Parser gặp thẻ `<script>` ngay bên dưới.
-3. Đoạn JS này có thể truy vấn style (như `getComputedStyle(document.documentElement)` — lưu ý `document.body` còn đang là `null` ở `<head>`!), và trình duyệt cũng không đọc trước nội dung bên trong script để đoán xem bạn có hỏi style hay không, nên **không được phép chạy bất kỳ classic script nào trước khi CSSOM hoàn tất**.
-4. Thế là `<script>` phải chờ `slow-theme.css` tải xong → HTML Parser phải chờ `<script>` chạy xong → **Toàn bộ việc dựng DOM bị đóng băng 1.5 giây** chỉ vì một đoạn inline script nhỏ đặt ngay sau CSS!
-:::
 
-### 4. So sánh Render-Blocking vs. Parser-Blocking
+1. Trình duyệt gặp `slow-theme.css` → bắt đầu tải CSS (tốn 1.5s). HTML Parser vẫn đi tiếp.
+2. Parser chạm vào thẻ `<script>` ngay bên dưới.
+3. Vì JS có quyền hỏi style (`getComputedStyle(document.documentElement)` — lưu ý `document.body` còn đang là `null` ở `<head>`!), và trình duyệt không quét trước xem bạn có hỏi style hay không, nên **trình duyệt CẤM mọi classic script chạy trước khi CSSOM phía trên hoàn tất**!
+4. Hệ quả: `<script>` chờ `slow-theme.css` → HTML Parser chờ `<script>` → **toàn bộ quá trình dựng DOM đóng băng suốt 1.5 giây** chỉ vì 3 dòng inline script đứng sai chỗ!
+
+<QuickCheck id="ch1_l3" />
+
+### So sánh nhanh: Render-Blocking vs. Parser-Blocking
 
 | Tiêu chí | Render-Blocking (VD: `<link rel="stylesheet">`) | Parser-Blocking (VD: `<script src="...">` không `async`/`defer`) |
 | :--- | :--- | :--- |
@@ -56,31 +58,28 @@ Giả sử trong `<head>` bạn viết:
 | **Mức độ nguy hiểm** | Cao (chặn FCP/LCP) | **Rất cao** (chặn DOM, chặn tải tài nguyên phía sau nếu không có Preload Scanner, chặn Main Thread) |
 | **Cách hóa giải chính** | Tách Critical CSS, dùng `media`, thu gọn CSS | Dùng `defer`, `async`, `type="module"`, hoặc đặt cuối `<body>` |
 
-### 5. Ví dụ minh họa cụ thể
-
-<DevToolsSim preset="ch1-parser-blocking" />
+### Ứng dụng & Lỗi hay gặp ngoài đời
+- **Anti-pattern script bên thứ 3:** Nhúng widget chat, tracking hay A/B testing bằng `<script src="..."></script>` trần trong `<head>` — chỉ cần server đối tác sập hoặc chậm 3 giây là website của bạn trắng xóa đúng 3 giây!
 ```html
 <!-- ANTI-PATTERN: Đặt script đồng bộ nặng trong <head> -->
 <head>
   <link rel="stylesheet" href="/styles.css" />
   <script src="/vendor-heavy.js"></script> <!-- Chặn HTML Parser & chờ CSSOM! -->
 </head>
-<body>
-  <h1>Nội dung người dùng muốn đọc ngay</h1>
-</body>
 ```
-Trong ví dụ trên, người dùng sẽ nhìn thấy màn hình trắng tinh cho tới khi: `styles.css` tải & parse xong → `vendor-heavy.js` tải, parse, compile & chạy xong → lúc đó trình duyệt mới đọc tới thẻ `<h1>`.
+- **Best Practice:** Nếu bắt buộc có inline script khởi tạo sớm *không đọc style*, hãy đặt nó **trước** `<link rel="stylesheet">`. Còn với mọi external script thông thường, hãy gắn `defer` hoặc `type="module"`.
 
-### 6. Ứng dụng trong thực tế
-- Kiểm tra các script bên thứ 3 (như script A/B testing, analytics, chat widget): nếu nhúng dạng `<script src="..."></script>` trong `<head>`, chỉ cần máy chủ bên thứ 3 phản hồi chậm 3 giây là toàn bộ website của bạn trắng xóa 3 giây.
+::: tip Giải mã tình huống đầu bài
+3 dòng inline script không tốn mạng nhưng lại đứng *ngay sau* `slow-theme.css`! Trình duyệt ép nó đóng băng chờ CSSOM dựng xong (1.5s) để đảm bảo đọc style chính xác, và trong lúc chờ đó HTML Parser cũng phải đứng yên theo (*Script-Blocked-by-CSSOM*). Đưa đoạn script đó lên trước CSS (nếu không cần style) hoặc dùng `defer` cho external script sẽ giải phóng ngay nút thắt này.
+:::
 
-### 7. Những lỗi thường gặp và Best Practices
-- **Lỗi:** Viết các đoạn `<script>` inline nhỏ (ví dụ khởi tạo biến global hay đọc cookie) đặt *sau* `<link rel="stylesheet">` trong `<head>`.
-- **Best Practice:** Nếu bắt buộc có inline script không cần đọc CSS, hãy đặt nó **trước** thẻ `<link rel="stylesheet">`; với mọi external script thông thường, hãy dùng `defer` hoặc `type="module"`.
+### Thử tay ngay 2 phút
+Trong dự án `perf-lab`, đặt 1 file JS nặng trong `<head>` không có `defer`, mở Network Tab ghi nhận vị trí vạch xanh dương (`DOMContentLoaded`); sau đó thêm `defer` và xem vạch đó nhảy về sớm hơn bao nhiêu mili-giây.
 
-### 8. Bài tập thực hành
-Trong dự án `perf-lab`, thử đặt một file JS nặng (hoặc một vòng lặp `for` tốn 300ms) trong `<head>` không có `defer`, rồi chuyển sang có `defer`. Ghi nhận sự thay đổi của sự kiện `DOMContentLoaded` (vạch xanh dương) trong Chrome DevTools Network Tab.
+::: info Hé lộ bài tiếp theo
+Khoan đã! Nếu `<script>` đồng bộ làm HTML Parser chính dừng hẳn ở dòng số 8... vậy bức ảnh Hero khổng lồ tận dòng số 45 chẳng lẽ phải ngồi chờ tới khi script chạy xong mới được gửi request đi tải sao? May thay, trong Chrome có một "trợ lý siêu tốc" bí mật chuyên chạy lén phía trước — nhưng lập trình viên lại hay vô tình tự tay bịt mắt nó! Hẹn gặp bạn ở **Bài 1.4: Preload Scanner**.
+:::
 
-### 9. Tài liệu tham khảo
+### Tài liệu tham khảo
 - [Don't fight the browser preload scanner | web.dev](https://web.dev/articles/preload-scanner)
 - [Understand the critical path | web.dev](https://web.dev/learn/performance/understanding-the-critical-path)

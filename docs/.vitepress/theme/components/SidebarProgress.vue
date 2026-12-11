@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useRoute } from 'vitepress'
+import { Flame } from 'lucide-vue-next'
 import { getCourseById } from '../../data/courses'
 import { useCheckpoints } from '../storage/useCheckpoints'
 
@@ -24,6 +25,15 @@ const { stats } = useCheckpoints(() => activeCourseId.value || 'beginner')
     </div>
     <div class="sidebar-progress-track">
       <div class="sidebar-progress-fill" :style="{ width: stats.lessonsPercent + '%' }"></div>
+    </div>
+    <div v-if="(stats.currentStreak ?? 0) > 0" class="sidebar-streak-row">
+      <span class="streak-pill compact">
+        <Flame :size="12" />
+        <span>Chuỗi {{ stats.currentStreak }} ngày</span>
+      </span>
+      <span v-if="(stats.quickChecksSolved ?? 0) > 0" class="sidebar-qc-count">
+        QuickCheck: {{ stats.quickChecksSolved }}/{{ stats.totalLessons }}
+      </span>
     </div>
   </div>
 </template>

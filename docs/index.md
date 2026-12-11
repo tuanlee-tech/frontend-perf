@@ -26,7 +26,7 @@ features:
     details: Hiểu sâu Critical Rendering Path, Preload Scanner, Event Loop và Long Task thay vì học thuộc mẹo rời rạc.
   - icon: 🃏
     title: Ôn tập Chủ động & Trắc nghiệm
-    details: 24 Flashcards lật thẻ, 20 câu trắc nghiệm có giải thích chi tiết và 14 câu hỏi đáp Tutor chuyên sâu.
+    details: 27 Flashcards chốt bài, 24 QuickChecks kiểm tra phản xạ, 20 câu trắc nghiệm và 14 câu hỏi đáp Tutor chuyên sâu.
   - icon: 🔬
     title: Phòng Lab ShopFast Thực Chiến
     details: Đo trực tiếp hai phiên bản trước/sau tối ưu bằng Chrome DevTools (Network, Lighthouse, Coverage, Performance).

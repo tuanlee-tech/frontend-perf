@@ -14,42 +14,37 @@ readingTime: "4 phút"
   <Badge type="info" text="CSS" /> <Badge type="info" text="Render Blocking" /> <Badge type="info" text="LCP" /> <Badge type="tip" text="~4 phút đọc" />
 </div>
 
-### 1. Giới thiệu và mục tiêu bài học
-Trong chuỗi CRP, một số tài nguyên buộc trình duyệt phải **tạm dừng việc vẽ (rendering)** cho đến khi chúng được tải xong và xử lý xong. Đó chính là **Render-Blocking Resources**.
+::: warning Tình huống thực chiến: Màn hình trắng xóa vì... một file CSS dùng cho máy in
+Một trang bán hàng **ShopFast** vừa thêm tính năng "In hóa đơn đẹp" bằng cách nhúng `<link rel="stylesheet" href="/css/print.css">` và thêm cả `<link rel="stylesheet" href="/css/desktop-sidebar.css">` vào `<head>`. Hai ngày sau, người dùng mở trên điện thoại 4G phải nhìn **màn hình trắng tinh gần 2 giây** rồi cả trang mới bật ra một lúc — dù cả hai file kia chẳng áp dụng chút giao diện nào lên điện thoại!
 
-::: tip Mục tiêu sau bài học
-- Định nghĩa chính xác Render-Blocking Resource và hiểu lý do trình duyệt bắt buộc phải chặn render với CSS.
-- Hiểu hiện tượng FOUC (Flash of Unstyled Content).
-- Biết cách giảm phạm vi Render-Blocking bằng thuộc tính `media` và hiểu cơ chế mới `blocking="render"`.
+**Câu hỏi mở màn:** Trình duyệt thừa biết người dùng đang xem trên màn hình 375px, tại sao nó vẫn khăng khăng giữ màn hình trắng xóa để đợi CSS — và chỉ thêm 1 thuộc tính HTML ngắn ngủi lại giải thoát ngay?
+
+Sau bài này bạn sẽ làm chủ:
+- Bản chất **Render-Blocking Resource** và lý do trình duyệt sợ hiện tượng **FOUC**.
+- Cách "gỡ còng" cho CSS không áp dụng bằng thuộc tính `media="..."` (bấm xem hoạt họa trên DevTools Simulator ngay bên dưới!).
+- Bẫy `@import` trong CSS và cơ chế mới `blocking="render"`.
 :::
 
-### 2. Các khái niệm và thuật ngữ quan trọng
-- **Render-Blocking Resource:** Tài nguyên mà trình duyệt phải tải và xử lý hoàn tất trước khi có thể hiển thị nội dung lên màn hình ([MDN - Render-blocking](https://developer.mozilla.org/en-US/docs/Glossary/Render_blocking)).
-- **FOUC (Flash of Unstyled Content):** Hiện tượng trang web lóe lên dưới dạng chữ trắng đen thô sơ, vỡ bố cục trong tích tắc rồi mới đột ngột nhảy sang giao diện đã có CSS ([web.dev - Don't fight the browser preload scanner](https://web.dev/articles/preload-scanner)).
-- **Media Query trên `<link>`:** Thuộc tính `media="..."` cho phép trình duyệt biết file CSS đó chỉ áp dụng cho điều kiện cụ thể (in ấn, màn hình ngang, v.v.).
+### Mổ xẻ bằng DevTools Simulator: Điều gì diễn ra khi CSS bị giữ làm con tin?
 
-### 3. Giải thích kiến thức từ cơ bản đến chuyên sâu
-::: info Nguồn tham khảo
-Theo [web.dev - Understand the critical path](https://web.dev/learn/performance/understanding-the-critical-path), mặc định các thẻ `<link rel="stylesheet">` đặt trong `<head>` là **render-blocking** — chúng chặn việc vẽ toàn bộ trang cho đến khi CSSOM được xây xong.
-Tuy nhiên, **không phải mọi file CSS đều phải chặn render!** Nếu một stylesheet có thuộc tính `media` không khớp với thiết bị hiện tại (ví dụ `media="print"` khi người dùng đang xem trên màn hình, hoặc `media="(min-width: 1200px)"` khi đang xem trên điện thoại rộng 375px), trình duyệt **vẫn tải file CSS đó ở mức ưu tiên thấp**, nhưng **KHÔNG chặn việc render trang**.
-:::
-
-Ngoài ra, chuẩn HTML giới thiệu thuộc tính `blocking="render"` (hiện hỗ trợ trên **Chromium 105+ và Safari 18.2+, chưa hỗ trợ Firefox**) cho phép lập trình viên chủ động đánh dấu một `<script async blocking="render">`, `<link rel="expect" blocking="render">` hoặc `<link>`/`<style>` chèn động là render-blocking trong các tình huống đặc biệt như chống nhấp nháy A/B testing hoặc View Transitions ([web.dev - Understand the critical path](https://web.dev/learn/performance/understanding-the-critical-path)).
-
-### 4. Phân tích bản chất & Cơ chế hoạt động
-::: info Phân tích & Tổng hợp chuyên sâu
-Tại sao CSS chặn **Render** nhưng **KHÔNG chặn HTML Parser** (trừ khi đằng sau nó có một thẻ `<script>` đồng bộ)?
-- Khi gặp `<link rel="stylesheet" href="app.css">`, trình duyệt gửi request tải `app.css`, đồng thời **vẫn tiếp tục parse các thẻ HTML phía dưới** để xây DOM.
-- Nhưng ngay cả khi DOM đã xây xong, giai đoạn **Render Tree** vẫn phải dừng lại chờ `app.css` tải xong và dựng xong CSSOM. Nếu cố vẽ trước khi có CSSOM, người dùng sẽ bị FOUC và trình duyệt sẽ tốn công Layout/Paint lại lần thứ 2 ngay sau đó.
-:::
-
-::: details Góc nhìn thực tế: Đặt stylesheet (link) bên trong thẻ body
-Hành vi chặn vẽ toàn trang ở trên áp dụng cho stylesheet trong `<head>`. Khi đặt `<link rel="stylesheet">` bên trong `<body>`, các trình duyệt hiện đại cho phép **vẽ sớm phần nội dung phía trên** thẻ đó, và chỉ tạm chặn render/parse phần **phía dưới** (`in_body_parser_blocking`) để tránh FOUC cục bộ — đây là nền tảng cho kỹ thuật Streaming CSS trong React 19 / SSR hiện đại.
-:::
-
-### 5. Ví dụ minh họa cụ thể
+Hãy bấm **▶ Xem hoạt họa** ngay trên khung giả lập Chrome DevTools dưới đây để quan sát sự khác biệt trực tiếp giữa CSS chặn vẽ mặc định và CSS có gắn `media`:
 
 <DevToolsSim preset="ch1-render-blocking" />
+
+Bản chất đằng sau khung hình vừa xem ([web.dev - Understand the critical path](https://web.dev/learn/performance/understanding-the-critical-path)):
+- **Render-Blocking Resource** là tài nguyên buộc trình duyệt phải **tạm dừng việc vẽ (rendering)** cho đến khi tải và xử lý xong.
+- Khi gặp `<link rel="stylesheet" href="app.css">` trong `<head>`, trình duyệt gửi request tải `app.css`, **vẫn tiếp tục parse HTML để dựng DOM**, nhưng đến bước ghép Render Tree thì **dừng hẳn lại đợi CSSOM**.
+- **Tại sao phải đợi?** Nếu vẽ khi chưa có CSS, trang sẽ lóe lên kiểu chữ đen nền trắng thô sơ vỡ khung trong tích tắc rồi đột ngột nhảy hình — đó là **FOUC** (*Flash of Unstyled Content*), vừa xấu trải nghiệm vừa tốn công trình duyệt Layout/Paint lại lần hai!
+
+### Không phải file CSS nào cũng phải chặn Render!
+
+Nếu bạn gắn thuộc tính `media="..."` mà điều kiện **không khớp** với thiết bị hiện tại (ví dụ `media="print"` khi xem trên màn hình, hoặc `media="(min-width: 1024px)"` khi mở trên mobile), trình duyệt **vẫn tải file CSS đó ở mức ưu tiên thấp (`Lowest`)** để dùng sẵn khi cần, nhưng **KHÔNG chặn việc vẽ trang**!
+
+Ngoài ra, chuẩn HTML có thuộc tính `blocking="render"` (hiện hỗ trợ trên **Chromium 105+ và Safari 18.2+, chưa hỗ trợ Firefox**) cho phép lập trình viên chủ động đánh dấu một `<script async blocking="render">`, `<link rel="expect" blocking="render">` hoặc `<link>`/`<style>` chèn động là render-blocking trong các tình huống đặc biệt như chống nhấp nháy A/B testing hoặc View Transitions.
+
+<QuickCheck id="ch1_l2" />
+
+### Tối ưu thực tế & Những lỗi chết người
 
 ::: code-group
 ```html [❌ Chặn Render dư thừa]
@@ -71,18 +66,25 @@ Hành vi chặn vẽ toàn trang ở trên áp dụng cho stylesheet trong `<hea
 ```
 :::
 
-### 6. Ứng dụng trong thực tế
-- Kiểm tra mọi thư viện UI (Bootstrap, Ant Design, Tailwind chưa purge, Google Fonts): một file CSS 300KB đặt trong `<head>` trên mạng 3G có thể trì hoãn FCP/LCP thêm 1–2 giây.
-- Tách CSS chuyên biệt (print styles, desktop-only styles, theme phụ) ra file riêng kèm thuộc tính `media`, hoặc tải bất đồng bộ cho CSS không thuộc màn hình đầu tiên (chi tiết ở Bài 3.5).
+::: details Góc nhìn thực tế: Đặt stylesheet (link) bên trong thẻ body
+Hành vi chặn vẽ toàn trang ở trên áp dụng cho stylesheet trong `<head>`. Khi đặt `<link rel="stylesheet">` bên trong `<body>`, các trình duyệt hiện đại cho phép **vẽ sớm phần nội dung phía trên** thẻ đó, và chỉ tạm chặn render/parse phần **phía dưới** (`in_body_parser_blocking`) để tránh FOUC cục bộ — đây là nền tảng cho kỹ thuật Streaming CSS trong React 19 / SSR hiện đại.
+:::
 
-### 7. Những lỗi thường gặp và Best Practices
-- **Lỗi 1:** Dùng `@import url("other.css");` bên trong file CSS. Điều này tạo ra chuỗi tải nối tiếp (CSS cha tải xong → mới phát hiện CSS con → mới bắt đầu tải CSS con), kéo dài đáng kể thời gian Render-Blocking (thêm ít nhất 1 vòng khứ hồi RTT cho mỗi tầng `@import`).
-- **Lỗi 2:** Nhúng nguyên bộ CSS của trang Admin hoặc trang Checkout vào file `global.css` tải ở Trang chủ.
-- **Best Practice:** Tránh tuyệt đối `@import` trong CSS; luôn dùng `<link rel="stylesheet">` trực tiếp trong HTML và tách CSS theo trang/component.
+- **Lỗi 1 — Dùng `@import url("other.css")` trong file CSS:** Tạo ra chuỗi tải nối tiếp (tải xong CSS cha → mới phát hiện CSS con → mất thêm ít nhất 1 vòng khứ hồi mạng RTT mới tải CSS con).
+- **Lỗi 2 — Nhồi CSS cả app (Admin + Checkout) vào 1 file `global.css`:** Bắt người vào trang chủ chờ cả CSS của trang không liên quan.
+- **Best Practice:** Tuyệt đối tránh `@import`; luôn dùng `<link rel="stylesheet">` trực tiếp trong HTML và gắn `media` (hoặc tải bất đồng bộ ở Bài 3.5) cho CSS phụ.
 
-### 8. Bài tập thực hành
-Tạo 1 file HTML nhúng 2 file CSS: `base.css` (không có `media`) và `print.css` (có `media="print"`). Mở Chrome DevTools → Network Tab → kiểm tra cột **Priority** của hai file này (bạn sẽ thấy `base.css` có mức **Highest** còn `print.css` có mức **Lowest**).
+::: tip Giải mã tình huống đầu bài
+Trên ShopFast, thiếu thuộc tính `media` khiến `print.css` và `desktop-sidebar.css` nghiễm nhiên leo lên mức ưu tiên **Highest** và khóa chặt cổng Paint trên điện thoại! Chỉ cần gắn `media="print"` và `media="(min-width: 1024px)"`, hai file lập tức hạ xuống **Lowest** (không render-blocking), trả lại màn hình tức thì cho người dùng mobile.
+:::
 
-### 9. Tài liệu tham khảo
+### Thử tay ngay 2 phút
+Tạo 1 file HTML nhúng `base.css` (không có `media`) và `print.css` (`media="print"`). Mở DevTools → **Network Tab** → so sánh cột **Priority** của 2 file (`Highest` vs `Lowest`).
+
+::: info Hé lộ bài tiếp theo
+Xong chuyện CSS chặn vẽ ở ShopFast, bạn hí hửng chuyển qua tối ưu vài thẻ `<script>` trong `<head>`. Nhưng khoan — chỉ một đoạn `<script>` bé xíu nằm ngay dưới file CSS chậm lại còn nguy hiểm gấp bội: nó đóng băng luôn bộ đọc HTML! Sang **Bài 1.3**, xem chuỗi chặn dây chuyền **CSS → JS → HTML** khủng khiếp thế nào!
+:::
+
+### Tài liệu tham khảo
 - [Understand the critical path | web.dev](https://web.dev/learn/performance/understanding-the-critical-path)
 - [Render-blocking - Glossary | MDN Web Docs](https://developer.mozilla.org/en-US/docs/Glossary/Render_blocking)

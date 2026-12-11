@@ -54,17 +54,33 @@ const baseConfig = defineConfig({
     lineNumbers: true,
     config(md) {
       md.use(groupIconMdPlugin)
-      const origDetailsOpen = md.renderer.rules.container_details_open
-      if (origDetailsOpen) {
-        md.renderer.rules.container_details_open = (tokens, idx, options, env, self) => {
-          const html = origDetailsOpen(tokens, idx, options, env, self)
-          const info = tokens[idx]?.info || ''
-          if (info.includes('Góc nhìn thực tế')) {
-            return html.replace('class="details custom-block"', 'class="details custom-block deep-dive"')
-          }
-          return html
+      const wrapContainerClass = (
+        ruleName: string,
+        matcher: (info: string) => string | null
+      ) => {
+        const orig = md.renderer.rules[ruleName]
+        if (!orig) return
+        md.renderer.rules[ruleName] = (tokens, idx, options, env, self) => {
+          const html = orig(tokens, idx, options, env, self)
+          const extra = matcher(tokens[idx]?.info || '')
+          if (!extra) return html
+          return html.replace('custom-block"', `custom-block ${extra}"`)
         }
       }
+      wrapContainerClass('container_details_open', (info) =>
+        info.includes('Góc nhìn thực tế') ? 'deep-dive' : null
+      )
+      wrapContainerClass('container_warning_open', (info) =>
+        info.includes('Tình huống thực chiến') ? 'story-hook' : null
+      )
+      wrapContainerClass('container_tip_open', (info) =>
+        info.includes('Giải mã tình huống') ? 'story-payoff' : null
+      )
+      wrapContainerClass('container_info_open', (info) =>
+        info.includes('Hé lộ bài tiếp theo') || info.includes('Chặng tiếp theo')
+          ? 'story-cliffhanger'
+          : null
+      )
     },
   },
 
@@ -93,7 +109,7 @@ const baseConfig = defineConfig({
       {
         text: 'Ôn tập',
         items: [
-          { text: 'Flashcards (24 thẻ)', link: '/beginner/flashcards' },
+          { text: 'Flashcards (27 thẻ)', link: '/beginner/flashcards' },
           { text: 'Trắc nghiệm (20 câu)', link: '/beginner/quiz' },
           { text: 'Hỏi đáp Tutor (14 câu)', link: '/beginner/qa' },
           { text: 'Cheat Sheet 1 trang', link: '/beginner/cheatsheet' },
@@ -111,7 +127,7 @@ const baseConfig = defineConfig({
           items: [
             { text: 'Tổng quan khóa học', link: '/beginner/' },
             { text: 'Hỏi đáp Tutor (14 câu)', link: '/beginner/qa' },
-            { text: 'Flashcards (24 thẻ)', link: '/beginner/flashcards' },
+            { text: 'Flashcards (27 thẻ)', link: '/beginner/flashcards' },
             { text: 'Trắc nghiệm (20 câu)', link: '/beginner/quiz' },
             { text: 'Thực hành & Capstone Lab', link: '/beginner/practice' },
             { text: 'Cheat Sheet 1 trang', link: '/beginner/cheatsheet' },

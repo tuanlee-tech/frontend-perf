@@ -14,39 +14,44 @@ readingTime: "3 phút"
   <Badge type="info" text="Tư duy hệ thống" /> <Badge type="info" text="CRP" /> <Badge type="tip" text="~3 phút đọc" />
 </div>
 
-### 1. Giới thiệu và mục tiêu bài học
-Bài học cuối Chương 1 đóng vai trò "bản đồ tổng hợp", kết nối toàn bộ lý thuyết CRP với các kỹ thuật thực chiến bạn sẽ học ở Chương 2, 3, 4 và 5.
+::: warning Tình huống thực chiến: "Em đã nén hết ảnh rồi mà FCP vẫn 3.5 giây!"
+Một bạn mới học tối ưu dành cả buổi chiều nén 12 bức ảnh sản phẩm từ 4MB xuống còn 400KB, hí hửng bấm đo lại thì... **FCP vẫn đứng im ở mốc 3.5 giây**, màn hình vẫn trắng xóa ban đầu! Soi lại phần `<head>` mới ngã ngửa: vẫn còn sừng sững 1 file CSS 250KB và 2 file JS 600KB đồng bộ chắn ngay cửa ngõ CRP.
 
-::: tip Mục tiêu sau bài học
-- Nắm vững **3 biến số cốt lõi** để tối ưu Critical Rendering Path.
-- Hiểu rõ mỗi kỹ thuật ở các chương sau tác động vào biến số nào.
+**Câu hỏi mở màn:** Khi trang web chậm, tại sao nén ảnh trước nhiều khi không hề nhúc nhích được FCP, và có mô hình tổng quát nào giúp bạn biết chính xác phải đánh vào đâu?
+
+Sau bài này bạn sẽ làm chủ:
+- **Mô hình 3 đòn bẩy CRP** kết nối toàn bộ kiến thức Chương 1 sang Chương 2, 3, 4 và 5.
+- Thứ tự ưu tiên chuẩn kỹ sư khi gặp một trang web có quá nhiều nút thắt.
 :::
 
-### 2. Mô hình 3 đòn bẩy tối ưu CRP
-::: info Phân tích & Tổng hợp chuyên sâu
-Để trình duyệt hiển thị pixel đầu tiên nhanh nhất có thể, mọi kỹ thuật tối ưu tải trang đều quy về việc tác động lên ít nhất 1 trong 3 biến số sau:
+### Mô hình 3 Đòn bẩy Tối ưu CRP — Bản đồ của Toàn khóa
 
-1. **Giảm số lượng Critical Resources (Tài nguyên nằm trên đường găng):**
-   - Biến `<script>` đồng bộ thành `defer`/`async` và tách bớt JS/CSS không cần thiết bằng Code Splitting (Chương 2 & 3).
-   - Dùng `loading="lazy"` cho ảnh nằm dưới màn hình để **giảm cạnh tranh băng thông mạng** cho các tài nguyên đường găng và ảnh LCP (lưu ý: ảnh không phải render-blocking trong CRP, nhưng vẫn tranh băng thông tải).
-   - Đánh dấu CSS không áp dụng cho thiết bị hiện tại bằng `media="..."` (Chương 1).
+Để trình duyệt vẽ được pixel đầu tiên lên màn hình nhanh nhất có thể, mọi kỹ thuật tối ưu tải trang ở các chương sau đều quy về việc tác động lên ít nhất **1 trong 3 biến số** dưới đây:
 
-2. **Giảm tổng số Critical Bytes (Dung lượng tải của đường găng):**
-   - Tách gói mã nguồn (**Code Splitting**) để không tải mã của trang khác (Chương 2).
-   - Xóa mã chết (**Tree Shaking**) và dọn CSS/JS thừa qua **Coverage Tab** (Chương 2 & 5).
+1. **Đòn bẩy 1 — Giảm số lượng Critical Resources (Cắt bớt chốt chặn trên đường găng):**
+   - Biến `<script>` đồng bộ thành `defer`/`async` và tách mã không cần thiết bằng Code Splitting (Chương 2 & 3).
+   - Gắn `media="..."` cho CSS không áp dụng trên thiết bị hiện tại (Bài 1.2).
+   - Dùng `loading="lazy"` cho ảnh ngoài màn hình để **giảm tranh chấp băng thông mạng** cho đường găng và ảnh LCP (lưu ý: ảnh thông thường không phải render-blocking trong CRP, nhưng vẫn giành băng thông).
+2. **Đòn bẩy 2 — Giảm tổng Critical Bytes (Làm gọn từng tài nguyên bắt buộc):**
+   - Tách gói mã nguồn (**Code Splitting**) để trang chủ không gánh code trang khác (Chương 2).
+   - Loại bỏ mã chết (**Tree Shaking**) và dọn CSS/JS dư thừa bằng **Coverage Tab** (Chương 2 & 5).
    - Thu gọn và nén (**Minify + Brotli/Gzip**) (Chương 2).
+3. **Đòn bẩy 3 — Rút ngắn Critical Path Length (Giảm số vòng khứ hồi mạng — RTT):**
+   - Kết nối sớm tới domain thiết yếu bằng `preconnect` / `dns-prefetch` (Chương 3).
+   - Khai báo tài nguyên bị ẩn sâu bằng `preload` và ưu tiên ảnh LCP bằng `fetchpriority="high"` (Chương 3).
+   - Cắt bỏ chuỗi tải nối tiếp (CSS `@import`, redirect nhiều chặng, JS → API → mới tải ảnh).
 
-3. **Rút ngắn Critical Path Length (Số vòng khứ hồi mạng — Round Trips):**
-   - Thiết lập kết nối sớm tới domain quan trọng bằng `preconnect` / `dns-prefetch` (Chương 3).
-   - Khai báo tài nguyên bị ẩn sâu bằng `preload` và tăng ưu tiên ảnh LCP bằng `fetchpriority="high"` (Chương 3).
-   - Loại bỏ chuỗi tải nối tiếp (CSS `@import`, redirect nhiều bước, chuỗi JS → API → ảnh).
+<QuickCheck id="ch1_l6" />
+
+### Cầu nối sang các chương tiếp theo
+- Sau khi màn hình hiện ra sớm nhờ 3 đòn bẩy trên (FCP/LCP xanh), trình duyệt còn phải **phản hồi mượt mỗi khi người dùng bấm nút** — đó là nhiệm vụ của **Chương 4 (Event Loop & Long Task)** nhằm tối ưu INP.
+- Và để không bao giờ phải đoán mò xem web đang tắc ở Đòn bẩy 1, 2, 3 hay ở Main Thread, bạn sẽ làm chủ bộ tứ **Chrome DevTools** ở **Chương 5 (Network, Lighthouse, Coverage, Performance)**.
+
+::: tip Giải mã tình huống đầu bài
+Ảnh nằm cuối trang chỉ tranh băng thông sau này chứ không nằm trên cổng chặn Paint của CRP. Với trang web đang FCP 3.5s, nút thắt nằm ở Đòn bẩy 1 và 2 (`CSSOM 250KB` + `JS đồng bộ 600KB` chặn ngay ở `<head>`). Giải phóng 2 chốt chặn đó trước rồi mới nén ảnh sẽ giúp FCP & LCP cùng rơi thẳng đứng!
 :::
 
-### 3. Cầu nối sang các chương tiếp theo
-- Sau khi màn hình đầu tiên đã hiện ra nhanh (FCP/LCP tốt), trình duyệt còn phải **phản hồi mượt mà khi người dùng tương tác** — đó là bài toán của **Chương 4 (Event Loop & Long Task)** nhằm tối ưu INP.
-- Và để biết chính xác dự án của mình đang nghẽn ở đòn bẩy số 1, số 2, số 3 hay nghẽn ở Main Thread, bạn sẽ dùng bộ tứ công cụ ở **Chương 5 (Network, Lighthouse, Coverage, Performance)**.
-
-### 4. Bài tập tổng hợp Chương 1
+### Bài tập tổng hợp Chương 1
 Phân tích đoạn HTML sau và chỉ ra **ít nhất 5 vấn đề về CRP / Blocking Resources**, sau đó viết lại bản tối ưu:
 ```html
 <!DOCTYPE html>
@@ -66,6 +71,10 @@ Phân tích đoạn HTML sau và chỉ ra **ít nhất 5 vấn đề về CRP / 
 ```
 👉 [Xem gợi ý & lời giải chi tiết Bài tập Chương 1 tại trang Thực hành & Capstone](/beginner/practice#bai-tap-chuong-1)
 
-### 5. Tài liệu tham khảo
+::: info Hé lộ bài tiếp theo
+Chúc mừng bạn đã đi trọn Chương 1! Nhưng giờ bước sang Chương 2, có một sự thật phũ phàng khiến nhiều dev giật mình: cũng nặng đúng **200 KB**, tại sao một file **JavaScript** lại khiến điện thoại tầm trung thở dốc hơn gấp nhiều lần một bức **ảnh WebP**? Hẹn gặp bạn ở **Bài 2.1**!
+:::
+
+### Tài liệu tham khảo
 - [Understand the critical path | web.dev](https://web.dev/learn/performance/understanding-the-critical-path)
 - [Optimize resource loading | web.dev](https://web.dev/learn/performance/optimize-resource-loading)

@@ -14,40 +14,33 @@ readingTime: "7 phút"
   <Badge type="info" text="Long Task" /> <Badge type="info" text="scheduler.yield" /> <Badge type="info" text="INP" /> <Badge type="tip" text="~7 phút đọc" />
 </div>
 
-### 1. Giới thiệu và mục tiêu bài học
-Từ nguyên lý Event Loop ở Bài 4.1, bất kỳ tác vụ nào chiếm giữ Main Thread quá **50 mili-giây (50ms)** đều được trình duyệt đánh dấu là một **Long Task**. Long Task chính là thủ phạm hàng đầu làm hỏng chỉ số **TBT** (lúc tải trang) và **INP** (khi người dùng tương tác).
+::: warning Tình huống thực chiến: Khách gõ vào ô tìm kiếm trên ShopFast nhưng... chữ nhảy ra chậm nửa giây!
+*(Tiếp nối mạch ShopFast từ Bài 4.1)* — Ở trang danh mục 50.000 sản phẩm, mỗi lần người dùng gõ một chữ vào ô Search, giao diện khựng đứng ~`450ms` mới chịu hiện ký tự đó lên màn hình (`INP > 450ms`). Một bạn dev thử chia nhỏ vòng lặp bằng `setTimeout(..., 0)` sau *từng phần tử*, thế nhưng hàm xử lý lại bị script quảng cáo chen ngang làm chậm gấp đôi!
 
-::: tip Mục tiêu sau bài học
-- Hiểu định nghĩa Long Task (> 50ms) và cách nó gây ra độ trễ tương tác (**Input Delay** → tăng INP).
-- Làm chủ 4 kỹ thuật xử lý Long Task thực chiến:
-  1. **Yielding to Main Thread** với `scheduler.yield()` (kèm fallback `setTimeout` và chiến lược gom lô theo ngưỡng an toàn ~40ms).
-  2. **Debounce / Throttle & Hủy tác vụ cũ** (chống rage clicks và gõ phím liên tục).
-  3. **Cắt giảm công việc không cần thiết** (bỏ JS thừa, tránh large rendering updates).
-  4. **Đẩy tính toán nặng ra khỏi Main Thread** bằng **Web Workers**.
+**Câu hỏi mở màn:** Vì sao "yield mỗi phần tử" và `setTimeout(fn, 0)` đều có điểm yếu — và thế hệ API mới `scheduler.yield()` cùng ngưỡng `40ms` giải quyết bài toán Long Task sắc bén thế nào?
+
+Sau bài này bạn sẽ làm chủ:
+- Khái niệm **Long Task (> 50ms)** và cách nó tạo ra **Input Delay** giết chết INP.
+- **4 vũ khí xử lý Long Task:** `scheduler.yield()` kèm **Deadline 40ms**, Fallback `setTimeout(0)`, **Debounce**, và **Web Workers**.
+- Nhìn trực tiếp cảnh cắt nhỏ Long Task trên **DevTools Simulator**.
 :::
 
-### 2. Các khái niệm và thuật ngữ quan trọng
-- **Long Task:** Bất kỳ tác vụ nào trên Main Thread có thời lượng thực thi **vượt quá 50ms** ([web.dev - Optimize long tasks](https://web.dev/articles/optimize-long-tasks)).
-- **Yielding to the Main Thread (Nhường luồng chính):** Chủ động tạm dừng hàm đang chạy, trả quyền kiểm soát về cho Event Loop để trình duyệt kịp xử lý sự kiện người dùng (click/gõ phím) và vẽ khung hình mới, sau đó mới tiếp tục phần việc còn lại.
-- **`scheduler.yield()`:** API trình duyệt chuyên dụng trả về một `Promise` giải phóng Main Thread và **ưu tiên tiếp tục (prioritized continuation)** phần việc còn lại trước các tác vụ không khẩn cấp khác (như third-party scripts) ([web.dev - Optimize long tasks](https://web.dev/articles/optimize-long-tasks)).
-- **Web Worker:** Cơ chế tạo một luồng chạy nền riêng biệt (background thread) để chạy JavaScript tính toán nặng mà không chặn Main Thread (lưu ý: Web Worker không truy cập trực tiếp được DOM, giao tiếp qua `postMessage()` — [MDN - JavaScript performance optimization](https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Performance/JavaScript)).
+### Nhìn Long Task bị bẻ nhỏ trên DevTools Simulator
 
-### 3. Giải thích kiến thức từ cơ bản đến chuyên sâu
-::: info Nguồn tham khảo
-Theo [web.dev - Optimize long tasks](https://web.dev/articles/optimize-long-tasks) và [web.dev - Understanding INP](https://web.dev/codelabs/understanding-inp):
-- **Tại sao `setTimeout(fn, 0)` có hạn chế khi dùng để yield?**
-  Khi bạn chia nhỏ task bằng `setTimeout(..., 0)`, phần việc tiếp theo bị đẩy xuống **tận cuối hàng đợi Task Queue**. Nếu lúc đó có hàng loạt script bên thứ 3 (ads, analytics) đang chờ trong hàng đợi, mã của bạn phải xếp hàng chờ sau tất cả chúng.
-- **Tại sao `scheduler.yield()` vượt trội?**
-  `await scheduler.yield()` cho phép trình duyệt xử lý các thao tác người dùng khẩn cấp (`user-blocking` input/render) trước, nhưng xếp phần việc tiếp theo của bạn ở **độ ưu tiên continuation** — vẫn chạy **trước** các tác vụ thông thường khác (`setTimeout`, script bên thứ 3 chưa phân ưu tiên)! *(Lưu ý tương thích: `scheduler.yield()` đã hỗ trợ trên Chrome/Edge 129+ và Firefox 142+, nhưng **Safari vẫn chưa hỗ trợ** nên bắt buộc phải viết hàm helper có fallback).*
-- **Chiến lược Deadline-based Yielding (Tối ưu overhead):**
-  Yield sau *mỗi* vòng lặp nhỏ xíu (ví dụ lặp 10.000 phần tử, mỗi phần tử tốn 0.05ms) sẽ tạo ra 10.000 lần ngắt — chi phí chuyển ngữ cảnh (overhead) có thể còn lớn hơn chính công việc cần làm! Cách chuẩn của web.dev là **kiểm tra đồng hồ `performance.now()` và chỉ yield khi đã chạy quá khoảng ~35–40ms** (để giữ khoảng đệm an toàn dưới ngưỡng 50ms của Long Task).
-:::
-
-### 4. Ví dụ minh họa cụ thể
+Bất kỳ tác vụ nào chiếm Main Thread **vượt quá 50ms** đều là một **Long Task** ([web.dev - Optimize long tasks](https://web.dev/articles/optimize-long-tasks)). Hãy bấm **▶ Xem hoạt họa** để xem một khối đỏ `450ms` khóa cứng Input bị tách nhỏ ra để cú click của người dùng lọt qua êm ru thế nào:
 
 <DevToolsSim preset="ch4-long-task" />
 
-**Ví dụ 1 — Hàm `yieldToMain()` chuẩn hỗ trợ đa trình duyệt + gom lô theo ngưỡng an toàn 40ms:**
+Theo [web.dev - Optimize long tasks](https://web.dev/articles/optimize-long-tasks) và [Understanding INP](https://web.dev/codelabs/understanding-inp):
+- **Vì sao `setTimeout(fn, 0)` có nhược điểm?** Khi bạn nhường luồng bằng `setTimeout(..., 0)`, phần việc còn lại bị đá xuống **tận cuối Task Queue**. Nếu các script bên thứ 3 (ads, tracking) cũng đang xếp hàng, code của bạn bị kẹt sau tất cả chúng.
+- **Tại sao `scheduler.yield()` vượt trội?** `await scheduler.yield()` trả quyền về Event Loop để trình duyệt xử lý **input khẩn cấp của user và render khung hình mới**, rồi xếp phần việc còn lại của bạn ở mức **ưu tiên tiếp tục (prioritized continuation)** — chạy trước các macrotask thông thường khác! *(Lưu ý: `scheduler.yield()` đã có trên Chrome/Edge 129+ và Firefox 142+, **Safari chưa hỗ trợ** nên luôn phải viết fallback `setTimeout`).*
+- **Chiến lược Deadline-based Yielding (~35–40ms):** Nếu yield sau *mỗi* vòng lặp `0.05ms` cho 10.000 phần tử, chi phí chuyển ngữ cảnh còn nặng hơn cả vòng lặp! Cách chuẩn là kiểm tra `performance.now()` và chỉ yield khi đã chạy đủ **~40ms** (chừa 10ms đệm an toàn dưới ngưỡng 50ms).
+
+<QuickCheck id="ch4_l2" />
+
+### Bộ 3 Mẫu Code Giải phóng Main Thread Chuẩn Production
+
+**1. Hàm `yieldToMain()` đa trình duyệt + gom lô theo ngưỡng an toàn 40ms:**
 ```javascript
 // Hàm helper hỗ trợ scheduler.yield() (kể cả trong Worker) và fallback về setTimeout cho Safari
 function yieldToMain() {
@@ -76,8 +69,7 @@ async function processLargeDataset(items) {
 }
 ```
 
-**Ví dụ 2 — Dùng Web Worker cho tính toán thuần CPU (lọc/sắp xếp 100.000 dòng, parse CSV, xử lý ảnh):**
-
+**2. Web Worker cho tính toán thuần CPU (lọc/sắp xếp 100.000 dòng, parse CSV) — [MDN](https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Performance/JavaScript):**
 ::: code-group
 ```javascript [main.js]
 const worker = new Worker(new URL('./sort-worker.js', import.meta.url), { type: 'module' });
@@ -99,7 +91,7 @@ self.onmessage = ({ data }) => {
 ```
 :::
 
-**Ví dụ 3 — Debounce cho ô tìm kiếm (chống lặp Long Task khi user gõ nhanh):**
+**3. Debounce cho ô tìm kiếm (tránh chạy lọc liên tục ở từng phím bấm):**
 ```javascript
 function debounce(fn, delay = 200) {
   let timerId;
@@ -114,19 +106,16 @@ searchInput.addEventListener('input', debounce((e) => {
 }, 200));
 ```
 
-### 5. So sánh các kỹ thuật xử lý Long Task
+### Bảng chọn vũ khí & Lỗi cần tránh
 
 | Kỹ thuật | Khi nào nên dùng? | Ưu điểm | Hạn chế |
 | :--- | :--- | :--- | :--- |
-| **`scheduler.yield()` + Deadline 40ms** | Khởi tạo ứng dụng, vòng lặp vừa cần cập nhật DOM từng phần | Giữ nguyên ngữ cảnh `async/await`, tiếp tục ưu tiên cao | Tổng thời gian hoàn tất có thể nhỉnh hơn vài ms do chia nhỏ; chưa có trên Safari |
-| **`setTimeout(..., 0)`** | Fallback cho trình duyệt chưa hỗ trợ `scheduler.yield()` | Hỗ trợ 100% mọi trình duyệt | Bị xếp cuối Task Queue, dễ bị script khác chen ngang |
-| **Debounce / Throttle** | Sự kiện bắn liên tục (`input`, `scroll`, `resize`, rage clicks) | Giảm số lần gọi hàm nặng xuống 1 lần cuối cùng | Có độ trễ chủ động (VD 150–300ms) |
-| **Web Workers** | Xử lý dữ liệu cực lớn, mã hóa, parse JSON/CSV lớn, AI/Wasm | Giải phóng **100%** Main Thread | Không chạm được vào DOM; tốn chi phí copy dữ liệu qua `postMessage` |
+| **`scheduler.yield()` + Deadline 40ms** | Khởi tạo app, vòng lặp vừa xử lý vừa chạm DOM | Giữ `async/await` sạch, ưu tiên continuation | Chưa hỗ trợ trên Safari (cần fallback) |
+| **`setTimeout(..., 0)`** | Fallback cho trình duyệt chưa hỗ trợ `scheduler.yield()` | Hỗ trợ 100% trình duyệt | Bị xếp cuối Task Queue, dễ bị script khác chen ngang |
+| **Debounce / Throttle** | Sự kiện bắn liên tục (`input`, `scroll`, `resize`, rage clicks) | Cắt số lần chạy hàm nặng | Có độ trễ chủ động (VD 150–300ms) |
+| **Web Workers** | Lọc/tính toán dữ liệu khổng lồ, mã hóa, parse JSON/CSV | Giải phóng **100%** Main Thread | Không chạm trực tiếp được DOM; tốn chi phí `postMessage` |
 
-### 6. Những lỗi thường gặp và Best Practices
-- **Lỗi 1:** Dùng `Promise.resolve().then(...)` để chia nhỏ Long Task → **KHÔNG CÓ TÁC DỤNG!** Vì Microtask vẫn xả sạch hết trong cùng 1 task trước khi trình duyệt kịp Render hay xử lý input.
-- **Lỗi 2:** Không dùng `isInputPending()` một cách phức tạp thay vì `scheduler.yield()` — theo khuyến nghị mới nhất của [web.dev - Optimize long tasks](https://web.dev/articles/optimize-long-tasks), hãy ưu tiên `scheduler.yield()` kèm fallback thay vì `isInputPending()`.
-- **Best Practice:** Ưu tiên số 1 luôn là **xóa bỏ công việc thừa** (đừng làm việc không cần thiết); ưu tiên số 2 là **chia nhỏ bằng `scheduler.yield()` theo ngưỡng ~40ms** hoặc **chuyển sang Web Worker** nếu là tác vụ CPU nặng độc lập DOM.
+- **Lỗi cấm kỵ:** Dùng `Promise.resolve().then(...)` để chia nhỏ Long Task → **vô tác dụng** vì Microtask xả hết trong cùng task! Và theo khuyến nghị mới nhất của web.dev, hãy dùng `scheduler.yield()` kèm fallback thay vì `isInputPending()` phức tạp.
 
 ::: details Góc nhìn thực tế: 4ms Clamping, Transferable Objects & LoAF API
 - **4ms Clamping ở `setTimeout(0)`:** Trên trình duyệt chưa có `scheduler.yield()` (như Safari), khi `setTimeout(resolve, 0)` chạy lồng nhau từ 5 lượt trở lên, trình duyệt ép độ trễ tối thiểu **4ms/lần** theo chuẩn HTML (thư viện tối ưu sâu thường dùng `MessageChannel` để tránh bị clamp 4ms).
@@ -134,12 +123,18 @@ searchInput.addEventListener('input', debounce((e) => {
 - **Long Tasks vs. Long Animation Frames (LoAF) API (Khóa Advanced):** Long Tasks API chỉ báo từng task đơn lẻ > 50ms và ít thông tin nguồn gốc. Từ Chrome 123+, **LoAF API** (`long-animation-frame`) đo trọn vẹn cả **khung hình** > 50ms (bao gồm nhiều task nhỏ cộng dồn + Style/Layout/Paint + chỉ đích danh script/hàm thủ phạm) để điều tra **INP** ngoài Production (RUM).
 :::
 
-### 7. Bài tập tổng hợp Chương 4
-Xây dựng một trang demo có nút bấm "Xử lý 50.000 bản ghi" và một ô `<input type="text">` ngay bên cạnh:
-1. Viết phiên bản đồng bộ chạy vòng lặp tốn ~600ms, bấm nút rồi lập tức gõ chữ vào ô `<input>` → ghi nhận hiện tượng đơ chữ và kiểm tra Long Task (tam giác đỏ) trong Performance Tab.
-2. Nâng cấp lên phiên bản dùng `yieldToMain()` với `DEADLINE = 40` → bấm nút và gõ chữ lại để thấy ô `<input>` phản hồi mượt mà tức thì.
+::: tip Giải mã tình huống đầu bài
+Ô Search của ShopFast bị đơ 450ms vì gõ mỗi ký tự lại chạy đồng bộ hàm lọc 50.000 dòng ngay trên Main Thread! Kết hợp **Debounce 200ms** + chuyển khâu lọc/sắp xếp sang **Web Worker** (hoặc dùng `yieldToMain()` với `DEADLINE = 40` khi phải xử lý gần DOM) giúp Main Thread luôn rảnh dưới 50ms, kéo INP về mức mượt mà tức thì.
+:::
 
-### 8. Tài liệu tham khảo
+### Bài tập tổng hợp Chương 4
+Dựng trang demo có nút "Xử lý 50.000 bản ghi" bên cạnh 1 ô `<input type="text">`: (1) Bấm nút ở bản đồng bộ 600ms rồi gõ chữ ngay để thấy chữ bị treo và soi tam giác đỏ trong Performance Tab; (2) Nâng cấp lên `yieldToMain()` (`DEADLINE = 40`) và kiểm chứng ô input gõ mượt ngay trong lúc vòng lặp đang chạy!
+
+::: info Hé lộ bài tiếp theo
+Bạn đã nắm hết 4 chương lý thuyết cốt lõi từ CRP, Bundle, Loading đến Event Loop. Nhưng nguyên tắc số 1 của Performance Engineering là: **"Không đo được thì không tối ưu được!"** Chương 5 sẽ biến bạn thành "bác sĩ khám bệnh trình duyệt" với bộ tứ công cụ Chrome DevTools — bắt đầu từ chiếc "kính hiển vi mạng" **Network Tab** ở **Bài 5.1**!
+:::
+
+### Tài liệu tham khảo
 - [Optimize long tasks | web.dev](https://web.dev/articles/optimize-long-tasks)
 - [Understanding Interaction to Next Paint (INP) | web.dev](https://web.dev/codelabs/understanding-inp)
 - [JavaScript performance optimization | MDN Web Docs](https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Performance/JavaScript)

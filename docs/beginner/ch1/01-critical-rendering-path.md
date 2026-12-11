@@ -14,72 +14,62 @@ readingTime: "6 phút"
   <Badge type="info" text="CRP" /> <Badge type="info" text="LCP" /> <Badge type="info" text="FCP" /> <Badge type="tip" text="~6 phút đọc" />
 </div>
 
+::: warning Tình huống thực chiến: Trang admin 5.000 dòng bị "đơ" mỗi lần đổi filter
+Một đồng nghiệp khoe vừa tối ưu trang danh sách 5.000 sản phẩm bằng cách gắn `visibility: hidden` cho 4.950 thẻ chưa dùng tới, với niềm tin trình duyệt sẽ "nhắm mắt làm ngơ" không phải tính toán cho chúng. Thế nhưng khi mở máy test, trang vẫn đơ gần 1 giây mỗi lần người dùng bấm đổi bộ lọc! Còn một nút bấm khác chỉ animate `transform` lại mượt như lụa ở 60fps.
+
+**Câu hỏi mở màn:** Vì sao `visibility: hidden` vẫn làm trình duyệt tính toán vất vả, và trình duyệt thực sự làm gì qua 6 bước từ lúc nhận HTML tới lúc hiện pixel?
+
+Sau bài này bạn sẽ làm chủ:
+- Dây chuyền **6 bước Critical Rendering Path (CRP)** từ byte HTML tới GPU Composite.
+- Sự khác nhau sống còn giữa **DOM**, **CSSOM** và **Render Tree**.
+- Bậc thang chi phí: vì sao đụng vào **Layout** đắt đỏ hơn nhiều so với **Composite**.
+:::
+
+### 6 bước biến Byte thô thành Pixel (CRP)
+
+Máy chủ không gửi ảnh chụp màn hình cho bạn — nó chỉ gửi các dòng văn bản HTML/CSS thuần túy. Chuỗi quy trình trình duyệt chuyển đổi HTML, CSS và JavaScript thành điểm ảnh trên màn hình gọi là **Critical Rendering Path (CRP)** ([MDN - Critical rendering path](https://developer.mozilla.org/en-US/docs/Web/Performance/Guides/Critical_rendering_path)):
+
 <CrpDiagram />
 
-### 1. Giới thiệu và mục tiêu bài học
-Khi người dùng gõ URL và nhấn Enter, máy chủ trả về các byte văn bản HTML. Trình duyệt không thể hiển thị trực tiếp chữ `<div class="card">` cho người dùng xem; nó phải trải qua một dây chuyền chuyển đổi nghiêm ngặt gọi là **Critical Rendering Path (CRP)**.
-
-::: tip Mục tiêu sau bài học
-- Mô tả đầy đủ 6 bước trong chuỗi Critical Rendering Path.
-- Hiểu rõ mối quan hệ giữa DOM, CSSOM và Render Tree.
-- Phân biệt được giai đoạn nào tốn chi phí tính toán cao nhất (Layout/Reflow vs. Paint vs. Composite).
-:::
-
-### 2. Các khái niệm và thuật ngữ quan trọng
-- **Critical Rendering Path (CRP):** Chuỗi các bước mà trình duyệt thực hiện để chuyển đổi HTML, CSS và JavaScript thành các điểm ảnh (pixels) hiển thị trên màn hình ([MDN - Critical rendering path](https://developer.mozilla.org/en-US/docs/Web/Performance/Guides/Critical_rendering_path)).
-- **DOM (Document Object Model):** Cây đối tượng biểu diễn cấu trúc nội dung của tài liệu HTML.
-- **CSSOM (CSS Object Model):** Cây đối tượng biểu diễn toàn bộ các quy tắc kiểu dáng (styles) áp dụng cho tài liệu.
-- **Render Tree (Cây kết xuất):** Cây kết hợp từ DOM và CSSOM, chỉ chứa những nút **thực sự hiển thị** trên màn hình.
-- **Layout (Reflow):** Bước tính toán hình học — xác định tọa độ `(x, y)`, chiều rộng (`width`) và chiều cao (`height`) chính xác của từng phần tử trong viewport.
-- **Paint & Rasterization:** **Paint** (Main Thread) ghi lại danh sách các lệnh vẽ (*Display List* — màu sắc, văn bản, viền, bóng đổ theo thứ tự chồng lớp); sau đó **Rasterization** (trên luồng nền / GPU) mới biến danh sách lệnh đó thành các điểm ảnh (pixels/bitmap) thực tế.
-- **Composite:** Bước ghép các lớp (layers) đã raster theo đúng thứ tự xếp chồng (`z-index`, `transform`, `opacity`) lên màn hình (thường tăng tốc bởi GPU).
-
-### 3. Giải thích kiến thức từ cơ bản đến chuyên sâu
-::: info Nguồn tham khảo
-Theo [MDN - Critical rendering path](https://developer.mozilla.org/en-US/docs/Web/Performance/Guides/Critical_rendering_path) và [MDN - How browsers work](https://developer.mozilla.org/en-US/docs/Web/Performance/Guides/How_browsers_work), hành trình từ byte thô đến pixel diễn ra theo 6 bước chính:
-:::
+Hãy lần theo dây chuyền 6 trạm dưới đây:
 
 1. **Xây dựng DOM (HTML Parsing):**
-   Trình duyệt nhận luồng byte HTML → chuyển thành ký tự (theo UTF-8) → tách thành **Tokens** (`<html>`, `<head>`, `<body>`, `<p>`) → chuyển token thành **Nodes** → liên kết thành cây **DOM**.
-   *Đặc điểm quan trọng:* DOM được xây dựng **tăng dần (incrementally)** — trình duyệt có thể bắt đầu parse ngay khi nhận được những gói tin (chunks) HTML đầu tiên mà không cần đợi toàn bộ file HTML tải xong.
-
+   Luồng byte HTML được giải mã UTF-8 → tách thành **Tokens** (`<html>`, `<body>`, `<p>`) → chuyển thành **Nodes** → nối thành cây **DOM** (*Document Object Model*). Điểm lợi hại: DOM được dựng **tăng dần (incrementally)** — nhận tới đâu parse tới đó, không cần đợi hết file HTML.
 2. **Xây dựng CSSOM (CSS Parsing):**
-   Khi gặp thẻ `<link rel="stylesheet">` hoặc `<style>`, trình duyệt parse CSS thành cây **CSSOM**.
-   *Đặc điểm quan trọng:* Khác với DOM, CSS có tính chất **Cascade (xếp tầng và ghi đè)** — một quy tắc viết ở cuối file CSS có thể ghi đè quy tắc ở đầu file. Vì vậy với stylesheet chặn render trong `<head>`, trình duyệt **không thể dùng CSSOM chưa hoàn chỉnh** để vẽ trang mà buộc phải xây xong CSSOM trước khi bước sang giai đoạn tạo Render Tree *(lưu ý: CSS có `media` không khớp hoặc đặt trong `<body>` sẽ có hành vi tinh tế hơn — xem Bài 1.2)*.
-
+   Gặp `<link rel="stylesheet">` hoặc `<style>`, trình duyệt dựng cây **CSSOM** (*CSS Object Model*). Khác với DOM, CSS có tính chất **Cascade (xếp tầng ghi đè)** — dòng CSS cuối file có thể đảo ngược hoàn toàn dòng đầu file! Vì vậy với stylesheet chặn render ở `<head>`, trình duyệt **không dám vẽ bằng CSSOM dở dang** *(tình huống ngoại lệ của `media` và stylesheet trong `<body>` sẽ mổ xẻ ngay ở Bài 1.2)*.
 3. **Tạo Render Tree (DOM + CSSOM):**
-   Trình duyệt duyệt từ gốc cây DOM, bỏ qua các nút không hiển thị (như `<head>`, `<meta>`, `<script>`, và mọi phần tử có `display: none`), sau đó gắn các quy tắc CSSOM tương ứng vào từng nút hiển thị.
-   *Lưu ý tinh tế:* Phần tử có `visibility: hidden` hoặc `opacity: 0` **vẫn nằm trong Render Tree** vì nó vẫn chiếm diện tích trong bố cục; chỉ `display: none` mới bị loại khỏi Render Tree.
+   Trình duyệt kết hợp DOM và CSSOM thành **Render Tree**, nhưng **chỉ giữ những nút thực sự hiển thị**. Các thẻ vô hình như `<head>`, `<meta>`, `<script>`, và phần tử gắn `display: none` bị loại bỏ. **Cẩn thận:** phần tử gắn `visibility: hidden` hay `opacity: 0` **vẫn nằm trong Render Tree** vì chúng vẫn chiếm diện tích bố cục!
+4. **Layout (Reflow) — Đắt đỏ nhất về hình học:**
+   Dựa vào kích thước màn hình (viewport), trình duyệt tính chính xác tọa độ `(x, y)`, `width` và `height` cho mọi hộp trong Render Tree, quy đổi toàn bộ `%`, `rem`, `vw`, `flex`, `grid` ra pixel tuyệt đối.
+5. **Paint (Ghi Display List) & Rasterization:**
+   Trên Main Thread, **Paint** duyệt qua các hộp đã Layout để ghi **danh sách lệnh vẽ (Display List / Paint Records)** — tức *lên kế hoạch* tô nền, chữ, viền, đổ bóng theo thứ tự nào chứ chưa vẽ pixel ngay. Sau đó các luồng nền (**Raster Worker / GPU**) mới thực sự biến kế hoạch đó thành điểm ảnh bitmap (*Rasterization*).
+6. **Composite (Ghép lớp trên GPU):**
+   Những phần tử chồng lên nhau hoặc được tách lớp riêng (khi animate `transform`, `opacity`, `position: fixed`, hay gợi ý `will-change`) sẽ được Compositor Thread & GPU ghép lại thành khung hình hoàn chỉnh trên màn hình.
 
-4. **Layout (Reflow):**
-   Trình duyệt dựa vào kích thước khung nhìn (viewport) để tính toán kích thước và vị trí chính xác của từng hộp (Box Model) trong Render Tree. Mọi đơn vị tương đối (`%`, `em`, `rem`, `vw`, `flex`, `grid`) đều được quy đổi thành pixel tuyệt đối ở bước này.
+<QuickCheck id="ch1_l1" />
 
-5. **Paint (Ghi lệnh vẽ) & Rasterization:**
-   Trên Main Thread, trình duyệt duyệt qua các hộp đã Layout để ghi lại **danh sách lệnh vẽ (Display List / Paint Records)** — tức lên kế hoạch xem tô màu, chữ, viền, đổ bóng theo thứ tự nào chứ chưa vẽ pixel ngay. Sau đó, các luồng nền (**Raster Worker / GPU**) mới thực sự chuyển kế hoạch này thành điểm ảnh bitmap (*Rasterization*).
+### Vì sao hiểu CRP giúp bạn nhìn xuyên thấu mọi bài tối ưu sau này?
 
-6. **Composite:**
-   Vì một số phần tử có thể chồng lên nhau hoặc được tách thành các lớp riêng biệt (ví dụ khi animate `transform`, `opacity`, `position: fixed`, hoặc gợi ý `will-change`), Compositor Thread & GPU ghép các layer đã raster theo đúng thứ tự để xuất ra khung hình cuối cùng trên màn hình.
+::: info Phân tích & Tổng hợp chuyên sâu
+- **Lần vẽ đầu tiên (FCP / LCP):** Bất kỳ thứ gì kìm chân `DOM` hoặc `CSSOM` đều trì hoãn toàn bộ chuỗi phía sau (`Render Tree → Layout → Paint → Composite`).
+- **Cập nhật lúc đang tương tác (60fps & INP):**
+  - Sửa `el.style.width = '200px'` → ép chạy lại **Layout → Paint → Composite** (cực nặng CPU).
+  - Sửa `el.style.backgroundColor = 'red'` → bỏ qua Layout, chạy **Paint → Composite**.
+  - Sửa `transform: translateX(100px)` hoặc `opacity` → bỏ qua cả Layout lẫn Paint, đi thẳng xuống **Composite trên GPU** (mượt 60fps và không gây CLS!).
+:::
 
 ::: details Góc nhìn thực tế: Pipeline thật trong Chromium (RenderingNG) & Compositor Layer
 - **Bên dưới khái niệm "Render Tree":** Trong nhân Blink hiện đại của Chrome, không chỉ có một cây Render Tree đơn giản mà là chuỗi: **Style** → **Layout** (dựng `LayoutTree` và xuất `FragmentTree`) → **Pre-Paint** (tạo *Property Trees*) → **Paint** (ghi *Display List* trên Main Thread) → **Commit** sang Compositor Thread → **Raster** (chuyển từng ô tile thành bitmap trên worker/GPU) → **Composite**. Lưu ý các pseudo-element (`::before`, `::after`) không có trong DOM nhưng vẫn có mặt trong `LayoutTree`.
 - **Compositor Layer & Màn hình 120Hz:** `transform`/`opacity` tĩnh không tự động tách layer riêng — trình duyệt chỉ promote khi đang animate hoặc có `will-change`. Đừng lạm dụng `will-change` hàng loạt vì gây **layer explosion** (ngốn VRAM GPU). Ngoài ra, màn hình **120Hz** hiện đại chỉ cho ngân sách **8.33ms/frame** thay vì 16.67ms (60Hz).
 :::
 
-### 4. Phân tích bản chất & Cơ chế hoạt động
-::: info Phân tích & Tổng hợp chuyên sâu
-Vì sao hiểu 6 bước này lại là "chìa khóa vạn năng" của tối ưu Frontend?
-- **Lần vẽ đầu tiên (Initial Render):** Tốc độ FCP và LCP bị quyết định bởi thời gian hoàn thành `DOM + CSSOM → Render Tree → Layout → Paint`. Bất kỳ tài nguyên nào làm chậm DOM hoặc CSSOM đều đẩy lùi thời điểm người dùng nhìn thấy trang.
-- **Các lần cập nhật sau (Runtime Updates):** Khi JavaScript thay đổi CSS bằng `element.style.width = '200px'`, trình duyệt phải chạy lại từ bước **Layout → Paint → Composite** (rất tốn CPU). Ngược lại, nếu chỉ thay đổi `transform: translateX(100px)` hoặc `opacity`, trình duyệt có thể bỏ qua cả Layout và Paint, đi thẳng tới **Composite** trên GPU — đây là lý do animation bằng `transform`/`opacity` đạt 60fps mượt mà và không gây CLS.
-:::
+Xét đoạn code tối giản sau để kiểm chứng khác biệt giữa DOM và Render Tree:
 
-### 5. Ví dụ minh họa cụ thể
-Xét đoạn HTML + CSS tối giản sau:
 ```html
 <!DOCTYPE html>
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <link rel="stylesheet" href="/styles.css" />
   <title>CRP Demo</title>
 </head>
@@ -95,21 +85,25 @@ Xét đoạn HTML + CSS tối giản sau:
 .hero { padding: 24px; color: #111; }
 .hidden-note { display: none; }
 ```
-- **DOM Tree:** Có cả `<head>`, `<header>`, `<h1>`, và `<p class="hidden-note">`.
-- **Render Tree:** Chỉ còn `<body>` → `<header class="hero">` → `<h1>`. Cả `<head>` lẫn `<p class="hidden-note">` đều bị loại bỏ trước khi tính Layout.
+- **DOM Tree:** Chứa đủ `<head>`, `<header>`, `<h1>` và `<p class="hidden-note">`.
+- **Render Tree:** Chỉ còn `<body>` → `<header class="hero">` → `<h1>`. Cả `<head>` lẫn `<p class="hidden-note">` đều biến mất trước khi bước sang **Layout**!
 
-### 6. Ứng dụng trong thực tế
-- Giữ kích thước DOM gọn gàng (tránh lồng ghép hàng nghìn thẻ `<div>` dư thừa), vì DOM lớn làm chậm cả Style Recalculation lẫn Layout.
-- Tránh đọc và ghi thuộc tính layout xen kẽ trong vòng lặp JavaScript (hiện tượng **Layout Thrashing / Forced Synchronous Layout**, ví dụ đọc `el.offsetHeight` ngay sau khi gán `el.style.height`).
+### Lỗi thường gặp & Best Practices
+- **Lỗi Layout Thrashing:** Đọc và ghi kích thước xen kẽ trong vòng lặp (như đọc `el.offsetHeight` ngay sau khi gán `el.style.height`) ép trình duyệt chạy Layout cưỡng bức hàng trăm lần trong 1 frame.
+- **Best Practice:** Giữ DOM gọn nhẹ; ẩn nội dung chưa cần bằng `display: none` (hoặc không render vào DOM); dùng `content-visibility: auto` (luôn đi kèm `contain-intrinsic-size` tránh nhảy thanh cuộn) cho danh sách dài ngoài màn hình.
 
-### 7. Những lỗi thường gặp và Best Practices
-- **Lỗi:** Nghĩ rằng ẩn một danh sách 5.000 item bằng `visibility: hidden` sẽ giúp trình duyệt không phải tính Layout cho chúng. (Thực tế: chúng vẫn nằm trong Render Tree và vẫn tốn Layout!)
-- **Best Practice:** Với nội dung chưa cần hiển thị, dùng `display: none`, không render vào DOM, hoặc dùng `content-visibility: auto` (luôn đi kèm `contain-intrinsic-size` để giữ chiều cao ước lượng, tránh nhảy thanh cuộn) để trình duyệt bỏ qua Layout/Paint cho phần tử ngoài màn hình.
+::: tip Giải mã tình huống đầu bài
+Đồng nghiệp của bạn bị lừa bởi `visibility: hidden`: 4.950 thẻ ẩn **vẫn nằm nguyên trong Render Tree** và bị tính Layout mỗi khi đổi filter! Đổi sang `display: none`, không render phần tử ngoài màn hình, hoặc dùng `content-visibility: auto` sẽ cắt sạch chi phí Layout thừa đó — còn animation mượt 60fps nhờ đi đường tắt xuống thẳng **Composite**!
+:::
 
-### 8. Bài tập thực hành
-Mở Chrome DevTools → tab **Performance** → bấm Record & Reload một trang web bất kỳ → phóng to khung thời gian đầu tiên (0–500ms) và xác định đúng vị trí các thanh màu tương ứng với: **Parse HTML**, **Parse Stylesheet**, **Recalculate Style**, **Layout**, **Paint**, và **Composite Layers**.
+### Thử tay ngay 2 phút
+Mở Chrome DevTools → tab **Performance** → bấm Record & Reload một trang bất kỳ → phóng to 500ms đầu tiên và tìm đúng vị trí 6 nhãn quen thuộc: **Parse HTML**, **Parse Stylesheet**, **Recalculate Style**, **Layout**, **Paint**, và **Composite Layers**.
 
-### 9. Tài liệu tham khảo
+::: info Hé lộ bài tiếp theo
+Ta đã biết nếu thiếu CSSOM, trình duyệt nhất quyết không dám vẽ màn hình. Vậy chỉ một file `print.css` dùng cho máy in hay vài dòng CSS màn hình lớn để nhầm trong `<head>` có thể "giam lỏng" toàn bộ người dùng mobile lâu đến mức nào? Hãy xem trực tiếp trên **DevTools Simulator** ở **Bài 1.2**!
+:::
+
+### Tài liệu tham khảo
 - [Critical rendering path | MDN Web Docs](https://developer.mozilla.org/en-US/docs/Web/Performance/Guides/Critical_rendering_path)
 - [Populating the page: how browsers work | MDN Web Docs](https://developer.mozilla.org/en-US/docs/Web/Performance/Guides/How_browsers_work)
 - [Understand the critical path | web.dev](https://web.dev/learn/performance/understanding-the-critical-path)

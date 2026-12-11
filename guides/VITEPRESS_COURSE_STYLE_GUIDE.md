@@ -111,6 +111,12 @@ Khi người học đọc bài bằng điện thoại (PWA) chưa thể mở Dev
 | **Simulator Hoạt Họa (`<DevToolsSim />`)** | Minh họa thứ tự **trước – sau – song song** theo thời gian thực hoặc giao diện công cụ thật | Giữ nguyên bố cục máy tính trong `.dt-scroll-x` để học viên quen mắt; dùng **Spotlight + Pin đánh số (`①`, `②`)**; mặc định hiển thị frame hoàn tất + nút **`▶ Xem hoạt họa`**; tách milestone label lên rail riêng và stack block song song xuống sub-row để **không bao giờ đè chữ lên nhau** |
 | **Zoom ảnh (`medium-zoom`)** | Ảnh chụp màn hình hoặc sơ đồ lớn cần soi chi tiết trên điện thoại | Tránh đặt class `.no-zoom` cho ảnh minh họa bài học |
 
+### 5.1. Kiến trúc Nhịp "Dopamine Wave" giữ động lực đọc trọn bài
+Mỗi bài giảng áp dụng nhịp 3 đỉnh cảm xúc tự động đồng bộ vào Checkpoint v2:
+1. **Đầu bài (`::: warning Tình huống thực chiến: ...` → class `.story-hook`):** Án lệ thực tế 3–5 dòng tạo *curiosity gap* + câu hỏi mở màn trước khi giảng lý thuyết.
+2. **Giữa bài (`<QuickCheck id="chX_lY" />`):** Thẻ trắc nghiệm phản trực giác 10 giây kéo lại tập trung sau 2–3 phút đọc cơ chế, kèm giải thích *"Aha!"* tức thì.
+3. **Cuối bài (`::: tip Giải mã tình huống` + `<LessonMiniFlashcard />` + `::: info Hé lộ bài tiếp theo` + Streak Reward):** Khép vòng lặp án lệ, ôn 1 thẻ Flashcard chốt bài và tạo lực hút chuyển tiếp sang bài kế tiếp.
+
 ---
 
 ## 6. Chuẩn mực Giao diện, Typography & Mobile PWA

@@ -14,55 +14,58 @@ readingTime: "4 phút"
   <Badge type="info" text="Coverage Tab" /> <Badge type="info" text="Unused Code" /> <Badge type="tip" text="~4 phút đọc" />
 </div>
 
-### 1. Giới thiệu và mục tiêu bài học
-Làm sao biết chính xác file `main.js` hay `styles.css` của bạn đang chứa bao nhiêu phần trăm mã nguồn **không hề được chạy** khi người dùng mở Trang chủ? **Coverage Tab** trả lời câu hỏi này chính xác đến từng dòng code và từng byte!
+::: warning Tình huống thực chiến: "Lighthouse bảo file `bundle.js` thừa tới 72%, em xóa phần màu đỏ đi rồi web... sập luôn nút Thanh Toán!"
+*(Tiếp nối mạch ShopFast từ Bài 5.3)* — Thấy Lighthouse báo file `main.js` thừa nhiều mã chưa dùng, một bạn mở tab **Coverage** lên, thấy cả một đoạn code dài bôi **vạch đỏ rực**, liền copy xóa thẳng tay khỏi repo rồi push lên staging. Kết quả là Trang chủ chạy bình thường, nhưng hễ khách bấm nút **"Mở Giỏ hàng"** hoặc **"Áp mã giảm giá"** thì trang báo lỗi chết đứng!
 
-::: tip Mục tiêu sau bài học
-- Mở, ghi nhận (instrument) và đọc báo cáo của Coverage Tab.
-- Phân tích tỷ lệ **Used Bytes** (màu xanh ngọc/teal) vs. **Unused Bytes** (màu đỏ) theo từng file và từng dòng trong Sources panel.
-- Biết cách liên kết phát hiện từ Coverage Tab với đúng giải pháp ở Chương 2 & 3 (Code Splitting, Tree Shaking, Critical CSS).
+**Câu hỏi mở màn:** Vì sao mã quan trọng của Giỏ hàng lại bị Coverage Tab tô đỏ — và phải đọc cột xanh/đỏ thế nào để tối ưu an toàn?
+
+Sau bài này bạn sẽ làm chủ:
+- Cách mở, ghi nhận và đọc **Used Bytes (xanh ngọc/teal)** vs **Unused Bytes (đỏ)** trong **Coverage Tab**.
+- Sự khác biệt tinh tế giữa con số **thô chưa nén** của Coverage Tab với ngưỡng **`> 20 KiB` sau nén** của Lighthouse.
+- Quy tắc phân loại 3 nhóm code "màu đỏ" để biết khi nào **Tách bằng `import()`** vs **Xóa bỏ**.
 :::
 
-### 2. Các khái niệm và thuật ngữ quan trọng
-- **Code Coverage (Độ phủ mã nguồn):** Tỷ lệ phần trăm byte của một file JavaScript hoặc CSS thực sự được trình duyệt thực thi (hoặc áp dụng) trong suốt phiên ghi nhận ([Chrome DevTools - Coverage](https://developer.chrome.com/docs/devtools/coverage)).
-- **Unused Bytes:** Số byte đã bị trình duyệt tải về (và parse đối với JS/CSS) nhưng chưa hề được sử dụng trong màn hình hiện tại.
-- **Ngưỡng cảnh báo của Lighthouse:** Lighthouse gắn cờ mọi file JavaScript có **trên 20 KiB** mã chưa được sử dụng tính theo **dung lượng truyền tải ước lượng sau nén** — lưu ý cột `Unused Bytes` trong Coverage Tab hiển thị **dung lượng thô chưa nén** ([Chrome for Developers - Remove unused JavaScript](https://developer.chrome.com/docs/lighthouse/performance/unused-javascript)).
+### Mở "Máy X-Quang Mã Thừa" trên DevTools Simulator
 
-### 3. Quy trình sử dụng Coverage Tab từng bước
+Hãy bấm **▶ Xem hoạt họa** để xem cách Coverage Tab đánh dấu từng byte chưa chạy và chỉ thẳng xuống từng dòng trong **Sources Panel**:
 
 <DevToolsSim preset="ch5-coverage" />
-::: info Nguồn tham khảo
-Theo [Chrome DevTools - Coverage](https://developer.chrome.com/docs/devtools/coverage):
-1. Mở DevTools → bấm `Ctrl+Shift+P` (Windows/Linux) hoặc `Cmd+Shift+P` (Mac) để mở **Command Menu** → gõ `coverage` → chọn **Show Coverage** (hoặc menu 3 chấm `More tools > Coverage`).
-2. Bấm nút **Start instrumenting coverage and reload page** (biểu tượng mũi tên xoay tròn).
-3. Quan sát bảng kết quả gồm các cột:
-   - **URL:** Đường dẫn file JS/CSS.
-   - **Type:** JS, CSS, hoặc cả hai.
-   - **Total Bytes** và **Unused Bytes** (kèm % chưa dùng).
-   - **Usage Visualization:** Thanh trực quan hiển thị phần đã dùng vs. phần chưa dùng.
-4. **Tương tác thêm với trang** (mở menu, bấm tab, cuộn xuống) để xem phần nào chỉ được dùng khi tương tác (ứng viên hoàn hảo cho **Code Splitting**).
-5. **Click vào một file có tỷ lệ Unused cao (ví dụ > 60–70%):** DevTools tự động mở file đó trong tab **Sources**, đánh dấu cạnh số dòng:
-   - **Vạch xanh lá/xanh dương:** Dòng mã ĐÃ được thực thi/áp dụng.
-   - **Vạch đỏ:** Dòng mã CHƯA được thực thi/áp dụng.
-   *(Mẹo: Bấm nút `{ }` Pretty-print ở góc dưới tab Sources nếu file đã bị minify để đọc rõ từng dòng!)*
-:::
 
-### 4. Cách ra quyết định tối ưu từ số liệu Coverage
-::: info Phân tích & Tổng hợp chuyên sâu
-**CẢNH BÁO QUAN TRỌNG:** Đừng bao giờ thấy vạch đỏ là xóa ngay đoạn code đó! Một dòng code "đỏ" trên Trang chủ có thể rơi vào 1 trong 3 trường hợp:
-1. **Mã dùng cho trạng thái/tương tác khác trên cùng trang** (VD: Modal đặt hàng, màn hình báo lỗi, trạng thái Mobile/Desktop) → **KHÔNG XÓA**, mà xem xét **Code Splitting** (tải bằng `import()` khi người dùng mở Modal) hoặc tách media query cho CSS.
-2. **Mã của trang khác bị gộp chung vào bundle Trang chủ** (VD: thư viện vẽ biểu đồ của trang Admin bị nhúng vào `main.js`) → **Áp dụng Route-based Code Splitting** (Bài 2.2).
-3. **Mã chết thực sự (Dead Code / thư viện không còn dùng)** → **Xóa bỏ hoặc sửa cấu hình Tree Shaking** (Bài 2.3).
-:::
+Theo [Chrome DevTools - Coverage](https://developer.chrome.com/docs/devtools/coverage), quy trình soi mã thừa chỉ mất 1 phút:
+1. Mở DevTools → `Ctrl+Shift+P` (hoặc `Cmd+Shift+P`) → gõ `coverage` → chọn **Show Coverage**.
+2. Bấm **Start instrumenting coverage and reload page** (mũi tên xoay tròn).
+3. Đọc bảng kết quả (`URL`, `Type`, `Total Bytes`, `Unused Bytes`, thanh trực quan **Usage Visualization**). *Lưu ý:* Lighthouse gắn cờ mọi file JS có **trên 20 KiB** mã chưa dùng tính theo **kích thước truyền tải sau nén** ([Chrome for Developers](https://developer.chrome.com/docs/lighthouse/performance/unused-javascript)), còn cột `Unused Bytes` trong Coverage Tab hiển thị **dung lượng thô chưa nén**.
+4. **Cực kỳ quan trọng — Tương tác với trang:** Trước khi kết luận, hãy bấm mở Menu, Tab, Modal, Giỏ hàng, cuộn xuống... để xem phần code nào bật xanh lên khi dùng.
+5. **Click vào file có tỷ lệ Unused cao:** DevTools mở thẳng file trong tab **Sources** (bấm nút `{ }` *Pretty-print* ở góc dưới nếu file đã minify) với 2 màu rõ ràng:
+   - **Vạch xanh lá/xanh dương:** Dòng mã **ĐÃ chạy / ĐÃ áp dụng**.
+   - **Vạch đỏ:** Dòng mã **CHƯA từng chạy / CHƯA áp dụng** trong phiên ghi nhận!
+
+<QuickCheck id="ch5_l4" />
+
+### Phân loại 3 nhóm "Code Đỏ" để không bao giờ xóa nhầm
+
+**Cảnh báo vàng:** Coverage chỉ cho biết code *chưa chạy từ nãy tới giờ*, KHÔNG đồng nghĩa nó là mã chết! Một đoạn vạch đỏ luôn rơi vào 1 trong 3 nhóm:
+
+1. **Mã dùng cho tương tác / trạng thái khác trên cùng trang** (Modal đặt hàng, form báo lỗi, giao diện Desktop khi đang test Mobile) → **KHÔNG XÓA!** Hãy chuyển sang **Dynamic `import()`** khi mở Modal, hoặc tách `@media` cho CSS.
+2. **Mã của trang khác bị gộp nhầm vào Trang chủ** (VD: thư viện vẽ biểu đồ Admin bị đóng gói chung vào `main.js`) → Áp dụng **Route-based Code Splitting** (Bài 2.2).
+3. **Mã chết thực sự (Dead Code / hàm cũ không ai gọi)** → Lúc này mới **Xóa bỏ** hoặc sửa `"sideEffects"` để **Tree Shaking** cắt sạch (Bài 2.3).
 
 ::: details Góc nhìn thực tế: Per-function vs. Per-block & Giới hạn Coverage Tab
 - **Mặc định đo theo *Per function*:** Ở chế độ mặc định, chỉ cần 1 hàm được gọi là **toàn bộ thân hàm** (kể cả các nhánh `if/else` chưa từng chạy) bị tính là đã dùng. Đổi dropdown trên thanh Coverage sang **Per block** để soi chi tiết từng nhánh rẽ (Sources sẽ hiện vạch nửa xanh – nửa đỏ trên dòng minify/toán tử 3 ngôi).
 - **Giới hạn với Dynamic Code & `@media`:** Chunk chưa được tải ở phiên đo sẽ chưa hiện trong bảng Coverage; còn CSS viết cho kích thước màn hình khác (VD: `@media (min-width: 1200px)` khi đang test Mobile) sẽ hiện màu đỏ — đừng xóa nhầm!
 :::
 
-### 5. Bài tập thực hành
-Mở Coverage Tab trên 1 website tin tức hoặc thương mại điện tử bất kỳ, chạy Reload để ghi coverage. Lọc riêng **CSS** và riêng **JS**, ghi lại tổng % mã chưa dùng ở thanh trạng thái phía dưới, rồi click vào file JS có `Unused Bytes` cao nhất để kiểm tra xem phần vạch đỏ là loại nào trong 3 trường hợp trên.
+::: tip Giải mã tình huống đầu bài
+Code mở Giỏ hàng và Áp mã giảm giá bị tô **đỏ** đơn giản vì dev mới bấm Reload Trang chủ rồi dừng luôn — chưa hề bấm vào nút Giỏ hàng trong lúc ghi Coverage! Cách làm đúng của kỹ sư: không xóa bừa, mà nhận diện đó là code *Interaction-based* rồi tách thành chunk riêng qua `await import('./cart-modal.js')` (Bài 2.2) để vừa nhẹ Trang chủ, vừa không mất tính năng!
+:::
 
-### 6. Tài liệu tham khảo
+### Thử tay ngay 2 phút
+Mở Coverage Tab trên 1 website tin tức hoặc thương mại điện tử bất kỳ, chạy Reload để ghi coverage. Lọc riêng **CSS** và riêng **JS**, ghi % mã chưa dùng, rồi click vào file JS nặng nhất xem phần vạch đỏ rơi vào nhóm nào trong 3 nhóm trên — sau đó thử bấm mở menu/modal để xem vạch đỏ đổi sang xanh ngay trước mắt!
+
+::: info Hé lộ bài tiếp theo
+Bạn đã kiểm tra Mạng (5.1–5.2), Điểm số tổng (5.3) và Mã thừa (5.4). Giờ là mảnh ghép cuối cùng và mạnh nhất của bộ tứ DevTools — chiếc **máy chụp MRI từng mili-giây của trình duyệt: Performance Tab**! Sang **Bài 5.5**, hãy tự tay truy bắt thủ phạm **Long Task (tam giác đỏ)** và **nhảy Layout (hình thoi tím)** trước khi bước vào trận đánh cuối ở **Phòng Lab Capstone ShopFast**!
+:::
+
+### Tài liệu tham khảo
 - [Coverage: Find unused JavaScript and CSS | Chrome DevTools](https://developer.chrome.com/docs/devtools/coverage)
 - [Remove unused JavaScript | Lighthouse](https://developer.chrome.com/docs/lighthouse/performance/unused-javascript)
