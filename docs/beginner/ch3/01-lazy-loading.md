@@ -89,8 +89,13 @@ Thay vì nhúng trực tiếp `<iframe>` YouTube (tốn ~500KB–1MB JS ngay c�
 
 ### 6. Những lỗi thường gặp và Best Practices
 - **Lỗi số 1:** Dùng một component `<Image>` chung cho cả website và gắn cứng `loading="lazy"` vào mọi ảnh, vô tình làm chậm cả ảnh Hero LCP!
-- **Lỗi số 2:** Gắn đồng thời `fetchpriority="high"` và `loading="lazy"` lên cùng một ảnh (mâu thuẫn logic — trình duyệt vẫn phải chờ CSS parse xong trước khi quyết định tải ảnh lazy).
+- **Lỗi số 2:** Gắn đồng thời `fetchpriority="high"` và `loading="lazy"` lên cùng một ảnh (mâu thuẫn logic — `loading="lazy"` khiến Preload Scanner bỏ qua và buộc trình duyệt chờ tải CSS + tính Layout xong hoặc cuộn tới ngưỡng mới gửi request, lúc đó `fetchpriority="high"` mới kích hoạt nên hoàn toàn không cứu được LCP).
 - **Best Practice:** Mặc định chỉ lazy-load ảnh/iframe **below-the-fold**; luôn có `width` và `height`; dùng Facade Pattern cho các widget nặng (YouTube, Maps, Chat).
+
+::: details Góc nhìn thực tế: Ngưỡng khoảng cách lazy-load & Baseline của fetchpriority
+- **Ngưỡng khoảng cách thực tế:** Trong Blink (Chrome), ngưỡng tải trước của `loading="lazy"` là **1250px** tính từ viewport trên mạng 4G/Wi-Fi và **2500px** trên mạng 3G chậm (Safari và Firefox dùng ngưỡng riêng). Vì vậy, một ảnh nằm ngay dưới màn hình đầu (ví dụ cách đáy viewport 400px) dùng `loading="lazy"` vẫn sẽ được tải ngay khi mở trang để người dùng không gặp ô trống khi bắt đầu cuộn.
+- **Tương thích `fetchpriority` & `decoding`:** `fetchpriority` đã đạt chuẩn **Baseline** trên mọi trình duyệt lớn (Chrome 102+, Safari 17.2+, Firefox 132+). Còn `decoding="async"` nên ưu tiên cho ảnh below-the-fold; tránh gắn tùy tiện lên ảnh LCP nếu thấy hiện tượng nhấp nháy khung hình trắng lúc mới vẽ.
+:::
 
 ### 7. Bài tập thực hành
 Tạo trang HTML có 1 ảnh Hero ở đầu trang và 15 ảnh lớn bên dưới (mỗi ảnh cách nhau đủ chiều cao màn hình). Gắn `loading="lazy"` cho 15 ảnh dưới, giữ nguyên ảnh Hero. Mở Chrome DevTools → Network Tab (lọc `Img`) → tải trang và quan sát chỉ những ảnh đầu được tải; sau đó cuộn từ từ xuống dưới để thấy các request ảnh mới tự động kích hoạt đúng lúc.

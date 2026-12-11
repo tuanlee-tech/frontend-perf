@@ -38,13 +38,13 @@ import { Workflow } from 'lucide-vue-next'
 
         <rect x="545" y="50" width="125" height="50" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="2" />
         <text x="607" y="72" text-anchor="middle" font-size="13" font-weight="700" fill="#14532d">Paint</text>
-        <text x="607" y="90" text-anchor="middle" font-size="10.5" fill="#166534">Vẽ pixel, màu, chữ</text>
+        <text x="607" y="90" text-anchor="middle" font-size="10.5" fill="#166534">Ghi Display List</text>
 
         <line x1="670" y1="75" x2="710" y2="75" stroke="#64748b" stroke-width="2" marker-end="url(#crp-arr)" />
 
         <rect x="715" y="50" width="150" height="50" rx="8" fill="#cffafe" stroke="#0891b2" stroke-width="2" />
-        <text x="790" y="72" text-anchor="middle" font-size="13" font-weight="700" fill="#164e63">Composite (GPU)</text>
-        <text x="790" y="90" text-anchor="middle" font-size="10.5" fill="#155e75">Ghép layers lên màn</text>
+        <text x="790" y="72" text-anchor="middle" font-size="12.5" font-weight="700" fill="#164e63">Raster &amp; Composite</text>
+        <text x="790" y="90" text-anchor="middle" font-size="10.5" fill="#155e75">Vẽ pixel &amp; ghép GPU</text>
       </svg>
     </div>
   </div>

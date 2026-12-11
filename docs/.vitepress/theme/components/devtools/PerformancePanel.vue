@@ -7,14 +7,60 @@ const props = defineProps<{
   currentMs: number
 }>()
 
+interface LaidOutBlock {
+  block: PerfBlock
+  rowIndex: number
+}
+
+interface TrackLayout {
+  name: string
+  rowsCount: number
+  items: LaidOutBlock[]
+}
+
 function pct(ms: number): number {
   if (props.durationMs <= 0) return 0
   return Math.max(0, Math.min(100, (ms / props.durationMs) * 100))
 }
 
-function blockStyle(b: PerfBlock) {
+function layoutTrackBlocks(blocks: PerfBlock[]): TrackLayout['items'] & { rowsCount?: number } {
+  // Greedy interval row-packing so concurrent blocks stack onto separate sub-rows without overlapping
+  const sorted = [...blocks].sort((a, b) => a.startMs - b.startMs || a.endMs - b.endMs)
+  const rowEnds: number[] = []
+  const items: LaidOutBlock[] = []
+
+  for (const block of sorted) {
+    let assignedRow = -1
+    for (let r = 0; r < rowEnds.length; r++) {
+      if (block.startMs >= rowEnds[r]) {
+        assignedRow = r
+        rowEnds[r] = block.endMs
+        break
+      }
+    }
+    if (assignedRow === -1) {
+      assignedRow = rowEnds.length
+      rowEnds.push(block.endMs)
+    }
+    items.push({ block, rowIndex: assignedRow })
+  }
+  return items
+}
+
+function getTrackLayout(name: string, blocks: PerfBlock[]): TrackLayout {
+  const items = layoutTrackBlocks(blocks)
+  const maxRow = items.reduce((m, it) => Math.max(m, it.rowIndex), 0)
+  return {
+    name,
+    rowsCount: Math.max(1, maxRow + 1),
+    items,
+  }
+}
+
+function blockStyle(b: PerfBlock, rowIndex: number) {
+  const topPx = 6 + rowIndex * 32
   if (props.currentMs <= b.startMs) {
-    return { left: `${pct(b.startMs)}%`, width: '0%', opacity: '0' }
+    return { left: `${pct(b.startMs)}%`, width: '0%', opacity: '0', top: `${topPx}px` }
   }
   const visEnd = Math.min(b.endMs, props.currentMs)
   const w = Math.max(0.5, pct(visEnd - b.startMs))
@@ -22,6 +68,17 @@ function blockStyle(b: PerfBlock) {
     left: `${pct(b.startMs)}%`,
     width: `${w}%`,
     opacity: '1',
+    top: `${topPx}px`,
+  }
+}
+
+function railBadgeStyle(ms: number, color: string) {
+  const p = pct(ms)
+  const translate = p > 78 ? 'translateX(-100%)' : p > 18 ? 'translateX(-50%)' : 'translateX(0)'
+  return {
+    left: `${p}%`,
+    background: color,
+    transform: translate,
   }
 }
 </script>
@@ -55,24 +112,38 @@ function blockStyle(b: PerfBlock) {
             </div>
           </div>
 
-          <!-- Tracks -->
+          <!-- Dedicated Milestone Marker Rail (never overlaps track blocks) -->
+          <div v-if="lane.markers?.length" class="dt-marker-rail">
+            <div class="dt-track-label">Mốc</div>
+            <div class="dt-marker-rail-canvas">
+              <template v-for="mk in lane.markers" :key="mk.label">
+                <div
+                  v-if="currentMs >= mk.ms"
+                  class="dt-rail-badge"
+                  :style="railBadgeStyle(mk.ms, mk.color)"
+                >
+                  {{ mk.label }}
+                </div>
+              </template>
+            </div>
+          </div>
+
+          <!-- Tracks with stacked sub-rows -->
           <div
-            v-for="track in lane.tracks"
+            v-for="track in lane.tracks.map((t) => getTrackLayout(t.name, t.blocks))"
             :key="track.name"
             class="dt-perf-track"
-            :class="`h-${track.height || 'md'}`"
+            :style="{ minHeight: `${track.rowsCount * 32 + 12}px` }"
           >
             <div class="dt-track-label">{{ track.name }}</div>
             <div class="dt-track-canvas">
-              <!-- Milestones -->
+              <!-- Vertical dashed milestone lines -->
               <template v-for="mk in lane.markers || []" :key="mk.label">
                 <div
                   v-if="currentMs >= mk.ms"
                   class="wf-marker"
                   :style="{ left: `${pct(mk.ms)}%`, borderColor: mk.color }"
-                >
-                  <span class="wf-marker-lbl" :style="{ background: mk.color }">{{ mk.label }}</span>
-                </div>
+                ></div>
               </template>
 
               <!-- Synchronized Playhead -->
@@ -82,9 +153,9 @@ function blockStyle(b: PerfBlock) {
                 :style="{ left: `${pct(currentMs)}%` }"
               ></div>
 
-              <!-- Flame / Task blocks -->
+              <!-- Stacked Flame / Task blocks -->
               <div
-                v-for="b in track.blocks"
+                v-for="{ block: b, rowIndex } in track.items"
                 :key="b.id"
                 class="dt-perf-block"
                 :class="[
@@ -95,7 +166,7 @@ function blockStyle(b: PerfBlock) {
                     [`tone-${b.spotlightTone || 'info'}`]: b.spotlight,
                   },
                 ]"
-                :style="blockStyle(b)"
+                :style="blockStyle(b, rowIndex)"
                 :title="`${b.label} (${b.startMs}–${b.endMs}ms)`"
               >
                 <span v-if="b.pin" class="dt-pin-inline" :class="b.spotlightTone || 'info'">

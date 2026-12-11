@@ -30,10 +30,10 @@ Rất nhiều lập trình viên Frontend mới bắt đầu tối ưu bằng c�
 - **Core Web Vitals:** Bộ 3 chỉ số cốt lõi do Google chuẩn hóa nhằm đo lường chất lượng trải nghiệm người dùng thực tế về tốc độ tải, độ phản hồi và độ ổn định hình ảnh ([web.dev - Web Vitals](https://web.dev/articles/vitals)).
 - **TTFB (Time to First Byte):** Thời gian từ lúc trình duyệt gửi yêu cầu trang đến khi nhận được byte dữ liệu đầu tiên từ máy chủ.
 - **FCP (First Contentful Paint):** Thời điểm trình duyệt vẽ nội dung đầu tiên (văn bản, ảnh, SVG hoặc canvas không trắng) lên màn hình.
-- **LCP (Largest Contentful Paint):** Thời điểm phần tử nội dung lớn nhất trong khung nhìn ban đầu (thường là ảnh hero hoặc tiêu đề lớn) được vẽ xong.
-- **INP (Interaction to Next Paint):** Độ trễ từ lúc người dùng thực hiện tương tác (click, chạm, gõ phím) đến lúc trình duyệt vẽ khung hình phản hồi tiếp theo, đánh giá trên toàn bộ vòng đời trang ([web.dev - Web Vitals](https://web.dev/articles/vitals)).
-- **CLS (Cumulative Layout Shift):** Tổng điểm dịch chuyển bố cục bất ngờ của các phần tử hiển thị trong suốt phiên truy cập.
-- **TBT (Total Blocking Time):** Tổng thời gian giữa FCP và thời điểm trang sẵn sàng tương tác mà Main Thread bị chặn bởi các tác vụ kéo dài trên 50ms — đây là chỉ số thay thế (lab proxy) tốt nhất cho INP trong môi trường phòng thí nghiệm ([web.dev - Getting started with measuring Web Vitals](https://web.dev/articles/vitals-measurement-getting-started)).
+- **LCP (Largest Contentful Paint):** Thời điểm phần tử nội dung lớn nhất nằm trong khung nhìn ban đầu (thường là ảnh hero hoặc tiêu đề lớn) được vẽ xong (chỉ tính diện tích hiển thị trong viewport và dừng ghi nhận ngay khi người dùng bắt đầu tương tác).
+- **INP (Interaction to Next Paint):** Độ trễ của **tương tác chậm nhất** (có loại trừ giá trị ngoại lệ ~phân vị 98) từ lúc người dùng thực hiện tương tác (click, chạm, gõ phím) đến lúc trình duyệt hiển thị khung hình phản hồi tiếp theo, gồm 3 pha: *Input Delay + Processing Duration + Presentation Delay* ([web.dev - Web Vitals](https://web.dev/articles/vitals)).
+- **CLS (Cumulative Layout Shift):** Điểm dịch chuyển bố cục bất ngờ lớn nhất trong một cụm cửa sổ phiên (*session window* — chuỗi các lần dịch chuyển cách nhau dưới 1 giây, kéo dài tối đa 5 giây) suốt vòng đời trang, thay vì cộng dồn vô hạn cả phiên.
+- **TBT (Total Blocking Time):** Tổng **phần thời gian vượt quá 50ms** của mọi Long Task nằm giữa FCP và TTI (Time to Interactive) — ví dụ một tác vụ 70ms chỉ cộng **20ms** vào TBT. Đây là chỉ số thay thế (lab proxy) tốt nhất cho INP trong môi trường phòng thí nghiệm ([web.dev - Getting started with measuring Web Vitals](https://web.dev/articles/vitals-measurement-getting-started)).
 
 ### 3. Giải thích kiến thức từ cơ bản đến chuyên sâu
 ::: info Nguồn tham khảo
@@ -58,6 +58,10 @@ Hiệu suất Frontend luôn bị chi phối bởi **3 nguồn tài nguyên hữ
 1. **Băng thông & Độ trễ mạng (Network Bandwidth & Latency):** Trên mạng di động 3G/4G thực tế, độ trễ vòng lặp (RTT) mới là kẻ thù lớn nhất, không chỉ tốc độ tải Mbps.
 2. **CPU & Main Thread:** Trình duyệt chạy HTML parsing, CSS calculation, JavaScript execution, Layout và Paint trên cùng một luồng chính (Main Thread). Bất cứ thứ gì chiếm Main Thread lâu đều gây đơ giao diện.
 3. **Bộ nhớ (RAM) & GPU:** Ảnh quá lớn, DOM quá sâu hoặc animation sai thuộc tính CSS gây tiêu tốn bộ nhớ và rớt khung hình (jank).
+
+::: details Góc nhìn thực tế: Trình duyệt hiện đại không chạy mọi thứ trên 1 luồng
+Dù Main Thread vẫn gánh DOM, Style, Layout, ghi lệnh Paint và thực thi JavaScript, Chrome hiện đại đã đẩy nhiều việc nặng sang các luồng nền (worker/compositor/GPU): Preload Scanner, V8 streaming parse/compile JS, giải mã ảnh (Image Decoding), Rasterization và Compositing. Việc phân tách các luồng này sẽ được đào sâu trong chuỗi bài Chương 1, Chương 4 và khóa **Advanced**.
+:::
 
 ### 5. Ví dụ minh họa cụ thể
 ::: info Nguồn tham khảo

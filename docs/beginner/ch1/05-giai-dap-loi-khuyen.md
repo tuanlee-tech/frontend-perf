@@ -31,7 +31,7 @@ Trong cộng đồng Frontend có rất nhiều "lời khuyên truyền miệng"
 #### Lời khuyên 2: "Luôn đặt `<script>` ngay trước thẻ đóng `</body>`"
 - **Đánh giá:** **ĐÚNG với trình duyệt cổ xưa, nhưng CHƯA TỐI ƯU bằng `<script defer>` đặt trong `<head>` ở trình duyệt hiện đại.**
 - **Phân tích so sánh:**
-  - Nếu đặt `<script src="app.js"></script>` ở cuối `<body>`: Trình duyệt không bị chặn parse HTML ở phần trên, nhưng **tới tận cuối file HTML** mới nhìn thấy script (hoặc Preload Scanner phải quét tới cuối mới phát hiện ra), khiến việc tải JS bị trễ.
+  - Nếu đặt `<script src="app.js"></script>` ở cuối `<body>`: Trình duyệt không bị chặn parse HTML ở phần trên, nhưng **tới tận cuối file HTML** mới nhìn thấy script *(đặc biệt bất lợi khi file HTML lớn hoặc được stream chậm từ SSR; nếu HTML rất nhỏ, Preload Scanner vẫn thấy nhanh nhưng `defer` ở `<head>` luôn nhất quán hơn)*.
   - Nếu đặt `<script src="app.js" defer></script>` trong `<head>`: Trình duyệt phát hiện và tải song song **ngay từ những byte đầu tiên** trong `<head>`, KHÔNG chặn HTML Parser, và chỉ thực thi sau khi DOM đã parse xong (trước `DOMContentLoaded`), đồng thời giữ đúng thứ tự các script ([MDN - `<script>`](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/script)).
 
 #### Lời khuyên 3: "Inline toàn bộ CSS và JS vào HTML để giảm số lượng HTTP Request"
@@ -43,7 +43,12 @@ Trong cộng đồng Frontend có rất nhiều "lời khuyên truyền miệng"
 
 #### Lời khuyên 4: "Cứ thêm `async` cho tất cả thẻ `<script>` là web sẽ nhanh"
 - **Đánh giá:** **NGUY HIỂM — Dễ gây lỗi logic và vẫn có thể chặn HTML Parser.**
-- **Bản chất:** Script gắn `async` tải song song, nhưng **ngay giây phút tải xong, nó lập tức ngắt ngang HTML Parser để chạy ngay** và **không đảm bảo thứ tự chạy** ([web.dev - Efficiently load third-party JavaScript](https://web.dev/articles/efficiently-load-third-party-javascript)). Nếu `app.js` phụ thuộc vào `vendor.js` mà cả hai đều gắn `async`, file nào nhỏ hơn tải xong trước sẽ chạy trước → lỗi `ReferenceError` ngẫu nhiên!
+- **Bản chất:** Script gắn `async` tải song song, nhưng **nếu HTML vẫn đang được parse lúc script tải xong**, nó lập tức ngắt ngang HTML Parser để chạy ngay và **không đảm bảo thứ tự chạy** ([web.dev - Efficiently load third-party JavaScript](https://web.dev/articles/efficiently-load-third-party-javascript)). Nếu `app.js` phụ thuộc vào `vendor.js` mà cả hai đều gắn `async`, file nào nhỏ hơn tải xong trước sẽ chạy trước → lỗi `ReferenceError` ngẫu nhiên!
+
+::: details Góc nhìn thực tế về "ngưỡng 14KB TCP slow-start" & Streaming CSS trong thẻ body
+- **Về ngưỡng ~14KB:** Con số này xuất phát từ cửa sổ khởi tạo mặc định `initcwnd = 10` (~14.6KB) trên kết nối TCP mới — và ngân sách ~14KB đó phải chứa cả **HTTP Response Headers**, không chỉ HTML + Critical CSS. Thực tế hiện đại, nhiều CDN lớn tăng `initcwnd`, kết nối tái sử dụng có cửa sổ rộng sẵn và HTTP/3 (QUIC) vận hành khác; hãy coi ~14KB là **ngưỡng định hướng giữ Critical CSS thật gọn**, không phải ranh giới cứng tuyệt đối.
+- **Về `<link rel="stylesheet">` trong `<body>`:** Dù đặt CSS chính ở `<head>` vẫn là chuẩn mực, các trình duyệt hiện đại cho phép framework (như React 19 Streaming SSR) đặt CSS riêng của một section dưới trang ngay trước section đó trong `<body>` mà không gây FOUC cho phần đầu trang.
+:::
 
 ### 3. Bảng tổng kết quyết định nhanh
 

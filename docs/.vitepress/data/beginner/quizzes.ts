@@ -110,7 +110,7 @@ export const BEGINNER_QUIZZES: QuizItem[] = [
       "Chỉ dùng Brotli mà bỏ qua Minification"
     ],
     "ans": 1,
-    "exp": "Brotli chỉ hoạt động trên HTTPS; mức 11 rất chậm nên chỉ dùng nén tĩnh lúc build, còn nén động dùng mức 4–5 để không làm tăng TTFB. Không nén lại ảnh/video đã nén sẵn."
+    "exp": "Brotli hoạt động trên ngữ cảnh bảo mật (HTTPS / localhost); mức 11 rất chậm nên chỉ dùng nén tĩnh lúc build, còn nén động dùng mức 4–5 để không làm tăng TTFB. Không nén lại ảnh/video đã nén sẵn."
   },
   {
     "id": "qz-09",
@@ -157,7 +157,7 @@ export const BEGINNER_QUIZZES: QuizItem[] = [
     "q": "Khác biệt chính giữa rel=\"preload\" và rel=\"prefetch\" là gì?",
     "opts": [
       "preload dùng cho ảnh, prefetch dùng cho JS",
-      "preload tải ưu tiên cao cho trang HIỆN TẠI; prefetch tải ưu tiên thấp cho trang TIẾP THEO",
+      "preload tải sớm bắt buộc (theo độ ưu tiên của thuộc tính as) cho trang HIỆN TẠI; prefetch tải dự đoán ở mức ưu tiên thấp cho trang TIẾP THEO",
       "prefetch nhanh hơn preload",
       "Cả hai hoàn toàn giống nhau"
     ],
@@ -214,7 +214,7 @@ export const BEGINNER_QUIZZES: QuizItem[] = [
       "200ms"
     ],
     "ans": 1,
-    "exp": "Bất kỳ tác vụ nào kéo dài trên 50ms trên Main Thread đều là Long Task; phần vượt quá 50ms được cộng trực tiếp vào Total Blocking Time (TBT)."
+    "exp": "Bất kỳ tác vụ nào kéo dài trên 50ms trên Main Thread đều là Long Task; phần vượt quá 50ms của các Long Task trong giai đoạn tải trang (từ FCP đến TTI) được cộng vào Total Blocking Time (TBT), còn Long Task lúc tương tác làm tăng INP."
   },
   {
     "id": "qz-17",
@@ -232,7 +232,7 @@ export const BEGINNER_QUIZZES: QuizItem[] = [
   {
     "id": "qz-18",
     "ch": "Chương 5",
-    "q": "Trong Network Tab, nếu một file app.js hiển thị Size là 300 kB / 300 kB (Transferred = Resource), điều đó chứng tỏ gì?",
+    "q": "Trong Network Tab, nếu một file app.js hiển thị Size là 301 kB / 300 kB (Transferred ≥ Resource), điều đó chứng tỏ gì?",
     "opts": [
       "File đã được nén Brotli tối đa",
       "File đang lấy từ Memory Cache",
@@ -240,7 +240,7 @@ export const BEGINNER_QUIZZES: QuizItem[] = [
       "File đã được Tree Shaking"
     ],
     "ans": 2,
-    "exp": "Khi chưa nén, dung lượng truyền qua mạng (Transferred) bằng dung lượng gốc (Resource). Nếu bật Gzip/Brotli, Transferred sẽ nhỏ hơn Resource khoảng 65–80%."
+    "exp": "Khi chưa nén, Transferred bao gồm cả HTTP response headers nên thường xấp xỉ hoặc hơi lớn hơn Resource (301 kB / 300 kB). Nếu bật Gzip/Brotli, Transferred sẽ nhỏ hơn Resource khoảng 65–80%."
   },
   {
     "id": "qz-19",

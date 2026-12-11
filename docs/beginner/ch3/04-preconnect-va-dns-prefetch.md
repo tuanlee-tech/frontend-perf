@@ -47,7 +47,7 @@ Theo [web.dev - Establish network connections early](https://web.dev/articles/pr
 | **Mức tiết kiệm thời gian** | Rất cao (100–500ms) | Nhẹ hơn (~20–120ms) |
 | **Chi phí CPU & băng thông** | Đáng kể (giữ socket & TLS handshake) | Rất nhỏ |
 | **Số lượng khuyến nghị** | Chỉ **2–4 origin tối quan trọng** dùng ngay | Có thể dùng cho nhiều third-party origin ít khẩn cấp hơn |
-| **Vai trò kết hợp** | Ưu tiên chính cho domain critical | Làm **fallback** bổ trợ cho trình duyệt cũ hoặc cho domain thứ yếu |
+| **Vai trò kết hợp** | Ưu tiên chính cho domain critical (đã đạt Baseline Widely Available trên mọi trình duyệt hiện đại) | Dành cho nhiều domain phụ ít khẩn cấp hơn (trước đây cũng từng dùng làm fallback cho trình duyệt rất cũ) |
 
 ### 5. Ví dụ minh họa cụ thể
 
@@ -68,7 +68,13 @@ Theo [web.dev - Establish network connections early](https://web.dev/articles/pr
   <link rel="dns-prefetch" href="https://www.google-analytics.com" />
 </head>
 ```
-*Lưu ý:* Không gộp `rel="preconnect dns-prefetch"` trong cùng 1 thẻ `<link>` vì một số trình duyệt cũ xử lý sai thuộc tính kép; hãy tách thành 2 thẻ `<link>` riêng như hướng dẫn của [web.dev](https://web.dev/articles/efficiently-load-third-party-javascript).
+*Lưu ý:* Không gộp `rel="preconnect dns-prefetch"` trong cùng 1 thẻ `<link>` vì một số trình duyệt cũ xử lý sai thuộc tính kép; nếu cần dùng cả hai hãy tách thành 2 thẻ `<link>` riêng như hướng dẫn của [web.dev](https://web.dev/articles/efficiently-load-third-party-javascript).
+
+::: details Góc nhìn thực tế: Socket Pool, HTTP/2 Coalescing & HTTP/3 (QUIC)
+- **Socket Pools & Credential Partitioning:** Chrome phân tách socket theo Origin, Protocol và chế độ Credentials/CORS. Thiếu `crossorigin` sẽ mở socket vào ngăn non-CORS, khiến lúc tải font (CORS) trình duyệt phải bắt tay mở kết nối mới từ đầu. Giới hạn tự đóng sau **10 giây** không dùng cũng là cơ chế bảo vệ tài nguyên của Chromium.
+- **HTTP/2 Connection Coalescing:** Nếu hai subdomain (VD: `static.example.com` và `img.example.com`) trỏ cùng IP và dùng chung chứng chỉ TLS (SAN/wildcard), trình duyệt có thể gộp chung 1 kết nối HTTP/2 — không cần `preconnect` dư thừa.
+- **HTTP/3 (QUIC):** Chạy trên UDP, gộp transport + TLS 1.3 handshake còn 1-RTT (hoặc 0-RTT khi quay lại); `preconnect` cũng hỗ trợ mở sớm kết nối QUIC khi máy chủ quảng bá qua header `Alt-Svc` hoặc bản ghi DNS `HTTPS`.
+:::
 
 ### 6. Bài tập thực hành
 Mở một trang web dùng Google Fonts hoặc ảnh từ CDN rời trong Chrome DevTools → **Network Tab** → click vào request đầu tiên tới domain đó → mở sub-tab **Timing** để đo thời gian của 3 mục **DNS Lookup**, **Initial connection**, và **SSL**. Thử thêm `<link rel="preconnect">` trong bản demo local của bạn và đo lại xem 3 thanh thời gian đó có biến mất (hoặc chuyển sang chạy song song sớm hơn) hay không.

@@ -40,7 +40,7 @@ export const BEGINNER_TUTOR_QA: TutorQAItem[] = [
     "id": "qa-06",
     "ch": "Chương 2",
     "q": "Nên dùng Gzip hay Brotli? Nếu bật Brotli thì trình duyệt cũ có bị lỗi không?",
-    "a": "Nên hỗ trợ <strong>cả hai</strong> (ưu tiên Brotli trên HTTPS, fallback về Gzip). Trình duyệt tự động khai báo thuật toán nó hỗ trợ qua request header <code>Accept-Encoding: gzip, deflate, br</code>. Web server (Nginx, Cloudflare, Vercel) sẽ kiểm tra header này: nếu có <code>br</code> thì trả bản nén Brotli, không thì trả bản Gzip — hoàn toàn an toàn với mọi trình duyệt."
+    "a": "Nên hỗ trợ <strong>cả hai</strong> (ưu tiên Brotli trên HTTPS / localhost, fallback về Gzip). Trình duyệt tự động khai báo thuật toán nó hỗ trợ qua request header <code>Accept-Encoding: gzip, deflate, br, zstd</code>. Web server (Nginx, Cloudflare, Vercel) sẽ kiểm tra header này để trả bản nén phù hợp — hoàn toàn an toàn với mọi trình duyệt."
   },
   {
     "id": "qa-07",
@@ -64,13 +64,13 @@ export const BEGINNER_TUTOR_QA: TutorQAItem[] = [
     "id": "qa-10",
     "ch": "Chương 4",
     "q": "Tại sao tôi đã gọi spinner.style.display = 'block' trước hàm tính toán nặng mà người dùng vẫn KHÔNG thấy spinner hiện lên?",
-    "a": "Vì thay đổi DOM trong JS chỉ mới cập nhật cây DOM trong bộ nhớ, trình duyệt <strong>chưa hề chạy bước Paint</strong>! Do nguyên tắc <em>Run-to-completion</em>, Main Thread lập tức chạy tiếp hàm nặng và chặn luôn bước Render. Để spinner kịp hiện lên trước, hãy đợi khung hình tiếp theo bằng <code>await new Promise(r => requestAnimationFrame(() => setTimeout(r, 0)))</code> rồi mới chạy (và chia nhỏ) tác vụ nặng."
+    "a": "Vì thay đổi DOM trong JS chỉ mới cập nhật cây DOM trong bộ nhớ, trình duyệt <strong>chưa hề chạy bước Paint</strong>! Do nguyên tắc <em>Run-to-completion</em>, Main Thread lập tức chạy tiếp hàm nặng và chặn luôn bước Render. Để spinner kịp hiện lên trước, hãy đợi khung hình tiếp theo bằng <code>await new Promise(r => requestAnimationFrame(() => setTimeout(r, 0)))</code> rồi mới chạy (và chia nhỏ) tác vụ nặng (lưu ý <code>rAF</code> sẽ tạm dừng nếu user chuyển sang tab nền)."
   },
   {
     "id": "qa-11",
     "ch": "Chương 4",
     "q": "Tại sao chia nhỏ Long Task bằng vòng lặp await yieldToMain() trên TỪNG phần tử lại làm tổng thời gian chạy chậm đi rất nhiều?",
-    "a": "Vì mỗi lần <code>await scheduler.yield()</code> hoặc <code>setTimeout</code> đều tốn một khoản chi phí chuyển ngữ cảnh (scheduling overhead). Nếu bạn có 10.000 phần tử mà yield 10.000 lần, tổng overhead có thể lên tới vài giây! Giải pháp chuẩn của web.dev là <strong>Deadline-based Batching</strong>: đo bằng <code>performance.now()</code> và chỉ gọi <code>await yieldToMain()</code> khi đã chạy liên tục quá <strong>40–50ms</strong>."
+    "a": "Vì mỗi lần <code>await scheduler.yield()</code> hoặc <code>setTimeout</code> đều tốn một khoản chi phí chuyển ngữ cảnh (scheduling overhead). Nếu bạn có 10.000 phần tử mà yield 10.000 lần, tổng overhead có thể lên tới vài giây! Giải pháp chuẩn của web.dev là <strong>Deadline-based Batching</strong>: đo bằng <code>performance.now()</code> và chỉ gọi <code>await yieldToMain()</code> khi đã chạy liên tục quá <strong>35–40ms</strong> (để giữ khoảng đệm an toàn dưới ngưỡng 50ms của Long Task)."
   },
   {
     "id": "qa-12",

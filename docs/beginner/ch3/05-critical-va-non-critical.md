@@ -27,7 +27,7 @@ Toàn bộ Chương 3 quy về một nghệ thuật tối thượng: **Phân lo�
 - **Critical Resources:** Những tài nguyên bắt buộc phải có để vẽ trọn vẹn vùng **Above-the-fold** (Header, Hero banner, tiêu đề chính, bố cục khung).
 - **Non-Critical Resources:** Những tài nguyên phục vụ vùng Below-the-fold, tương tác về sau (Modal, Footer, Comment, Analytics, Chat widget).
 - **Critical CSS:** Kỹ thuật trích xuất riêng phần CSS dùng cho vùng Above-the-fold để inline trực tiếp vào `<style>` trong `<head>`, còn toàn bộ file CSS đầy đủ được tải bất đồng bộ mà không chặn render ([web.dev - Extract critical CSS](https://web.dev/articles/extract-critical-css)).
-- **TCP Slow-Start (~14KB):** Khi một kết nối TCP mới được mở, máy chủ không gửi ồ ạt toàn bộ dữ liệu ngay mà chỉ gửi khoảng 10 gói tin đầu tiên (~**14KB** đã nén) trong vòng khứ hồi (round-trip) đầu tiên để thăm dò nghẽn mạng ([web.dev - Extract critical CSS](https://web.dev/articles/extract-critical-css)). Nếu HTML + Critical CSS nằm gọn trong ~14KB nén, trình duyệt có thể vẽ trang ngay chỉ sau **1 round-trip**!
+- **TCP Slow-Start (~14KB):** Khi một kết nối TCP mới được mở, máy chủ không gửi ồ ạt toàn bộ dữ liệu ngay mà chỉ gửi khoảng 10 gói tin đầu tiên (~**14KB** đã nén) trong vòng khứ hồi dữ liệu đầu tiên để thăm dò nghẽn mạng ([web.dev - Extract critical CSS](https://web.dev/articles/extract-critical-css)). Nếu toàn bộ phản hồi ban đầu (gồm **HTTP Response Headers + HTML + Critical CSS đã nén**) nằm gọn trong ~14KB, dữ liệu có thể về tới trình duyệt chỉ trong **1 round-trip truyền tải đầu tiên** (sau khi đã hoàn tất bắt tay kết nối)!
 
 ### 3. Ma trận phân loại & Chiến lược xử lý tài nguyên
 
@@ -59,13 +59,21 @@ Toàn bộ Chương 3 quy về một nghệ thuật tối thượng: **Phân lo�
   <noscript><link rel="stylesheet" href="/assets/full-styles.css" /></noscript>
 </head>
 ```
+
+> **Lưu ý bảo mật (CSP) & Priority:** Thuộc tính inline `onload="..."` có thể bị **Content Security Policy (CSP)** nghiêm ngặt chặn nếu không cho phép `'unsafe-inline'`. Ngoài ra, `rel="preload" as="style"` tải file CSS đầy đủ ở mức ưu tiên **`Highest`** (có thể tranh băng thông với ảnh LCP), trong khi mẹo `<link rel="stylesheet" href="..." media="print" onload="this.media='all'">` tải ở mức **`Lowest`** nên ít gây nghẽn đường găng hơn.
+
 ::: info Nguồn tham khảo
-Theo [web.dev - Extract critical CSS](https://web.dev/articles/extract-critical-css), trong dự án lớn không nên trích xuất Critical CSS bằng tay mà dùng các công cụ tự động trong bước build như **`critical`** (npm module), **`criticalCSS`**, hoặc **`Penthouse`** (chạy Puppeteer phân tích DOM theo nhiều kích thước viewport như 300×500 và 1280×720).
+Theo [web.dev - Extract critical CSS](https://web.dev/articles/extract-critical-css), trong dự án lớn không nên trích xuất Critical CSS bằng tay mà dùng các công cụ tự động trong bước build như **`Beasties`** (hậu duệ được bảo trì chính thức của `Critters`), **`critical`** (npm module), **`criticalCSS`**, hoặc **`Penthouse`** (chạy Puppeteer phân tích DOM theo nhiều kích thước viewport như 300×500 và 1280×720).
 :::
 
 ### 5. Những lỗi thường gặp và Best Practices
 - **Cảnh báo quan trọng từ web.dev:** Critical CSS là kỹ thuật **nâng cao** — dễ phát sinh lỗi vỡ giao diện nhẹ khi chuyển trạng thái hoặc tăng độ phức tạp build pipeline. Hầu hết các website có thể đạt chuẩn Core Web Vitals tốt chỉ bằng việc giữ CSS gọn nhẹ (Tailwind CSS purge, CSS Modules, không nhúng thư viện CSS thừa) mà **chưa cần** trích xuất Critical CSS phức tạp ([web.dev - Extract critical CSS](https://web.dev/articles/extract-critical-css)).
 - **Best Practice:** Chỉ áp dụng Critical CSS khi file CSS của bạn lớn (ví dụ >50–100KB chưa thể cắt nhỏ hơn nữa) và FCP/LCP đang bị chặn rõ rệt bởi CSS trên mạng di động.
+
+::: details Góc nhìn thực tế: Giới hạn 14KB hiện đại & Đánh đổi Cache
+- **Thực tế hiện đại về `initcwnd` & HTTP/3:** Con số ~14KB bắt nguồn từ RFC 6928 (2013). Ngày nay nhiều CDN lớn (Cloudflare, Fastly, Google) đã tăng cửa sổ khởi tạo `initcwnd` lên cao hơn (~16–32KB+) hoặc dùng kiểm soát nghẽn BBR; kết nối tái sử dụng đã mở sẵn cửa sổ rộng, và **HTTP/3 (QUIC)** chạy trên UDP.
+- **Đánh đổi Caching:** Inline Critical CSS vào HTML đồng nghĩa đoạn CSS đó **không được cache riêng** — mỗi lần người dùng chuyển trang hoặc tải lại đều phải tải lại phần CSS inline trong từng response HTML. Với site nhiều trang mà CSS đã gọn (< 20–30KB Brotli), file `.css` rời được cache lâu dài thường hiệu quả hơn về tổng thể.
+:::
 
 ### 6. Bài tập tổng hợp Chương 3
 Thiết kế một trang Landing Page mẫu gồm:

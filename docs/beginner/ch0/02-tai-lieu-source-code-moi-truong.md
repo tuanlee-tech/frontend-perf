@@ -24,13 +24,13 @@ readingTime: "3 phút"
 :::
 
 ### 2. Các khái niệm và thuật ngữ quan trọng
-- **Clean Profiling Environment:** Môi trường trình duyệt không có tiện ích mở rộng (extensions) — vì AdBlock, React DevTools, Grammarly... đều tiêm thêm script vào trang và làm sai lệch số liệu Main Thread & Network.
+- **Clean Profiling Environment:** Môi trường trình duyệt không có tiện ích mở rộng (extensions) — vì AdBlock, React DevTools, Grammarly... đều tiêm thêm script vào trang và làm sai lệch số liệu Main Thread & Network. (Lưu ý: nếu mở Incognito, đảm bảo không có extension nào bật *Allow in Incognito*; sạch nhất là dùng **Guest Profile**).
 - **Development Build vs. Production Build:** Bản dev chứa HMR (Hot Module Replacement), source map đầy đủ, mã chưa minify, cảnh báo runtime — dung lượng có thể lớn gấp 5–10 lần bản production.
-- **Throttling:** Giả lập mạng chậm (Slow 4G, 3G) và CPU yếu (4x/6x slowdown) trong DevTools.
+- **Throttling:** Giả lập mạng chậm (Slow 4G, 3G) và CPU yếu (4x/6x slowdown hoặc chế độ hiệu chuẩn Low/Mid-tier mobile) trong DevTools.
 
 ### 3. Giải thích kiến thức từ cơ bản đến chuyên sâu
 ::: info Nguồn tham khảo
-Hướng dẫn chính thức của [Chrome DevTools - Analyze runtime performance](https://developer.chrome.com/docs/devtools/performance) nhấn mạnh luôn mở Google Chrome ở **Incognito Mode** khi profile hiệu suất để tránh nhiễu từ extension, đồng thời bật **CPU 4x slowdown** để mô phỏng thiết bị di động.
+Hướng dẫn chính thức của [Chrome DevTools - Analyze runtime performance](https://developer.chrome.com/docs/devtools/performance) nhấn mạnh luôn mở Google Chrome ở **Incognito Mode** (hoặc **Guest Profile**) khi profile hiệu suất để tránh nhiễu từ extension, đồng thời bật **CPU 4x slowdown** để mô phỏng thiết bị di động.
 :::
 
 ::: info Phân tích & Tổng hợp chuyên sâu
@@ -41,6 +41,11 @@ Quy tắc vàng khi đo dự án local:
 npm run build
 npm run preview   # hoặc npx serve dist -s
 ```
+:::
+
+::: details Góc nhìn thực tế khi đo trên localhost
+- **Nén HTTP:** `vite preview` mặc định **không** bật nén Gzip/Brotli (còn `npx serve` chỉ bật Gzip qua HTTP/1.1), nên Transfer Size đo local thường lớn hơn khi deploy lên CDN/Nginx có Brotli/Zstd.
+- **Hiệu chuẩn CPU (Calibrated Throttling):** Trên laptop đời mới (Apple M3/M4), mức cố định `4x slowdown` vẫn nhanh hơn điện thoại tầm trung. Chrome DevTools mới hỗ trợ **CPU Throttling Calibration** (*Mid-tier mobile* / *Low-tier mobile*) tự đo sức mạnh máy tính của bạn để giả lập sát thiết bị thực tế hơn.
 :::
 
 ### 4. Thiết lập dự án thực hành mẫu xuyên suốt khóa học
@@ -77,4 +82,4 @@ Khởi tạo dự án `perf-lab`, chạy `npm run build && npm run preview`, m�
 
 ### 8. Tài liệu tham khảo
 - [Analyze runtime performance | Chrome DevTools](https://developer.chrome.com/docs/devtools/performance)
-- [Why Vite - Why Bundle for Production | Vite](https://v5.vite.dev/guide/why)
+- [Why Vite - Why Bundle for Production | Vite](https://vite.dev/guide/why)

@@ -34,13 +34,17 @@ Theo [web.dev - Understand the critical path](https://web.dev/learn/performance/
 Tuy nhiên, **không phải mọi file CSS đều phải chặn render!** Nếu một stylesheet có thuộc tính `media` không khớp với thiết bị hiện tại (ví dụ `media="print"` khi người dùng đang xem trên màn hình, hoặc `media="(min-width: 1200px)"` khi đang xem trên điện thoại rộng 375px), trình duyệt **vẫn tải file CSS đó ở mức ưu tiên thấp**, nhưng **KHÔNG chặn việc render trang**.
 :::
 
-Ngoài ra, Chrome 105+ giới thiệu thuộc tính chuẩn HTML `blocking="render"` cho phép lập trình viên chủ động đánh dấu một `<link>`, `<script>` hoặc `<style>` là render-blocking trong những trường hợp đặc biệt cần ngăn giao diện hiển thị trước khi tài nguyên đó sẵn sàng ([web.dev - Understand the critical path](https://web.dev/learn/performance/understanding-the-critical-path)).
+Ngoài ra, chuẩn HTML giới thiệu thuộc tính `blocking="render"` (hiện hỗ trợ trên **Chromium 105+ và Safari 18.2+, chưa hỗ trợ Firefox**) cho phép lập trình viên chủ động đánh dấu một `<script async blocking="render">`, `<link rel="expect" blocking="render">` hoặc `<link>`/`<style>` chèn động là render-blocking trong các tình huống đặc biệt như chống nhấp nháy A/B testing hoặc View Transitions ([web.dev - Understand the critical path](https://web.dev/learn/performance/understanding-the-critical-path)).
 
 ### 4. Phân tích bản chất & Cơ chế hoạt động
 ::: info Phân tích & Tổng hợp chuyên sâu
 Tại sao CSS chặn **Render** nhưng **KHÔNG chặn HTML Parser** (trừ khi đằng sau nó có một thẻ `<script>` đồng bộ)?
 - Khi gặp `<link rel="stylesheet" href="app.css">`, trình duyệt gửi request tải `app.css`, đồng thời **vẫn tiếp tục parse các thẻ HTML phía dưới** để xây DOM.
 - Nhưng ngay cả khi DOM đã xây xong, giai đoạn **Render Tree** vẫn phải dừng lại chờ `app.css` tải xong và dựng xong CSSOM. Nếu cố vẽ trước khi có CSSOM, người dùng sẽ bị FOUC và trình duyệt sẽ tốn công Layout/Paint lại lần thứ 2 ngay sau đó.
+:::
+
+::: details Góc nhìn thực tế: Đặt stylesheet (link) bên trong thẻ body
+Hành vi chặn vẽ toàn trang ở trên áp dụng cho stylesheet trong `<head>`. Khi đặt `<link rel="stylesheet">` bên trong `<body>`, các trình duyệt hiện đại cho phép **vẽ sớm phần nội dung phía trên** thẻ đó, và chỉ tạm chặn render/parse phần **phía dưới** (`in_body_parser_blocking`) để tránh FOUC cục bộ — đây là nền tảng cho kỹ thuật Streaming CSS trong React 19 / SSR hiện đại.
 :::
 
 ### 5. Ví dụ minh họa cụ thể
@@ -72,7 +76,7 @@ Tại sao CSS chặn **Render** nhưng **KHÔNG chặn HTML Parser** (trừ khi 
 - Tách CSS chuyên biệt (print styles, desktop-only styles, theme phụ) ra file riêng kèm thuộc tính `media`, hoặc tải bất đồng bộ cho CSS không thuộc màn hình đầu tiên (chi tiết ở Bài 3.5).
 
 ### 7. Những lỗi thường gặp và Best Practices
-- **Lỗi 1:** Dùng `@import url("other.css");` bên trong file CSS. Điều này tạo ra chuỗi tải nối tiếp (CSS cha tải xong → mới phát hiện CSS con → mới bắt đầu tải CSS con), kéo dài thời gian Render-Blocking gấp đôi.
+- **Lỗi 1:** Dùng `@import url("other.css");` bên trong file CSS. Điều này tạo ra chuỗi tải nối tiếp (CSS cha tải xong → mới phát hiện CSS con → mới bắt đầu tải CSS con), kéo dài đáng kể thời gian Render-Blocking (thêm ít nhất 1 vòng khứ hồi RTT cho mỗi tầng `@import`).
 - **Lỗi 2:** Nhúng nguyên bộ CSS của trang Admin hoặc trang Checkout vào file `global.css` tải ở Trang chủ.
 - **Best Practice:** Tránh tuyệt đối `@import` trong CSS; luôn dùng `<link rel="stylesheet">` trực tiếp trong HTML và tách CSS theo trang/component.
 

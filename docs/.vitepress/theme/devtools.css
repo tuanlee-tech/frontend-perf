@@ -261,10 +261,11 @@ html:not(.dark) .dt-savings-pill {
 }
 
 .dt-lane-finish {
-  padding: 2px 9px;
-  border-radius: 999px;
+  padding: 3px 10px;
+  border-radius: 8px;
   font-size: 0.73rem;
   font-weight: 700;
+  line-height: 1.35;
   font-family: var(--vp-font-family-mono);
   background: #232d3f;
   color: #cbd5e1;
@@ -329,6 +330,22 @@ html:not(.dark) .dt-savings-pill {
   color: #94a3b8;
   font-weight: 700;
   font-size: 0.72rem;
+}
+
+.dt-net-marker-rail {
+  background: #131823;
+  min-height: 26px;
+}
+.col-span-meta {
+  grid-column: 1 / 8;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: #94a3b8;
+}
+.dt-marker-rail-canvas {
+  position: relative;
+  height: 24px;
+  overflow: hidden;
 }
 
 .col-wf {
@@ -553,6 +570,24 @@ html:not(.dark) .dt-savings-pill {
   background: #19202e;
   border-bottom: 1px solid #263042;
 }
+.dt-marker-rail {
+  display: grid;
+  grid-template-columns: 120px 1fr;
+  background: #131823;
+  border-bottom: 1px solid #263042;
+  min-height: 26px;
+}
+.dt-rail-badge {
+  position: absolute;
+  top: 4px;
+  padding: 1px 6px;
+  border-radius: 4px;
+  font-size: 0.64rem;
+  font-weight: 700;
+  color: #fff;
+  white-space: nowrap;
+  z-index: 4;
+}
 .dt-ruler-ticks {
   display: flex;
   justify-content: space-between;
@@ -595,8 +630,7 @@ html:not(.dark) .dt-savings-pill {
 
 .dt-perf-block {
   position: absolute;
-  top: 6px;
-  bottom: 6px;
+  height: 26px;
   border-radius: 4px;
   padding: 0 6px;
   display: flex;

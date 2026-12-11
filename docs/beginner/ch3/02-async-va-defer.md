@@ -34,16 +34,22 @@ readingTime: "5 phút"
 
 | Chế độ | Tải song song với HTML? | Có chặn HTML Parser khi chạy không? | Đảm bảo thứ tự chạy? | Thời điểm thực thi | Ứng dụng chuẩn |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `<script src="...">` | Không | **Có** (chặn cả lúc tải lẫn lúc chạy) | Có | Ngay khi gặp thẻ | Hạn chế tối đa (chỉ dùng cho trường hợp cực hiếm cần chặn có chủ đích) |
+| `<script src="...">` | Không *(Parser chính dừng lại; chỉ Preload Scanner vẫn quét tải trước các tài nguyên phía sau)* | **Có** (chặn cả lúc tải lẫn lúc chạy) | Có | Ngay khi gặp thẻ | Hạn chế tối đa (chỉ dùng cho trường hợp cực hiếm cần chặn có chủ đích) |
 | `<script async src="...">` | **Có** | **Có** (ngắt parser ngay khi tải xong) | **Không** (ai xong trước chạy trước) | Ngay khi tải xong (có thể trước hoặc sau `DOMContentLoaded`) | Script độc lập 100%, không cần DOM, không phụ thuộc script khác (Google Analytics, Ads pixel) |
 | `<script defer src="...">` | **Có** | **Không** | **Có** (theo đúng thứ tự trong HTML) | Sau khi parse xong HTML, ngay trước `DOMContentLoaded` | **Mặc định tốt nhất** cho script ứng dụng cần DOM hoặc phụ thuộc nhau |
 | `<script type="module" src="...">` | **Có** | **Không** (mặc định như `defer`) | **Có** | Sau khi parse xong HTML, ngay trước `DOMContentLoaded` | Ứng dụng JS hiện đại dùng ES Modules (Vite mặc định xuất ra dạng này) |
 
 ### 4. Phân tích bản chất & Lưu ý tinh tế
 ::: info Phân tích & Tổng hợp chuyên sâu
-1. `async` và `defer` **chỉ có tác dụng với external script** (có thuộc tính `src`) — chúng bị bỏ qua đối với inline `<script>...</script>` (trừ `<script type="module">` inline vẫn có hành vi defer).
+1. `async` và `defer` **chỉ có tác dụng với external script** (có thuộc tính `src`) — chúng bị bỏ qua đối với inline `<script>...</script>` (trừ inline `<script type="module">` mặc định có hành vi `defer` và vẫn hỗ trợ gắn thêm `async` nếu có `import` file ngoài).
 2. **`async` vẫn có thể gây hại cho LCP:** Vì `async` script tải với độ ưu tiên thấp hơn một chút nhưng lại ngắt ngang HTML Parser ngay khi tải xong, nếu file `async` lớn tải về đúng lúc trình duyệt đang parse HTML hoặc đang cần Main Thread cho việc vẽ khung hình đầu tiên, nó vẫn làm chậm quá trình hiển thị ([web.dev - Efficiently load third-party JavaScript](https://web.dev/articles/efficiently-load-third-party-javascript)).
 3. **Kết hợp với Fetch Priority:** Nếu bạn có một script `async` thực sự quan trọng (cần tải nhanh nhưng không cần chặn parser), bạn có thể thêm `fetchpriority="high"` thay vì hack bằng `preload` ([web.dev - Fetch Priority API](https://web.dev/articles/fetch-priority)).
+:::
+
+::: details Góc nhìn thực tế: Script tạo động, độ ưu tiên mạng & Top-Level await
+- **Script tạo động bằng JS:** Thẻ tạo qua `document.createElement('script')` mặc định có `async = true` (chạy bất chấp thứ tự), trừ khi bạn gán tường minh `script.async = false`.
+- **Độ ưu tiên & TBT:** Trên Chrome, cả `<script async>` và `<script defer>` đều được hạ độ ưu tiên mạng xuống `Low` so với sync `<script>` ở `<head>` (`High`). Ngoài ra, `defer` không chặn HTML Parser nhưng **vẫn trì hoãn `DOMContentLoaded`** và vẫn thực thi trên Main Thread (góp vào TBT nếu script nặng).
+- **ES Module (`type="module"`):** Luôn fetch qua **CORS** (server khác domain cần header `Access-Control-Allow-Origin`) và nếu dùng **Top-Level `await`** có thể làm trễ dây chuyền các module phụ thuộc phía sau.
 :::
 
 ### 5. Ví dụ minh họa cụ thể

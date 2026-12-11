@@ -22,7 +22,7 @@ Tài liệu chuẩn hóa cấu trúc tổng quan, mục tiêu đầu ra, nền t
 
 ## 2. Tại sao tối ưu hiệu suất Frontend lại quan trọng?
 
-Hiệu suất web (Web Performance) không chỉ là bài toán kỹ thuật mà tác động trực tiếp đến trải nghiệm người dùng và hiệu quả kinh doanh. Theo tổng hợp dữ liệu từ [web.dev - Reduce JavaScript payloads with code splitting](https://web.dev/articles/reduce-javascript-payloads-with-code-splitting), hơn 50% người dùng rời bỏ trang web nếu thời gian tải vượt quá 3 giây. Các nghiên cứu thực tế trên [web.dev Case Studies](https://web.dev/case-studies) cũng chỉ ra tác động rõ rệt của việc cải thiện Core Web Vitals lên tỷ lệ chuyển đổi (ví dụ: T-Mobile cải thiện 60% tỷ lệ truy cập thành đơn hàng và giảm 20% sự cố trang khi tối ưu dựa trên dữ liệu Web Vitals thực tế).
+Hiệu suất web (Web Performance) không chỉ là bài toán kỹ thuật mà tác động trực tiếp đến trải nghiệm người dùng và hiệu quả kinh doanh. Theo tổng hợp dữ liệu từ [web.dev - Reduce JavaScript payloads with code splitting](https://web.dev/articles/reduce-javascript-payloads-with-code-splitting), hơn 50% lượt truy cập trên thiết bị di động rời bỏ trang web nếu thời gian tải vượt quá 3 giây. Các nghiên cứu thực tế trên [web.dev Case Studies](https://web.dev/case-studies) cũng chỉ ra tác động rõ rệt của việc cải thiện Core Web Vitals lên tỷ lệ chuyển đổi (ví dụ: T-Mobile cải thiện 60% tỷ lệ truy cập thành đơn hàng và giảm 20% sự cố trang khi tối ưu dựa trên dữ liệu Web Vitals thực tế).
 
 <CwvMeter />
 
@@ -35,7 +35,7 @@ Hiệu suất web (Web Performance) không chỉ là bài toán kỹ thuật mà
 | **CLS** | Cumulative Layout Shift | Độ ổn định bố cục (tránh giật/nhảy layout) | ≤ 0.1 | > 0.25 | Chương 1, Chương 3, Chương 5 |
 
 ::: tip Ghi chú cập nhật
-Từ năm 2024, **INP** chính thức thay thế FID trở thành Core Web Vital ổn định ([web.dev - Web Vitals](https://web.dev/articles/vitals)), và cả LCP lẫn INP đã đạt trạng thái Baseline Newly Available trên tất cả các trình duyệt lớn ([web.dev - LCP and INP are now Baseline Newly available](https://web.dev/blog/lcp-and-inp-are-now-baseline-newly-available)).
+Từ năm 2024, **INP** chính thức thay thế FID trở thành Core Web Vital ổn định ([web.dev - Web Vitals](https://web.dev/articles/vitals)), và cả LCP lẫn INP đã đạt trạng thái Baseline Newly Available trên tất cả các trình duyệt lớn ([web.dev - LCP and INP are now Baseline Newly available](https://web.dev/blog/lcp-and-inp-are-now-baseline-newly-available)). Lưu ý rằng API đo **CLS** (`LayoutShift`) hiện vẫn chủ yếu hỗ trợ trên các trình duyệt nhân Chromium (chưa đạt Baseline), và dữ liệu **CrUX** của Google chỉ tổng hợp từ người dùng Chrome dù bạn đã có thể thu thập LCP/INP đa trình duyệt qua RUM.
 :::
 
 ---
@@ -55,7 +55,7 @@ Sau khi hoàn thành trọn vẹn bộ bài giảng, bài tập từng chương 
 1. **Giải thích chính xác cơ chế hiển thị của trình duyệt:** Trình bày rõ luồng Critical Rendering Path (DOM → CSSOM → Render Tree → Layout → Paint → Composite) và phân biệt bản chất Render-Blocking vs. Parser-Blocking cũng như vai trò của Preload Scanner.
 2. **Cắt giảm hiệu quả dung lượng tài nguyên gửi qua mạng:** Thiết kế và cấu hình Code Splitting (theo route/component/interaction), kích hoạt Tree Shaking đúng chuẩn ESM (`sideEffects`), áp dụng Minification và Text Compression (Gzip/Brotli).
 3. **Kiểm soát thứ tự và ưu tiên tải tài nguyên:** Sử dụng đúng ngữ cảnh cho `loading="lazy"`, `async`/`defer`, `preload`/`prefetch`, `preconnect`/`dns-prefetch`, `fetchpriority`, và tách biệt Critical vs. Non-Critical Resources mà không gây phản tác dụng lên LCP/CLS.
-4. **Chẩn đoán và giải phóng Main Thread khi runtime:** Hiểu sâu Event Loop (Call Stack, Task Queue, Microtask Queue, Rendering Pipeline), phát hiện Long Task (> 50ms), và chia nhỏ tác vụ bằng `scheduler.yield()`, `setTimeout`, debounce/throttle hoặc Web Workers.
+4. **Chẩn đoán và giải phóng Main Thread khi runtime:** Hiểu sâu Event Loop (Call Stack, Task Queue, Microtask Queue, Rendering Pipeline), phát hiện Long Task (> 50ms), chia nhỏ tác vụ bằng `scheduler.yield()` / `setTimeout`, giảm tần suất gọi hàm bằng `debounce`/`throttle`, hoặc đẩy tính toán nặng sang Web Workers.
 5. **Làm chủ bộ công cụ đo lường hiệu suất chuyên nghiệp:** Tự tin đọc Waterfall trong Chrome DevTools Network Tab, phân tích điểm số & chẩn đoán bằng Lighthouse, dò mã thừa bằng Coverage Tab, và đọc Flame Chart / Main Thread / Layout Shift trong Performance Tab để xây dựng quy trình tối ưu định lượng (`Measure → Diagnose → Optimize → Verify`).
 
 ---

@@ -91,7 +91,7 @@ Bạn nhận bàn giao file `index.html` của một trang Landing Page đang c�
 
 #### Đề bài
 Một dự án Vite/React hiện có bundle ban đầu `index.js` nặng **680KB (chưa nén)** vì:
-- Import trực tiếp `import { format } from 'moment'` chỉ để định dạng ngày `DD/MM/YYYY`.
+- Import trực tiếp `import moment from 'moment'` (`moment(date).format('DD/MM/YYYY')`) chỉ để định dạng ngày `DD/MM/YYYY`.
 - Import tĩnh `import ChartModal from './ChartModal'` (sử dụng thư viện `chart.js` nặng 220KB) ở đầu file dù chỉ 5% người dùng bấm nút "Xem biểu đồ".
 - File `src/helpers/index.js` export 40 hàm tiện ích bằng `export default { ... }` và `package.json` chưa khai báo `"sideEffects"`.
 - Nginx hiện chỉ bật `gzip` mức 1 và chưa nén tĩnh Brotli.
@@ -160,14 +160,14 @@ applyBtn.addEventListener('click', () => {
 ```
 
 **Yêu cầu:** Viết lại hàm trên theo 2 phương án tối ưu:
-- **Phương án A:** Giữ trên Main Thread nhưng cập nhật được dòng trạng thái ngay lập tức và chia nhỏ Long Task theo ngưỡng 50ms bằng `scheduler.yield()` (kèm fallback).
+- **Phương án A:** Giữ trên Main Thread nhưng cập nhật được dòng trạng thái ngay lập tức và chia nhỏ Long Task theo ngưỡng an toàn ~40ms (dưới 50ms) bằng `scheduler.yield()` (kèm fallback).
 - **Phương án B:** Đẩy toàn bộ tính toán sang Web Worker.
 
 ::: details Xem Đáp án chuẩn — Phương án A & B
 ```javascript [Phương án A: nextPaint + Deadline Yielding]
 function yieldToMain() {
-  if ('scheduler' in window && 'yield' in window.scheduler) {
-    return window.scheduler.yield();
+  if ('scheduler' in globalThis && 'yield' in globalThis.scheduler) {
+    return globalThis.scheduler.yield();
   }
   return new Promise(resolve => setTimeout(resolve, 0));
 }
@@ -182,7 +182,7 @@ applyBtn.addEventListener('click', async () => {
   await nextPaint(); // Cho phép trình duyệt kịp Paint trạng thái trước khi chạy vòng lặp!
 
   const results = [];
-  const DEADLINE = 50;
+  const DEADLINE = 40; // Ngưỡng an toàn dưới 50ms của Long Task
   let lastYield = performance.now();
 
   for (let i = 0; i < items.length; i++) {
@@ -258,7 +258,7 @@ Phiên bản **ShopFast v1.0 ("Trước tối ưu")** cố tình chứa đủ **
    - Ô tìm kiếm lọc trực tiếp trên mảng **20.000 sản phẩm** ở mỗi sự kiện `input` không debounce, kèm vòng lặp tính điểm gợi ý nặng gây **Long Task** và đơ bàn phím (**INP kém**).
 
 ### 2. Yêu cầu đầu ra & Tiêu chí nghiệm thu (KPI Targets)
-Khi đo kiểm trong **Chrome Incognito (Mobile, CPU 4x slowdown, Slow 4G)**:
+Khi đo kiểm trong **Chrome Incognito (Mobile trên Lighthouse Tab; và bật `CPU 4x slowdown` / `Calibrated Mid-tier mobile` + `Slow 4G` khi đo Network/Performance Tab)**:
 
 | Hạng mục đo lường | Mục tiêu bắt buộc (KPI v2.0) | Công cụ kiểm chứng |
 | :--- | :--- | :--- |
@@ -275,7 +275,7 @@ Khi đo kiểm trong **Chrome Incognito (Mobile, CPU 4x slowdown, Slow 4G)**:
 - **Giai đoạn 2 — Dọn sạch Critical Rendering Path (Chương 1):** Tách `media="print"`, chuyển `<script>` sang `defer`/`async`, đưa ảnh Hero ra thẻ `<img src>` tường minh kèm `width`, `height`, `fetchpriority="high"`.
 - **Giai đoạn 3 — Tối ưu dung lượng Payload (Chương 2):** Áp dụng Code Splitting (dynamic `import()`) cho tính năng phụ, sửa Tree Shaking (Named Exports + `sideEffects`), bật Minify và nén Gzip/Brotli.
 - **Giai đoạn 4 — Điều phối tải Resource (Chương 3):** Gắn `loading="lazy"` + `width`/`height` cho ảnh sản phẩm below-the-fold, giữ chỗ `#promo-slot` chống CLS, dùng `preconnect` + `crossorigin` cho Fonts.
-- **Giai đoạn 5 — Giải phóng Main Thread & Nghiệm thu (Chương 4 & 5):** Áp dụng Debounce + `scheduler.yield()` (ngưỡng 50ms) cho tính năng tìm kiếm 20.000 sản phẩm; đo lại toàn bộ 4 công cụ DevTools trên bản v2.0 và lập báo cáo so sánh.
+- **Giai đoạn 5 — Giải phóng Main Thread & Nghiệm thu (Chương 4 & 5):** Áp dụng Debounce + `scheduler.yield()` (ngưỡng an toàn 40ms) cho tính năng tìm kiếm 20.000 sản phẩm; đo lại toàn bộ 4 công cụ DevTools trên bản v2.0 và lập báo cáo so sánh.
 
 ::: details Mẫu Báo cáo Nghiệm thu (Performance Audit Report Template)
 ```markdown

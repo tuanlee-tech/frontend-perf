@@ -42,9 +42,9 @@ Theo [webpack - Tree Shaking](https://webpack.js.org/guides/tree-shaking/), đ�
 
 ### 4. Phân tích bản chất & Cơ chế hoạt động
 ::: info Phân tích & Tổng hợp chuyên sâu
-Quá trình Tree Shaking diễn ra qua 2 giai đoạn phối hợp giữa **Bundler** và **Minifier**:
-- **Giai đoạn 1 — Mark (Đánh dấu bởi Bundler như Rollup/Webpack):** Bundler đọc cây AST của tất cả file ESM, truy vết từ `entry point` xem những biến/hàm `export` nào thực sự được `import` và sử dụng. Những hàm không dùng sẽ không được re-export ra ngoài (trở thành biến cục bộ không có ai gọi).
-- **Giai đoạn 2 — Sweep (Quét xóa bởi Minifier như Terser/esbuild):** Khi nén code ở production build, minifier phát hiện các hàm/biến cục bộ không được tham chiếu tới và không có side-effect → xóa sạch khỏi file output!
+Cơ chế thực tế khác nhau tùy bundler bạn đang dùng:
+- **Webpack (mô hình 2 pha Mark → Sweep):** Ở pha *Mark*, bundler đọc cây AST các file ESM để đánh dấu những export không được dùng; sau đó ở pha *Sweep* (production build), minifier như Terser mới quét xóa các biến/hàm cục bộ không được tham chiếu tới.
+- **Rollup / Rolldown (Vite):** Thực hiện **scope-hoisting & live-code inclusion ngay trên AST** trong bước đóng gói — các hàm không dùng thậm chí **không được xuất ra file** ngay cả khi tắt minifier; minifier chỉ dọn tiếp mã thừa nội bộ trong hàm.
 :::
 
 ### 5. Ví dụ minh họa cụ thể
@@ -69,7 +69,7 @@ console.log(add(2, 3));
 
 **Ví dụ thư viện thực tế (Lodash):**
 ```javascript
-// TỆ: `lodash` bản gốc dùng CommonJS → kéo theo TOÀN BỘ ~70KB thư viện!
+// TỆ: `lodash` bản gốc dùng CommonJS → kéo theo TOÀN BỘ ~70KB chưa nén (~24KB gzip)!
 import { debounce } from 'lodash';
 
 // TỐT: Dùng `lodash-es` (chuẩn ESM) hoặc import trực tiếp từng hàm
@@ -83,6 +83,13 @@ import debounce from 'lodash/debounce';
 - **Lỗi 2 — Export một Object khổng lồ bằng `export default { fnA, fnB, fnC }`:** Bundler rất khó phân tích tĩnh xem thuộc tính nào của object sẽ bị truy cập động (`obj[key]`), nên thường giữ lại cả object.
 - **Lỗi 3 — Cấu hình Babel biến ESM thành CommonJS:** Nếu `@babel/preset-env` để mặc định biên dịch `import` thành `require()` trước khi đưa vào Webpack, Tree Shaking lập tức mất tác dụng! Phải đặt `modules: false`.
 - **Best Practice:** Luôn ưu tiên **Named Exports** (`export function fnA() {}`), chọn thư viện có hỗ trợ ESM (`lodash-es`, `date-fns`), và khai báo rõ `"sideEffects"` trong `package.json`.
+
+::: details Góc nhìn thực tế: 4 "góc khuất" khiến Tree Shaking thất bại dù đã dùng ESM
+1. **Lời gọi hàm top-level thiếu `/*#__PURE__*/`:** Ví dụ `export const Comp = withTheme(Base)` — bundler không thể chứng minh `withTheme()` vô hại nên sẽ giữ lại trừ khi thư viện gắn chú thích `/*#__PURE__*/` (hoặc `/*@__PURE__*/`).
+2. **Method bên trong `class`:** Nếu một `class` được sử dụng, các method không dùng bên trong nó thường **không** bị tree-shake (ưu tiên tách hàm độc lập thay vì gom vào 1 class tiện ích lớn).
+3. **CommonJS hiện đại:** Webpack 5 có thể tree-shake hạn chế một số mẫu CJS tĩnh (`exports.fn = ...`), nhưng vẫn kém xa ESM về độ tin cậy.
+4. **Barrel file & tốc độ Dev/Build:** Dù đã khai báo `"sideEffects": false`, file `index.js` re-export hàng trăm icon/component vẫn buộc bundler phải mở và phân tích toàn bộ đồ thị module, làm chậm rõ rệt dev server và thời gian build.
+:::
 
 ### 7. Bài tập thực hành
 Trong `perf-lab/src/utils.js`, viết 2 hàm: `usedFn()` và `unusedFn()` (chứa chuỗi văn bản đặc trưng `"SHOULD_BE_REMOVED_BY_TREE_SHAKING"`). Chỉ import `usedFn` trong `main.js`, chạy `npm run build`, sau đó tìm chuỗi `"SHOULD_BE_REMOVED_BY_TREE_SHAKING"` trong thư mục `dist/` để kiểm chứng Tree Shaking đã xóa sạch nó. Thử đổi sang `export default { usedFn, unusedFn }` và kiểm chứng lại sự khác biệt!

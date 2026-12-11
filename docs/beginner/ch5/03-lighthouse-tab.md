@@ -51,6 +51,11 @@ Theo [Chrome DevTools - Lighthouse](https://developer.chrome.com/docs/devtools/l
 4. **Chạy ít nhất 3 lần liên tiếp** và lấy giá trị trung vị (median) thay vì tin vào một lần chạy duy nhất (vì tải CPU nền của máy tính hoặc mạng có thể gây dao động ±5 điểm).
 5. Không để cửa sổ bị thu nhỏ hoặc chuyển sang tab khác trong lúc Lighthouse đang chạy!
 
+::: details Góc nhìn thực tế: Simulated Throttling (Lantern) vs. DevTools Throttling
+- **Simulated Throttling (mặc định của Lighthouse & PageSpeed Insights — Lantern engine):** Tải trang nhanh không bóp mạng/CPU thật, sau đó dựng đồ thị phụ thuộc và **mô phỏng toán học** thời gian trên mạng Slow 4G + CPU 4x. *Ưu:* nhanh, ít dao động; *Nhược:* chỉ là ước lượng khi trang có nhiều JS động phức tạp.
+- **DevTools Throttling (Applied/Observed):** Thực sự bóp gói tin mạng và CPU trong lúc tải (giống Network/Performance Tab). Đây là lý do cùng 1 trang nhưng LCP ở Lighthouse (Simulated) có thể lệch so với LCP đo ở Performance Tab (Applied).
+:::
+
 ### 5. Những lỗi thường gặp và Best Practices
 - **Lỗi 1:** Chạy Lighthouse trên môi trường `localhost` ở chế độ `npm run dev` (chưa minify/bundle) rồi hoảng hốt vì điểm 30/100.
 - **Lỗi 2:** Ám ảnh điểm 100/100 Lab Data trong khi bỏ quên dữ liệu người dùng thật (CrUX) trên PageSpeed Insights.

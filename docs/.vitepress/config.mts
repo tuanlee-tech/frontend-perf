@@ -54,6 +54,17 @@ const baseConfig = defineConfig({
     lineNumbers: true,
     config(md) {
       md.use(groupIconMdPlugin)
+      const origDetailsOpen = md.renderer.rules.container_details_open
+      if (origDetailsOpen) {
+        md.renderer.rules.container_details_open = (tokens, idx, options, env, self) => {
+          const html = origDetailsOpen(tokens, idx, options, env, self)
+          const info = tokens[idx]?.info || ''
+          if (info.includes('Góc nhìn thực tế')) {
+            return html.replace('class="details custom-block"', 'class="details custom-block deep-dive"')
+          }
+          return html
+        }
+      }
     },
   },
 

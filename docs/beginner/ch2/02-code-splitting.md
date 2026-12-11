@@ -25,7 +25,7 @@ Khi ứng dụng SPA (React, Vue, Angular) lớn lên tới 20 trang, nếu đó
 
 ### 2. Các khái niệm và thuật ngữ quan trọng
 - **Code Splitting (Tách mã):** Kỹ thuật chia mã nguồn thành nhiều gói nhỏ (chunks) để trình duyệt chỉ tải phần cần thiết cho màn hình hiện tại và tải các phần còn lại theo nhu cầu (on-demand) ([webpack - Code Splitting](https://webpack.js.org/guides/code-splitting/)).
-- **Bundle vs. Chunk:** Bundle là đầu ra cuối cùng trình duyệt tải về; Chunk là các mảnh mã được bundler chia ra trong quá trình đóng gói (initial chunk tải lúc đầu, async chunk tải động khi cần).
+- **Bundle vs. Chunk:** **Bundle** thường dùng để chỉ tổng thể gói mã đầu ra sau quá trình đóng gói; **Chunk** là từng mảnh mã cụ thể mà bundler tách ra (*initial chunk* tải lúc đầu, *async chunk* tải động khi cần, *shared chunk* dùng chung) — mỗi chunk thường xuất ra một file JS (và CSS) riêng cho trình duyệt tải về.
 - **Dynamic `import()`:** Cú pháp chuẩn ES2020 trả về một `Promise`, báo hiệu cho bundler (Webpack, Rollup/Vite) tự động tách module được import thành một file chunk riêng biệt ([web.dev - Reduce JavaScript payloads with code splitting](https://web.dev/articles/reduce-javascript-payloads-with-code-splitting)).
 
 ### 3. Giải thích kiến thức từ cơ bản đến chuyên sâu
@@ -45,7 +45,7 @@ Theo [web.dev - Reduce JavaScript payloads with code splitting](https://web.dev/
 Khi bundler (Vite/Rollup hoặc Webpack) quét mã nguồn và gặp câu lệnh `import('./heavy-chart.js')`:
 1. Bundler tạo một điểm tách (split point) trên Dependency Graph.
 2. Thay vì gộp mã của `heavy-chart.js` vào `main.js`, bundler xuất ra một file riêng (ví dụ `assets/heavy-chart-D8a3f1.js`) kèm theo file CSS riêng của nó nếu bật CSS Code Splitting ([Vite - Build Options](https://vite.dev/config/build-options)).
-3. Trong `main.js`, lời gọi `import(...)` được biến đổi thành một hàm runtime nhỏ có nhiệm vụ chèn thẻ `<script>` / tải ES module qua mạng khi dòng code đó thực sự chạy, rồi resolve `Promise` với module vừa tải.
+3. Trong `main.js`, **Webpack** sẽ thay `import(...)` bằng một hàm runtime chèn thẻ `<script>` để tải chunk; còn **Vite / Rollup** giữ nguyên `import()` ESM gốc của trình duyệt (bọc thêm helper nhỏ để preload song song CSS và chunk phụ thuộc qua `<link rel="modulepreload">`), rồi resolve `Promise` với module vừa tải.
 :::
 
 ### 5. Ví dụ minh họa cụ thể
@@ -134,6 +134,12 @@ export default {
 - **Lỗi 1 (Over-splitting):** Tách quá nhỏ thành hàng trăm file 1–2KB khiến trình duyệt tốn chi phí xử lý nhiều request và nén kém hiệu quả (thuật toán nén nén tốt hơn trên file có kích thước vừa phải).
 - **Lỗi 2:** Không xử lý trạng thái loading (`Suspense` fallback) hoặc lỗi mạng khi dynamic `import()` thất bại (ví dụ khi vừa deploy bản mới làm đổi hash file chunk cũ).
 - **Best Practice:** Bắt đầu bằng Route-based Splitting trước, sau đó dùng Chrome DevTools **Coverage Tab** (Bài 5.4) để tìm các thư viện nặng chưa dùng lúc tải trang và tách tiếp bằng dynamic `import()`.
+
+::: details Góc nhìn thực tế: Bẫy Static + Dynamic Import, HTTP/2–3 & Vite 8 (Rolldown)
+- **Bẫy Static + Dynamic Import:** Nếu một file khác nằm trong initial bundle vẫn dùng `import ... from './heavy-chart.js'` (static), bundler **không thể tách** file đó ra khỏi gói đầu dù nơi khác gọi `import('./heavy-chart.js')`.
+- **HTTP/2–3 Multiplexing ≠ Tách càng vụn càng tốt:** Dù HTTP/2–3 tải song song nhiều file, tách thành quá nhiều chunk tí hon vẫn làm giảm hiệu quả nén Brotli/Gzip, tăng chi phí nạp module graph và dễ tạo chuỗi waterfall nếu thiếu `modulepreload`. Tương tự, gộp hết thư viện vào 1 `vendor` chunk duy nhất cũng khiến user mất sạch cache mỗi khi bạn nâng cấp dù chỉ 1 gói nhỏ.
+- **Lưu ý Vite 8+ (2026):** Vite 8 chuyển sang bundler **Rolldown** (ưu tiên `rolldownOptions` / `codeSplitting`, vẫn tương thích `rollupOptions`). Ngoài ra, nếu `chart.js` chỉ được gọi qua dynamic `import()`, bundler tự tách chunk mà không cần khai báo thủ công trong `manualChunks`.
+:::
 
 ### 8. Bài tập thực hành
 Trong dự án `perf-lab`, tạo file `src/heavy-module.js` chứa một mảng dữ liệu lớn hoặc thư viện xử lý nặng. Gắn vào một nút bấm trong `index.html` bằng `await import('./heavy-module.js')`. Chạy `npm run build && npm run preview`, mở Network Tab và xác nhận file chunk chỉ được tải xuống **sau khi bạn bấm nút**.

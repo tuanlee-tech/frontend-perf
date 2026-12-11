@@ -29,7 +29,7 @@ Rất nhiều lập trình viên dùng `setTimeout`, `Promise`, `async/await` v�
 - **Main Thread (Luồng chính):** Luồng trung tâm nơi trình duyệt thực hiện gần như mọi việc liên quan tới người dùng: chạy JavaScript, parse HTML, tính Style/Layout, Paint và xử lý sự kiện (click, scroll, keypress) ([web.dev - Optimize long tasks](https://web.dev/articles/optimize-long-tasks)).
 - **Call Stack (Ngăn xếp gọi hàm):** Cấu trúc LIFO lưu các Execution Context (stack frames) của các hàm đang thực thi ([MDN - JavaScript execution model](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Execution_model)).
 - **Run-to-completion:** Nguyên tắc bất di bất dịch của JavaScript: mỗi task khi đã được đẩy vào Call Stack sẽ **chạy đến khi hoàn tất hoàn toàn** (stack rỗng) trước khi trình duyệt có thể xử lý bất kỳ task nào khác hay vẽ lại màn hình ([MDN - JavaScript execution model](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Execution_model)).
-- **Task (Macrotask) Queue:** Hàng đợi chứa các tác vụ độc lập như `setTimeout`, `setInterval`, sự kiện người dùng (`click`, `input`), sự kiện mạng (`fetch` hoàn tất), parse HTML.
+- **Task (Macrotask) Queue:** Hàng đợi chứa các tác vụ độc lập như `setTimeout`, `setInterval`, sự kiện người dùng (`click`, `input`), sự kiện mạng/I/O (VD: `XMLHttpRequest` `onload`; lưu ý callback `.then()` của `fetch()` chạy ở Microtask Queue), parse HTML.
 - **Microtask Queue:** Hàng đợi ưu tiên cao hơn Task Queue, chứa callback của `Promise.then/catch/finally`, `queueMicrotask()`, `MutationObserver`, và phần mã sau `await`.
 - **Render Steps (Bước vẽ khung hình):** Chuỗi `requestAnimationFrame` → Recalculate Style → Layout → Paint → Composite, thường diễn ra theo tần số quét màn hình (ví dụ mỗi ~16.67ms ở màn hình 60Hz, hoặc ~8.33ms ở 120Hz).
 
@@ -45,6 +45,12 @@ Dựa trên chuẩn HTML Event Loop và bài thuyết trình kinh điển **"In 
      - Chạy các callback của **`requestAnimationFrame`** (rAF).
      - Chạy **Style → Layout → Paint → Composite** để cập nhật pixel lên màn hình.
 4. Quay lại Bước 1 để lấy Task tiếp theo!
+
+::: details Góc nhìn thực tế: Multi-Queue Scheduler, nhịp Vsync 120Hz & cạm bẫy nextPaint()
+- **Không chỉ có 1 hàng đợi FIFO:** Theo chuẩn WHATWG HTML, trình duyệt có **nhiều Task Queue phân loại theo nguồn tác vụ (Task Source)** như User Interaction, Network, Timers, DOM. Bộ lập lịch trong Chrome (Blink Scheduler) chủ động ưu tiên sự kiện `click`/`keydown` trước `setTimeout` để giữ UI mượt (trong chuẩn gọi là *Task*, còn "Macrotask" là tên gọi cộng đồng).
+- **Render Step KHÔNG chạy ở mọi vòng lặp:** Trình duyệt chỉ vẽ khi đến **nhịp làm tươi màn hình (vsync)** — ~16.67ms ở 60Hz, ~8.33ms ở 120Hz — và bỏ qua hẳn nếu tab đang ẩn hoặc không có thay đổi hình ảnh. Bước *Composite* cuối cùng chạy trên **Compositor Thread / GPU**, tách khỏi Main Thread.
+- **Cạm bẫy của `nextPaint()` (`rAF + setTimeout(0)`):** Dùng `rAF + setTimeout(0)` giúp code chạy tiếp ngay sau lần Paint đầu tiên (nhanh hơn *Double-rAF* vốn đợi trôi thêm 1 khung hình). Tuy nhiên, hãy lưu ý 2 điểm: (1) `setTimeout(0)` lồng ≥ 5 cấp bị ép trễ tối thiểu **4ms**, (2) khi người dùng chuyển sang tab nền, `rAF` bị **tạm dừng hoàn toàn** khiến `await nextPaint()` có thể treo vô hạn nếu không kiểm tra `document.visibilityState === 'hidden'` hoặc đặt timeout dự phòng.
+:::
 
 ### 4. Phân tích bản chất: Tại sao hiểu Event Loop giúp tối ưu hiệu suất?
 ::: info Phân tích & Tổng hợp chuyên sâu

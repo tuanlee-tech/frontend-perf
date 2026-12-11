@@ -50,6 +50,11 @@ Dựa trên [Chrome DevTools - Network panel overview](https://developer.chrome.
    - **Local Overrides:** Sửa trực tiếp file HTML/CSS/JS của website thật ngay trong DevTools (ví dụ thử thêm `<link rel="preload">` hoặc `fetchpriority="high"`) và giữ nguyên thay đổi sau khi Reload để kiểm chứng hiệu quả trước khi sửa vào repo.
    - **Export HAR:** Xuất toàn bộ log mạng thành file `.har` để gửi cho đồng đội hoặc lưu làm bằng chứng đối chiếu trước/sau tối ưu.
 
+::: details Góc nhìn thực tế: Cột Priority 2 dòng & Sanitized HAR
+- **Hai dòng trong cột Priority:** Khi bật *Use big request rows*, cột `Priority` hiện 2 dòng: dòng dưới là **độ ưu tiên ban đầu** lúc gửi request, dòng trên là **độ ưu tiên sau khi nâng hạng** (VD: ảnh Hero thiếu `fetchpriority="high"` thường hiện `High / Low` vì ban đầu bị tải ở `Low`, sau khi tính Layout mới nâng lên `High`).
+- **Bảo mật file `.har`:** Từ Chrome 130+, DevTools mặc định xuất **Sanitized HAR** (tự động lược bỏ `Cookie`, `Authorization`, `Set-Cookie`), nhưng hãy luôn kiểm tra kỹ trước khi chia sẻ công khai nếu bạn chọn xuất bản đầy đủ dữ liệu nhạy cảm.
+:::
+
 ### 3. Bài tập thực hành
 Trên một trang web bất kỳ:
 1. Bật 2 cột `Priority` và `Protocol`.

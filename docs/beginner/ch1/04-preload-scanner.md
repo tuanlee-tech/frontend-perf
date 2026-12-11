@@ -23,7 +23,7 @@ readingTime: "5 phút"
 :::
 
 ### 2. Các khái niệm và thuật ngữ quan trọng
-- **Preload Scanner (Trình quét tải trước):** Một trình phân tích HTML phụ (secondary HTML parser) nhẹ hơn, chạy song song khi HTML Parser chính bị chặn, có nhiệm vụ quét trước mã HTML thô để phát hiện sớm URL của CSS, JS, ảnh, font và bắt đầu tải qua mạng ngay lập tức ([web.dev - Don't fight the browser preload scanner](https://web.dev/articles/preload-scanner)).
+- **Preload Scanner (Trình quét tải trước):** Một trình phân tích HTML phụ (secondary HTML parser) nhẹ hơn, chạy trước bằng bộ tách token nhẹ để phát hiện sớm URL của CSS, JS, ảnh và tài nguyên khai báo tường minh trong HTML (như `<link rel="preload" as="font">`; lưu ý nó **không** tự phát hiện font nằm trong `@font-face` của file CSS ngoài) và bắt đầu tải qua mạng ngay lập tức ([web.dev - Don't fight the browser preload scanner](https://web.dev/articles/preload-scanner)).
 - **Discoverability (Khả năng phát hiện sớm):** Mức độ dễ dàng để trình duyệt tìm thấy URL của một tài nguyên ngay trong mã nguồn HTML ban đầu mà không cần chạy JS hay parse CSS.
 
 ### 3. Giải thích kiến thức từ cơ bản đến chuyên sâu
@@ -45,6 +45,10 @@ Preload Scanner cực nhanh nhưng lại **"mù" JavaScript và "mù" CSS**. Nó
    Preload Scanner không parse file CSS bên ngoài. Trình duyệt phải chờ tải HTML → tải CSS → parse CSS → dựng DOM + CSSOM → mới biết phần tử đó dùng `background-image` để đi tải ảnh!
 4. **Dùng CSS `@import` hoặc tải font/ảnh giấu sâu trong chuỗi phụ thuộc:**
    Tạo ra **Critical Request Chain** dài nhiều bước nối tiếp nhau thay vì tải song song.
+:::
+
+::: details Góc nhìn thực tế về Preload Scanner trong Blink
+Thực tế bộ quét trong Chrome (`HTMLPreloadScanner`) chạy chủ động song song theo luồng byte HTML ngay cả khi Parser chính chưa bị tắc, và có thêm một bộ quét phụ cho `@import` nằm trong thẻ `<style>` inline — nhưng vẫn hoàn toàn "mù" với file `.css` rời và `background-image`. Ngoài ra, nếu ảnh Hero dùng ảnh responsive, bạn có thể dùng `imagesrcset` và `imagesizes` ngay trên `<link rel="preload" as="image">` để trình duyệt preload đúng kích thước theo màn hình.
 :::
 
 ### 5. Ví dụ minh họa cụ thể

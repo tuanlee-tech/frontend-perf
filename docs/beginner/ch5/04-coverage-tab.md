@@ -19,14 +19,14 @@ Làm sao biết chính xác file `main.js` hay `styles.css` của bạn đang ch
 
 ::: tip Mục tiêu sau bài học
 - Mở, ghi nhận (instrument) và đọc báo cáo của Coverage Tab.
-- Phân tích tỷ lệ **Used Bytes** (màu xanh/teal) vs. **Unused Bytes** (màu đỏ/xám) theo từng file và từng dòng trong Sources panel.
+- Phân tích tỷ lệ **Used Bytes** (màu xanh ngọc/teal) vs. **Unused Bytes** (màu đỏ) theo từng file và từng dòng trong Sources panel.
 - Biết cách liên kết phát hiện từ Coverage Tab với đúng giải pháp ở Chương 2 & 3 (Code Splitting, Tree Shaking, Critical CSS).
 :::
 
 ### 2. Các khái niệm và thuật ngữ quan trọng
 - **Code Coverage (Độ phủ mã nguồn):** Tỷ lệ phần trăm byte của một file JavaScript hoặc CSS thực sự được trình duyệt thực thi (hoặc áp dụng) trong suốt phiên ghi nhận ([Chrome DevTools - Coverage](https://developer.chrome.com/docs/devtools/coverage)).
 - **Unused Bytes:** Số byte đã bị trình duyệt tải về (và parse đối với JS/CSS) nhưng chưa hề được sử dụng trong màn hình hiện tại.
-- **Ngưỡng cảnh báo của Lighthouse:** Lighthouse gắn cờ mọi file JavaScript có **trên 20 KiB** mã chưa được sử dụng ([Chrome for Developers - Remove unused JavaScript](https://developer.chrome.com/docs/lighthouse/performance/unused-javascript)).
+- **Ngưỡng cảnh báo của Lighthouse:** Lighthouse gắn cờ mọi file JavaScript có **trên 20 KiB** mã chưa được sử dụng tính theo **dung lượng truyền tải ước lượng sau nén** — lưu ý cột `Unused Bytes` trong Coverage Tab hiển thị **dung lượng thô chưa nén** ([Chrome for Developers - Remove unused JavaScript](https://developer.chrome.com/docs/lighthouse/performance/unused-javascript)).
 
 ### 3. Quy trình sử dụng Coverage Tab từng bước
 
@@ -53,6 +53,11 @@ Theo [Chrome DevTools - Coverage](https://developer.chrome.com/docs/devtools/cov
 1. **Mã dùng cho trạng thái/tương tác khác trên cùng trang** (VD: Modal đặt hàng, màn hình báo lỗi, trạng thái Mobile/Desktop) → **KHÔNG XÓA**, mà xem xét **Code Splitting** (tải bằng `import()` khi người dùng mở Modal) hoặc tách media query cho CSS.
 2. **Mã của trang khác bị gộp chung vào bundle Trang chủ** (VD: thư viện vẽ biểu đồ của trang Admin bị nhúng vào `main.js`) → **Áp dụng Route-based Code Splitting** (Bài 2.2).
 3. **Mã chết thực sự (Dead Code / thư viện không còn dùng)** → **Xóa bỏ hoặc sửa cấu hình Tree Shaking** (Bài 2.3).
+:::
+
+::: details Góc nhìn thực tế: Per-function vs. Per-block & Giới hạn Coverage Tab
+- **Mặc định đo theo *Per function*:** Ở chế độ mặc định, chỉ cần 1 hàm được gọi là **toàn bộ thân hàm** (kể cả các nhánh `if/else` chưa từng chạy) bị tính là đã dùng. Đổi dropdown trên thanh Coverage sang **Per block** để soi chi tiết từng nhánh rẽ (Sources sẽ hiện vạch nửa xanh – nửa đỏ trên dòng minify/toán tử 3 ngôi).
+- **Giới hạn với Dynamic Code & `@media`:** Chunk chưa được tải ở phiên đo sẽ chưa hiện trong bảng Coverage; còn CSS viết cho kích thước màn hình khác (VD: `@media (min-width: 1200px)` khi đang test Mobile) sẽ hiện màu đỏ — đừng xóa nhầm!
 :::
 
 ### 5. Bài tập thực hành

@@ -28,11 +28,12 @@ Nếu Network Tab soi mạng và Coverage Tab soi mã thừa, thì **Performance
 - **Flame Chart (Biểu đồ ngọn lửa):** Biểu diễn Call Stack của Main Thread theo trục ngang (thời gian) và trục dọc (độ sâu hàm gọi hàm — hàm cha ở trên, hàm con được gọi nằm ngay bên dưới). Thanh càng **rộng** theo chiều ngang thì hàm đó chạy càng **lâu**!
 - **Mã màu chuẩn của Chrome Performance Panel:**
   - **Vàng (Scripting):** Thực thi JavaScript (Parse, Compile, Function Call, GC).
+  - **Xanh dương (Loading):** Tải qua mạng, Parse HTML.
   - **Tím (Rendering):** Recalculate Style, Layout (Reflow).
-  - **Xanh lá (Painting):** Paint, Composite Layers.
+  - **Xanh lá (Painting):** Paint (ghi Display List), Raster, Composite Layers.
   - **Xám (System / Idle):** Thời gian hệ thống hoặc Main Thread đang rảnh.
 - **Long Task Indicator:** Mọi task kéo dài > 50ms trên track **Main** được gạch chéo đỏ ở phần vượt quá 50ms kèm **tam giác đỏ ở góc trên bên phải**.
-- **Insights Sidebar:** Bảng gợi ý chẩn đoán tự động tích hợp sẵn trong Performance Panel (hiển thị LCP breakdown, Render-blocking requests, Layout shift culprits, Long animation frames...).
+- **Insights Sidebar:** Bảng gợi ý chẩn đoán tự động tích hợp sẵn trong Performance Panel (hiển thị `LCP breakdown`, `LCP request discovery`, `INP breakdown`, `Render blocking requests`, `Layout shift culprits`, `Forced reflow`...).
 
 ### 3. Quy trình phân tích một Performance Trace chuyên nghiệp
 ::: info Nguồn tham khảo
@@ -44,9 +45,9 @@ Dựa trên [Chrome DevTools - Analyze runtime performance](https://developer.ch
    - Muốn tối ưu **Tải trang (FCP/LCP/TBT):** Bấm nút **Record and reload page** (`Ctrl+Shift+E` / `Cmd+Shift+E`).
    - Muốn tối ưu **Tương tác (INP/Animation):** Bấm nút **Record** (`Ctrl+E`), thực hiện click/gõ phím/cuộn trang, rồi bấm **Stop**.
 3. **Đọc từ tổng quan xuống chi tiết (Top-Down Inspection):**
-   - Nhìn thanh **Timeline Overview** trên cùng: các khối màu vàng cao vút là nơi JS đang đốt CPU; đường đỏ trên thanh FPS là nơi bị rớt khung hình.
+   - Nhìn thanh **Timeline Overview** trên cùng: các khối màu vàng cao vút là nơi JS đang đốt CPU; đồng thời soi track **Frames** ngay bên dưới — các khối gạch chéo **màu đỏ** (*Dropped frames*) hoặc **vàng** (*Partially presented*) là nơi bị rớt khung hình.
    - Nhìn track **Network** ngay bên dưới để đối chiếu xem tài nguyên nào tải chậm gây rỗng Main Thread.
-   - Nhìn track **Layout Shifts**: click vào từng hình thoi đỏ/tím để xem chính xác phần tử nào bị nhảy và phần tử nào đẩy nó nhảy (CLS).
+   - Nhìn track **Layout Shifts**: click vào từng **hình thoi màu tím** để xem chính xác phần tử nào bị nhảy và phần tử nào đẩy nó nhảy (CLS).
    - Nhìn track **Interactions** (khi test INP): xem thời gian tương tác bị chia làm 3 phần: *Input Delay* (chờ Long Task cũ) + *Processing Duration* (chạy event handler) + *Presentation Delay* (Style/Layout/Paint).
 4. **Khoanh vùng 1 Long Task (tam giác đỏ) trên track Main:**
    - Phóng to vào khối đó, đi từ trên xuống dưới theo Flame Chart để tìm hàm con rộng nhất gây tốn thời gian.
@@ -59,6 +60,12 @@ Khi ghi trace và click vào thanh tương tác trong track **Interactions**:
 - **Input Delay = 280ms:** Nhìn ngay phía trên ở track **Main**, thấy một Long Task của script bên thứ 3 đang chạy đúng lúc user click → *Giải pháp:* Trì hoãn/chia nhỏ Long Task khởi tạo đó (Bài 4.2).
 - **Processing Duration = 110ms:** Nhìn vào Bottom-Up, thấy hàm `filterAndSort()` tốn 105ms → *Giải pháp:* Debounce hoặc đẩy sang Web Worker / tối ưu thuật toán (Bài 4.2).
 - **Presentation Delay = 30ms:** Nhìn thấy `Recalculate Style` + `Layout` trên 4.000 DOM nodes → *Giải pháp:* Dùng virtualization (chỉ render các dòng đang thấy trong viewport) để giảm kích thước DOM (Bài 1.1).
+
+::: details Góc nhìn thực tế: Calibrated CPU Throttling, INP Whiskers & LoAF API
+- **Calibrated CPU Throttling (Chrome 134+):** `4x slowdown` trên máy Apple M3/M4 vẫn quá nhanh so với điện thoại phổ thông. Trong dropdown CPU, bấm **Calibrate...** để DevTools tự đo máy bạn và mở khóa 2 mức chuẩn hóa **Mid-tier mobile** & **Low-tier mobile**.
+- **Đọc "râu" (Whiskers) trên track Interactions:** Nét mảnh bên trái thanh tương tác = *Input Delay*; khối dày ở giữa = *Processing Duration*; nét mảnh bên phải = *Presentation Delay*. Lưu ý **INP** lấy **tương tác tệ nhất** (phân vị ~98, loại 1 ngoại lệ trên mỗi 50 tương tác), không phải trung bình cộng.
+- **Giám sát ngoài Production (Khóa Advanced):** Dùng **Long Animation Frames (LoAF) API** (`PerformanceObserver({ type: 'long-animation-frame' })`) để đo các khung hình > 50ms kèm tên script thủ phạm ngay trên người dùng thật (RUM).
+:::
 
 ### 5. Những lỗi thường gặp và Best Practices
 - **Lỗi 1:** Không bật `CPU 4x slowdown`, dẫn đến Long Task 80ms trên điện thoại người dùng chỉ hiển thị là 20ms trên laptop mạnh và bị bỏ sót hoàn toàn.

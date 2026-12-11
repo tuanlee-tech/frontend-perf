@@ -55,6 +55,9 @@ Kho học tập tương tác **All-in-One** được xây dựng trên **VitePre
 frontend-perf/
 ├── package.json
 ├── .github/workflows/deploy-pages.yml    # CI/CD tự động build VitePress & deploy GitHub Pages
+├── guides/
+│   ├── FULLSTACK_COURSE_STARTER_KIT.md   # Blueprint nhân bản kiến trúc repo sang khóa học Fullstack khác
+│   └── VITEPRESS_COURSE_STYLE_GUIDE.md   # Cẩm nang trình bày bài giảng chuyên nghiệp trên VitePress
 └── docs/
     ├── index.md                          # Trang chủ Course Hub
     ├── checkpoints.md                    # Trang quản lý & sao lưu Checkpoint JSON

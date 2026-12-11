@@ -25,7 +25,7 @@ readingTime: "4 phút"
 
 ### 2. Các khái niệm và thuật ngữ quan trọng
 - **Waterfall (Biểu đồ thác nước):** Thanh ngang trực quan hóa toàn bộ vòng đời của từng request theo trục thời gian, giúp phát hiện nhanh các chuỗi tải nối tiếp (blocking chains) và các tài nguyên tải chậm ([Chrome DevTools - Network panel overview](https://developer.chrome.com/docs/devtools/network/overview)).
-- **Transferred Size vs. Resource Size:** Khi bật chế độ *Big request rows* (hoặc xem cột Size), dòng trên là **dung lượng nén thực sự truyền qua mạng** (Transferred), dòng dưới là **dung lượng gốc sau khi giải nén** (Resource).
+- **Transferred Size vs. Resource Size:** Khi bật chế độ *Big request rows* (hoặc xem cột Size), dòng trên là **dung lượng thực sự truyền qua mạng** (Transferred — gồm cả HTTP response headers và thân dữ liệu đã nén), dòng dưới là **dung lượng gốc sau khi giải nén** (Resource).
 - **Vạch xanh dương & Vạch đỏ trên Waterfall:**
   - **Đường dọc xanh dương:** Thời điểm sự kiện **`DOMContentLoaded`** (HTML đã parse xong + các script `defer` đã chạy xong).
   - **Đường dọc đỏ:** Thời điểm sự kiện **`load`** (toàn bộ tài nguyên ban đầu gồm ảnh, CSS, iframe đã tải xong).
@@ -39,7 +39,8 @@ Theo [Chrome DevTools - Network panel overview](https://developer.chrome.com/doc
 4. **Phân tích sub-tab `Timing` của các request chậm nhất:**
    - **Queueing / Stalled:** Request phải xếp hàng chờ vì trình duyệt giới hạn kết nối (đặc biệt trên HTTP/1.1: tối đa 6 kết nối/domain) hoặc bị chặn bởi tài nguyên ưu tiên cao hơn.
    - **DNS Lookup:** Thời gian phân giải tên miền → *Cách chữa:* `dns-prefetch` hoặc `preconnect` (Bài 3.4).
-   - **Initial connection & SSL:** Thời gian bắt tay TCP & TLS → *Cách chữa:* `preconnect` (Bài 3.4), dùng HTTP/2–HTTP/3, giảm số domain thừa.
+   - **Initial connection (TCP):** Thời gian bắt tay TCP 3 bước → *Cách chữa:* `preconnect` (Bài 3.4), dùng HTTP/2–HTTP/3, giảm số domain thừa.
+   - **SSL / TLS:** Thời gian đàm phán chứng chỉ bảo mật HTTPS → *Cách chữa:* `preconnect` (Bài 3.4), bật TLS 1.3 & HTTP/3.
    - **Waiting for server response (TTFB):** Thời gian chờ máy chủ xử lý và trả byte đầu tiên → *Cách chữa:* CDN, caching phía server, tối ưu truy vấn DB, giảm redirect.
    - **Content Download:** Thời gian tải phần thân dữ liệu → *Cách chữa:* Code Splitting, Tree Shaking, Minify, Brotli/Gzip, nén ảnh WebP/AVIF (Chương 2).
 :::
@@ -49,7 +50,7 @@ Theo [Chrome DevTools - Network panel overview](https://developer.chrome.com/doc
 <DevToolsSim preset="ch5-network-basic" />
 Khi kiểm tra một file `app.js` trong Network Tab:
 - **Headers → Response Headers:** Kiểm tra `content-encoding: br` (hoặc `gzip`) và `cache-control: public, max-age=31536000, immutable`.
-- **Size:** Nếu thấy `250 kB / 250 kB` (hai số bằng nhau) → File đó **CHƯA ĐƯỢC NÉN** Gzip/Brotli! Nếu thấy `62 kB / 250 kB` → Đã nén rất tốt (~75%).
+- **Size:** Nếu thấy `251 kB / 250 kB` (Transferred xấp xỉ hoặc hơi lớn hơn Resource do cộng thêm HTTP headers) → File đó **CHƯA ĐƯỢC NÉN** Gzip/Brotli! Nếu thấy `62 kB / 250 kB` → Đã nén rất tốt (~75%).
 
 ### 5. Những lỗi thường gặp và Best Practices
 - **Lỗi:** Quên tích `Disable cache`, thấy cột Size ghi `(memory cache)` hoặc `(disk cache)` rồi tưởng trang tải trong 20ms!

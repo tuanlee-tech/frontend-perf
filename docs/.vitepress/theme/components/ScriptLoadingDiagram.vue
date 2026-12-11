@@ -6,29 +6,29 @@ import PerformancePanel from './devtools/PerformancePanel.vue'
 const durationMs = 1400
 
 const milestones: TimelineMilestone[] = [
-  { ms: 0, label: '0ms: Cả 3 cách bắt đầu parse HTML đồng thời.', tone: 'info' },
-  { ms: 260, label: '260ms: Gặp thẻ script! <script> trần DỪNG parse; async & defer tải song song trong lúc parse tiếp!', tone: 'warn' },
-  { ms: 620, label: '620ms: script async tải xong → NGẮT NGANG HTML Parser để chạy ngay! Còn defer vẫn chờ parse xong!', tone: 'warn' },
-  { ms: 920, label: '920ms: HTML Parser xong sớm nhất ở làn <script defer>, chạy đúng thứ tự trước DOMContentLoaded!', tone: 'good' },
+  { ms: 0, label: '0ms: Cả 3 cách bắt đầu parse HTML đồng thời (tổng thời lượng Parse HTML = 800ms, Fetch = 340ms, Exec = 220ms).', tone: 'info' },
+  { ms: 260, label: '260ms: Gặp thẻ script! <script> trần DỪNG Parser để chờ tải & chạy; async và defer tải song song trong lúc parse tiếp!', tone: 'warn' },
+  { ms: 600, label: '600ms: script async tải xong → NGẮT NGANG HTML Parser để chạy ngay 220ms! Còn defer vẫn chờ parse xong!', tone: 'warn' },
+  { ms: 800, label: '800ms: HTML Parser hoàn tất sớm nhất ở làn <script defer>, chạy JS đúng thứ tự rồi kích hoạt DOMContentLoaded ở 1020ms!', tone: 'good' },
 ]
 
 const annotations: CalloutAnnotation[] = [
   {
     pin: 1,
     title: '<script> đồng bộ: Chặn kép',
-    text: 'Dừng HTML Parser suốt thời gian tải lẫn thực thi → kéo dài tổng thời gian tải trang lên 1340ms.',
+    text: 'Dừng HTML Parser suốt 340ms tải mạng + 220ms chạy JS (Long Task trên Main Thread) → kéo dài DOMContentLoaded tới 1360ms.',
     tone: 'bad',
   },
   {
     pin: 2,
     title: '<script async>: Tải song song nhưng ngắt giữa chừng',
-    text: 'Không chặn lúc tải, nhưng hễ tải xong là ngắt ngang HTML Parser để chạy ngay — KHÔNG đảm bảo thứ tự giữa nhiều script.',
+    text: 'Không chặn lúc tải, nhưng hễ tải xong ở 600ms là ngắt ngang HTML Parser để chạy ngay — KHÔNG đảm bảo thứ tự giữa nhiều script.',
     tone: 'warn',
   },
   {
     pin: 3,
     title: '<script defer>: Chuẩn mực cho script ứng dụng',
-    text: 'Tải song song không ngắt HTML Parser, chỉ thực thi sau khi DOM xong hoàn toàn và giữ nguyên thứ tự khai báo.',
+    text: 'Tải song song không ngắt HTML Parser (xong 800ms), chỉ thực thi sau khi DOM xong hoàn toàn và giữ nguyên thứ tự khai báo.',
     tone: 'good',
   },
 ]
@@ -37,26 +37,25 @@ const lanes: PerfLane[] = [
   {
     id: 'sync',
     title: '❌ <script src="app.js"> (Đồng bộ mặc định)',
-    badge: 'Xong ở 1340ms',
+    badge: 'DCL = 1360ms',
     tone: 'bad',
-    finishMs: 1340,
-    finishSummary: 'HTML bị dừng suốt 580ms để Fetch + Execute',
+    finishMs: 1360,
+    finishSummary: 'HTML Parser dừng 560ms để chờ Fetch (340ms) + Exec (220ms)',
+    markers: [{ ms: 1360, label: 'DOMContentLoaded (1360ms)', color: '#ef4444' }],
     tracks: [
       {
         name: 'HTML Parser',
-        height: 'sm',
         blocks: [
-          { id: 's-h1', label: 'Parse HTML', startMs: 0, endMs: 260, color: 'html' },
-          { id: 's-wait', label: 'BỊ CHẶN!', startMs: 260, endMs: 840, color: 'longtask', isLongTask: true, spotlight: true, spotlightTone: 'bad', pin: 1 },
-          { id: 's-h2', label: 'Parse tiếp', startMs: 840, endMs: 1340, color: 'html' },
+          { id: 's-h1', label: 'Parse HTML (260ms)', startMs: 0, endMs: 260, color: 'html' },
+          { id: 's-wait', label: 'Parser tạm dừng (Chờ Fetch + Exec)', startMs: 260, endMs: 820, color: 'cls', spotlight: true, spotlightTone: 'bad', pin: 1 },
+          { id: 's-h2', label: 'Parse tiếp (540ms)', startMs: 820, endMs: 1360, color: 'html' },
         ],
       },
       {
         name: 'JS Fetch/Exec',
-        height: 'sm',
         blocks: [
-          { id: 's-f', label: 'Fetch JS', startMs: 260, endMs: 600, color: 'net' },
-          { id: 's-e', label: 'Execute (Chặn!)', startMs: 600, endMs: 840, color: 'js' },
+          { id: 's-f', label: 'Fetch JS (340ms)', startMs: 260, endMs: 600, color: 'net' },
+          { id: 's-e', label: 'Exec JS (220ms — Long Task ▲)', startMs: 600, endMs: 820, color: 'longtask', isLongTask: true },
         ],
       },
     ],
@@ -64,26 +63,25 @@ const lanes: PerfLane[] = [
   {
     id: 'async',
     title: '⚠️ <script async src="tracker.js"> (Độc lập)',
-    badge: 'Xong ở 1120ms',
+    badge: 'DCL = 1020ms',
     tone: 'neutral',
-    finishMs: 1120,
-    finishSummary: 'Tải song song, nhưng ngắt Parser lúc thực thi',
+    finishMs: 1020,
+    finishSummary: 'Tải song song, nhưng ngắt ngang Parser 220ms lúc thực thi',
+    markers: [{ ms: 1020, label: 'DOMContentLoaded (1020ms)', color: '#f59e0b' }],
     tracks: [
       {
         name: 'HTML Parser',
-        height: 'sm',
         blocks: [
-          { id: 'a-h1', label: 'Parse HTML song song', startMs: 0, endMs: 620, color: 'html' },
-          { id: 'a-gap', label: 'Ngắt!', startMs: 620, endMs: 840, color: 'cls', spotlight: true, spotlightTone: 'warn', pin: 2 },
-          { id: 'a-h2', label: 'Parse tiếp', startMs: 840, endMs: 1120, color: 'html' },
+          { id: 'a-h1', label: 'Parse HTML (600ms)', startMs: 0, endMs: 600, color: 'html' },
+          { id: 'a-gap', label: 'Bị ngắt!', startMs: 600, endMs: 820, color: 'cls', spotlight: true, spotlightTone: 'warn', pin: 2 },
+          { id: 'a-h2', label: 'Parse nốt (200ms)', startMs: 820, endMs: 1020, color: 'html' },
         ],
       },
       {
         name: 'JS Fetch/Exec',
-        height: 'sm',
         blocks: [
-          { id: 'a-f', label: 'Fetch song song', startMs: 260, endMs: 620, color: 'net' },
-          { id: 'a-e', label: 'Exec ngay', startMs: 620, endMs: 840, color: 'js' },
+          { id: 'a-f', label: 'Fetch song song (340ms)', startMs: 260, endMs: 600, color: 'net' },
+          { id: 'a-e', label: 'Exec ngay (220ms)', startMs: 600, endMs: 820, color: 'longtask', isLongTask: true },
         ],
       },
     ],
@@ -91,25 +89,23 @@ const lanes: PerfLane[] = [
   {
     id: 'defer',
     title: '✅ <script defer src="app.js"> (Khuyên dùng)',
-    badge: 'DOM xong ở 900ms',
+    badge: 'DOM xong ở 800ms • DCL = 1020ms',
     tone: 'good',
-    finishMs: 1140,
-    finishSummary: 'HTML Parse liền mạch 100%, JS chạy đúng thứ tự',
-    markers: [{ ms: 1140, label: 'DOMContentLoaded', color: '#22c55e' }],
+    finishMs: 1020,
+    finishSummary: 'HTML Parse liền mạch 800ms, JS chạy đúng thứ tự trước DCL',
+    markers: [{ ms: 1020, label: 'DOMContentLoaded (1020ms)', color: '#22c55e' }],
     tracks: [
       {
         name: 'HTML Parser',
-        height: 'sm',
         blocks: [
-          { id: 'd-h1', label: 'Parse HTML liên tục KHÔNG BỊ NGẮT', startMs: 0, endMs: 900, color: 'html', spotlight: true, spotlightTone: 'good', pin: 3 },
+          { id: 'd-h1', label: 'Parse trọn 800ms HTML liên tục KHÔNG BỊ NGẮT', startMs: 0, endMs: 800, color: 'html', spotlight: true, spotlightTone: 'good', pin: 3 },
         ],
       },
       {
         name: 'JS Fetch/Exec',
-        height: 'sm',
         blocks: [
-          { id: 'd-f', label: 'Fetch song song', startMs: 260, endMs: 620, color: 'net' },
-          { id: 'd-e', label: 'Exec đúng thứ tự', startMs: 900, endMs: 1140, color: 'yield' },
+          { id: 'd-f', label: 'Fetch song song (340ms)', startMs: 260, endMs: 600, color: 'net' },
+          { id: 'd-e', label: 'Exec đúng thứ tự (220ms)', startMs: 800, endMs: 1020, color: 'yield' },
         ],
       },
     ],
@@ -121,7 +117,7 @@ const lanes: PerfLane[] = [
   <DevToolsShell
     panel="performance"
     title="Hoạt họa Dòng thời gian: <script> vs. async vs. defer (3 Làn song song)"
-    subtitle="Bấm Xem hoạt họa để quan sát cùng 1 kim thời gian chạy qua 3 cách nhúng script: ai bị chặn, ai ngắt ngang, và ai về đích mượt mà nhất."
+    subtitle="Bấm Xem hoạt họa để quan sát cùng 1 kim thời gian chạy qua 3 cách nhúng script với cùng khối lượng công việc (800ms Parse + 340ms Fetch + 220ms Exec)."
     :toolbar-chips="['HTML Parser', 'Network Fetch', 'Main Thread']"
     :duration-ms="durationMs"
     savings-badge="defer không chặn HTML Parser"

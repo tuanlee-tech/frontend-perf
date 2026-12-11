@@ -34,7 +34,7 @@ courseId: beginner
 
 1. **Code Splitting:** Tách theo **Route** (`React.lazy` / Vue async routes) và theo **Interaction** (`await import('./heavy.js')` khi bấm nút).
 2. **Tree Shaking:** Bắt buộc dùng **ES Modules** (`import`/`export`), ưu tiên **Named Exports**, khai báo `"sideEffects": ["*.css"]` trong `package.json`, build ở `production` mode.
-3. **Minify + Compress:** Luôn làm **cả hai**. Minify (`esbuild`/`terser`) giảm cả dung lượng tải lẫn dung lượng CPU phải parse. Nén tĩnh **Brotli mức 11** (chỉ chạy qua HTTPS, nhỏ hơn Gzip 14–21%) cho file tĩnh lúc build; nén động mức 4–5 cho HTML/API.
+3. **Minify + Compress:** Luôn làm **cả hai**. Minify (`esbuild`/`terser`) giảm cả dung lượng tải lẫn dung lượng CPU phải parse. Nén tĩnh **Brotli mức 11** (chạy trên HTTPS / localhost, nhỏ hơn Gzip 14–21%) cho file tĩnh lúc build; nén động mức 4–5 cho HTML/API.
 
 ---
 
@@ -55,18 +55,18 @@ courseId: beginner
 
 ## 5. Chương 4 — Event Loop & Chia nhỏ Long Task
 
-- **1 vòng Event Loop:** `1 Macrotask (Run-to-completion)` → `Xả sạch toàn bộ Microtasks (Promise)` → `Render Step (rAF → Style → Layout → Paint)` *(~16.67ms ở 60Hz)*.
+- **1 vòng Event Loop:** `1 Macrotask (Run-to-completion)` → `Xả sạch toàn bộ Microtasks (Promise)` → `Render Step nếu đến nhịp vsync (rAF → Style → Layout → Paint → Composite)` *(~16.67ms ở 60Hz)*.
 - **Long Task:** Bất kỳ task nào > 50ms trên Main Thread.
 - **Snippet `yieldToMain()` chuẩn đa trình duyệt:**
 
 ```javascript
 const yieldToMain = () =>
-  'scheduler' in window && 'yield' in window.scheduler
-    ? window.scheduler.yield()
+  'scheduler' in globalThis && 'yield' in globalThis.scheduler
+    ? globalThis.scheduler.yield()
     : new Promise(r => setTimeout(r, 0));
 ```
 
-- Luôn gom lô theo ngưỡng `DEADLINE = 50` ms (`performance.now() - lastYield >= 50`) để tránh overhead; đẩy tính toán thuần CPU sang **Web Worker**.
+- Luôn gom lô theo ngưỡng an toàn `DEADLINE = 40` ms (`performance.now() - lastYield >= 40`) để tránh overhead mà vẫn dưới ngưỡng 50ms của Long Task; đẩy tính toán thuần CPU sang **Web Worker**.
 
 ---
 

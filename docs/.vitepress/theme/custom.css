@@ -1014,3 +1014,18 @@ html:not(.dark) .cp-alert.err { color: #b91c1c; }
     min-height: 200px;
   }
 }
+
+/* Deep-dive collapsible containers (Góc nhìn thực tế) */
+.vp-doc .details.custom-block.deep-dive {
+  border-left: 3px solid #818cf8;
+  background-color: rgba(129, 140, 248, 0.08);
+  border-color: rgba(129, 140, 248, 0.25);
+  border-left-color: #818cf8;
+}
+.vp-doc .details.custom-block.deep-dive summary {
+  color: #a5b4fc;
+  font-weight: 700;
+}
+html:not(.dark) .vp-doc .details.custom-block.deep-dive summary {
+  color: #4338ca;
+}

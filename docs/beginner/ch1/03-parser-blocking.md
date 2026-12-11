@@ -15,7 +15,7 @@ readingTime: "5 phút"
 </div>
 
 ### 1. Giới thiệu và mục tiêu bài học
-Nếu CSS là **Render-Blocking** (chặn vẽ, không chặn đọc HTML), thì JavaScript truyền thống (`<script src="..."></script>` không có `async`/`defer`) còn nghiêm trọng hơn: nó là **Parser-Blocking** — buộc trình duyệt phải dừng hẳn việc đọc HTML lại.
+Nếu CSS là **Render-Blocking** (chặn vẽ, không chặn đọc HTML), thì JavaScript truyền thống (classic `<script src="..."></script>` không có `async`, `defer` hay `type="module"`) còn nghiêm trọng hơn: nó là **Parser-Blocking** — buộc trình duyệt phải dừng hẳn việc đọc HTML lại.
 
 ::: tip Mục tiêu sau bài học
 - Hiểu rõ tại sao `<script>` thông thường chặn HTML Parser.
@@ -29,7 +29,7 @@ Nếu CSS là **Render-Blocking** (chặn vẽ, không chặn đọc HTML), thì
 
 ### 3. Giải thích kiến thức từ cơ bản đến chuyên sâu
 ::: info Nguồn tham khảo
-Theo [web.dev - Don't fight the browser preload scanner](https://web.dev/articles/preload-scanner), khi HTML Parser gặp một thẻ `<script>` không có thuộc tính `async` hoặc `defer`, nó phải tạm dừng phân tích tài liệu HTML vì trình duyệt không thể đoán trước liệu đoạn JavaScript đó có gọi `document.write()` hoặc sửa đổi trực tiếp cấu trúc cây DOM hay không.
+Theo [web.dev - Don't fight the browser preload scanner](https://web.dev/articles/preload-scanner), khi HTML Parser gặp một classic `<script>` không có thuộc tính `async`, `defer` hoặc `type="module"`, nó phải tạm dừng phân tích tài liệu HTML vì trình duyệt không thể đoán trước liệu đoạn JavaScript đó có gọi `document.write()` hoặc sửa đổi trực tiếp cấu trúc cây DOM hay không.
 :::
 
 ::: info Phân tích & Tổng hợp chuyên sâu
@@ -38,12 +38,12 @@ Giả sử trong `<head>` bạn viết:
 ```html
 <link rel="stylesheet" href="/slow-theme.css" />
 <script>
-  const color = getComputedStyle(document.body).color;
+  const color = getComputedStyle(document.documentElement).color;
 </script>
 ```
 1. Trình duyệt gặp `slow-theme.css` → bắt đầu tải CSS (tốn 1.5 giây). HTML Parser vẫn đi tiếp.
 2. HTML Parser gặp thẻ `<script>` ngay bên dưới.
-3. Đoạn JS này có thể truy vấn style (như `getComputedStyle`), nên trình duyệt **không được phép chạy JS trước khi CSSOM hoàn tất**.
+3. Đoạn JS này có thể truy vấn style (như `getComputedStyle(document.documentElement)` — lưu ý `document.body` còn đang là `null` ở `<head>`!), và trình duyệt cũng không đọc trước nội dung bên trong script để đoán xem bạn có hỏi style hay không, nên **không được phép chạy bất kỳ classic script nào trước khi CSSOM hoàn tất**.
 4. Thế là `<script>` phải chờ `slow-theme.css` tải xong → HTML Parser phải chờ `<script>` chạy xong → **Toàn bộ việc dựng DOM bị đóng băng 1.5 giây** chỉ vì một đoạn inline script nhỏ đặt ngay sau CSS!
 :::
 
@@ -51,8 +51,8 @@ Giả sử trong `<head>` bạn viết:
 
 | Tiêu chí | Render-Blocking (VD: `<link rel="stylesheet">`) | Parser-Blocking (VD: `<script src="...">` không `async`/`defer`) |
 | :--- | :--- | :--- |
-| **Có dừng HTML Parser dựng DOM không?** | Không (trừ khi gặp `<script>` phía sau) | **Có**, dừng hẳn việc dựng DOM tại vị trí thẻ `<script>` |
-| **Có dừng việc vẽ (Paint) lên màn hình không?** | **Có**, chờ CSSOM hoàn tất | **Có**, vì DOM chưa dựng xong và Main Thread đang bận chạy JS |
+| **Có dừng HTML Parser dựng DOM không?** | Không (trừ khi gặp classic `<script>` phía sau) | **Có**, dừng hẳn việc dựng DOM tại vị trí thẻ `<script>` (riêng `async` không chặn lúc tải nhưng vẫn ngắt Parser lúc thực thi nếu tải xong trước khi parse hết HTML) |
+| **Có dừng việc vẽ (Paint) lên màn hình không?** | **Có**, chờ CSSOM hoàn tất | **Có** với nội dung phía sau thẻ `<script>` (hoặc toàn trang nếu đặt trong `<head>`), và khóa khung hình trong lúc JS đang thực thi trên Main Thread |
 | **Mức độ nguy hiểm** | Cao (chặn FCP/LCP) | **Rất cao** (chặn DOM, chặn tải tài nguyên phía sau nếu không có Preload Scanner, chặn Main Thread) |
 | **Cách hóa giải chính** | Tách Critical CSS, dùng `media`, thu gọn CSS | Dùng `defer`, `async`, `type="module"`, hoặc đặt cuối `<body>` |
 

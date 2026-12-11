@@ -46,11 +46,15 @@ Vì vậy, thứ tự ưu tiên tối ưu dung lượng theo triết lý của c
 ### 4. Ví dụ minh họa cụ thể
 Cùng dung lượng truyền tải 200KB qua mạng:
 - **Ảnh 200KB (WebP):** Tải xong → giải mã ở background thread → vẽ lên màn hình. Hầu như không khóa Main Thread.
-- **JavaScript 200KB (nén Brotli ≈ 800KB giải nén):** Tải xong → giải nén → V8 parse + compile (~150–400ms trên điện thoại tầm trung) → thực thi khởi tạo framework → chặn tương tác người dùng (tăng TBT/INP).
+- **JavaScript 200KB (nén Brotli ≈ 800KB giải nén):** Tải xong → giải nén → V8 parse + compile → thực thi khởi tạo framework → chặn tương tác người dùng (tăng TBT/INP).
+
+::: details Góc nhìn thực tế: V8 hiện đại không chờ tải xong mới Parse/Compile trên Main Thread
+Trong Chrome hiện đại, V8 dùng **Script Streaming & Background Compilation**: vừa nhận các gói tin JS qua mạng, V8 đã đẩy việc Parse và biên dịch Bytecode (Ignition) sang **luồng nền (background threads)**, kết hợp **Lazy Parsing** (chưa parse hàm con chưa gọi) và **Bytecode Cache** cho lần ghé lại. Dù vậy, **bước Thực thi (Execute)** và khởi tạo framework vẫn chạy hoàn toàn trên Main Thread — nên giảm dung lượng JS vẫn là đòn bẩy mạnh nhất cho TBT và INP.
+:::
 
 ### 5. Ứng dụng trong thực tế
 - Kiểm tra kích thước thư viện trước khi cài `npm install` (dùng các công cụ phân tích bundle như `rollup-plugin-visualizer` với Vite hoặc `webpack-bundle-analyzer` với Webpack).
-- Ví dụ thực tế: Thay `moment.js` (~300KB với toàn bộ locales) bằng `date-fns` (hỗ trợ tree-shaking) hoặc `dayjs` (~2KB) có thể cắt ngay hàng trăm KB khỏi bundle ban đầu.
+- Ví dụ thực tế: Thay `moment.js` (~300KB với toàn bộ locales) bằng `date-fns` (hỗ trợ tree-shaking), `dayjs` (~2KB), hoặc dùng API gốc của trình duyệt như `Intl.DateTimeFormat` / `Intl.RelativeTimeFormat` (**0KB JS**!) có thể cắt ngay hàng trăm KB khỏi bundle ban đầu.
 
 ### 6. Những lỗi thường gặp và Best Practices
 - **Lỗi:** Chỉ nhìn cột `Transferred` (đã nén) mà quên nhìn cột `Resource Size` (đã giải nén) trong DevTools — vì CPU của máy người dùng phải parse toàn bộ kích thước **đã giải nén**.

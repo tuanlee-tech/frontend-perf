@@ -67,7 +67,7 @@ export const BEGINNER_FLASHCARDS: FlashcardItem[] = [
     "id": "fc-09",
     "ch": "Chương 2",
     "q": "Tại sao 200KB JavaScript đắt đỏ hơn rất nhiều so với 200KB ảnh WebP?",
-    "a": "Ảnh chỉ cần tải và giải mã trên luồng nền. JavaScript sau khi tải và giải nén còn phải được V8 Parse, Compile và Execute trên Main Thread — gây chặn tương tác người dùng.",
+    "a": "Ảnh chỉ cần tải và phần lớn được giải mã trên luồng nền (off-main-thread). JavaScript sau khi tải và giải nén còn phải được V8 Parse, Compile và Execute trên Main Thread — gây chặn tương tác người dùng.",
     "legacyKey": "Tại sao 200KB JavaScript đắt đỏ hơn rất nhiều so với 200KB ảnh WebP?"
   },
   {
@@ -95,7 +95,7 @@ export const BEGINNER_FLASHCARDS: FlashcardItem[] = [
     "id": "fc-13",
     "ch": "Chương 2",
     "q": "So sánh Brotli với Gzip và cách chọn mức nén (Quality Level)?",
-    "a": "Brotli (chỉ chạy qua HTTPS) nhỏ hơn Gzip ~14% JS, ~17% CSS, ~21% HTML. Dùng Brotli mức 11 cho nén tĩnh (lúc build), nhưng chỉ dùng mức 4–5 cho nén động để tránh làm chậm TTFB.",
+    "a": "Brotli (chạy trên HTTPS / localhost) nhỏ hơn Gzip ~14% JS, ~17% CSS, ~21% HTML. Dùng Brotli mức 11 cho nén tĩnh (lúc build), nhưng chỉ dùng mức 4–5 cho nén động để tránh làm chậm TTFB.",
     "legacyKey": "So sánh Brotli với Gzip và cách chọn mức nén (Quality Level)?"
   },
   {
@@ -123,7 +123,7 @@ export const BEGINNER_FLASHCARDS: FlashcardItem[] = [
     "id": "fc-17",
     "ch": "Chương 3",
     "q": "Phân biệt rel=\"preload\" và rel=\"prefetch\"?",
-    "a": "preload là lệnh tải bắt buộc ưu tiên cao cho tài nguyên CHẮC CHẮN dùng trên TRANG HIỆN TẠI (nhưng khó phát hiện sớm). prefetch là gợi ý tải ưu tiên thấp (Lowest) cho tài nguyên dự đoán dùng ở TRANG TIẾP THEO.",
+    "a": "preload là lệnh tải sớm bắt buộc (theo độ ưu tiên của thuộc tính as; có thể nâng lên High bằng fetchpriority=\"high\") cho tài nguyên CHẮC CHẮN dùng trên TRANG HIỆN TẠI. prefetch là gợi ý tải ưu tiên thấp (Lowest) cho TRANG TIẾP THEO (lưu ý Safari chưa hỗ trợ mặc định prefetch).",
     "legacyKey": "Phân biệt rel=\"preload\" và rel=\"prefetch\"?"
   },
   {
@@ -144,21 +144,21 @@ export const BEGINNER_FLASHCARDS: FlashcardItem[] = [
     "id": "fc-20",
     "ch": "Chương 3",
     "q": "Con số ~14KB trong kỹ thuật Critical CSS có ý nghĩa gì?",
-    "a": "Do cơ chế TCP Slow-Start, vòng khứ hồi (round-trip) đầu tiên của kết nối TCP mới thường truyền tối đa ~10 gói tin (~14KB đã nén). Gói gọn HTML + Critical CSS trong 14KB giúp vẽ trang chỉ sau 1 RTT.",
+    "a": "Do cơ chế TCP Slow-Start, vòng khứ hồi dữ liệu đầu tiên (sau khi bắt tay kết nối) thường truyền tối đa ~10 gói tin (~14KB đã nén). Gói gọn phản hồi đầu (HTTP headers + HTML + Critical CSS) trong ~14KB giúp trình duyệt nhận đủ dữ liệu vẽ trang ngay sau 1 RTT truyền tải.",
     "legacyKey": "Con số ~14KB trong kỹ thuật Critical CSS có ý nghĩa gì?"
   },
   {
     "id": "fc-21",
     "ch": "Chương 4",
     "q": "Thứ tự chuẩn của 1 vòng lặp Event Loop trong trình duyệt?",
-    "a": "(1) Lấy đúng 1 Macrotask chạy đến khi hết Call Stack (Run-to-completion) → (2) Xả SẠCH toàn bộ Microtask Queue (Promise/await) → (3) Nếu đến nhịp khung hình: chạy rAF → Style → Layout → Paint.",
+    "a": "(1) Lấy đúng 1 Macrotask chạy đến khi hết Call Stack (Run-to-completion) → (2) Xả SẠCH toàn bộ Microtask Queue (Promise/await) → (3) Nếu đến nhịp khung hình (vsync): chạy rAF → Style → Layout → Paint → Composite.",
     "legacyKey": "Thứ tự chuẩn của 1 vòng lặp Event Loop trong trình duyệt?"
   },
   {
     "id": "fc-22",
     "ch": "Chương 4",
     "q": "Long Task là gì và tại sao scheduler.yield() tốt hơn setTimeout(fn, 0)?",
-    "a": "Long Task là tác vụ chiếm Main Thread > 50ms. scheduler.yield() nhường Main Thread cho input/render rồi ưu tiên tiếp tục phần việc còn lại trước các script bên thứ 3, trong khi setTimeout đẩy xuống tận cuối Task Queue.",
+    "a": "Long Task là tác vụ chiếm Main Thread > 50ms. scheduler.yield() nhường Main Thread cho input/render rồi ưu tiên tiếp tục phần việc còn lại trước các script bên thứ 3, trong khi setTimeout đẩy xuống tận cuối Task Queue (vẫn cần fallback setTimeout vì Safari chưa hỗ trợ).",
     "legacyKey": "Long Task là gì và tại sao scheduler.yield() tốt hơn setTimeout(fn, 0)?"
   },
   {

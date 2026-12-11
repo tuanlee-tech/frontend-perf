@@ -27,10 +27,9 @@ Bài học cuối Chương 1 đóng vai trò "bản đồ tổng hợp", kết n
 Để trình duyệt hiển thị pixel đầu tiên nhanh nhất có thể, mọi kỹ thuật tối ưu tải trang đều quy về việc tác động lên ít nhất 1 trong 3 biến số sau:
 
 1. **Giảm số lượng Critical Resources (Tài nguyên nằm trên đường găng):**
-   - Biến `<script>` đồng bộ thành `defer`/`async` (Chương 3).
-   - Loại bỏ tài nguyên chưa cần cho màn hình đầu tiên bằng `loading="lazy"` và Code Splitting (Chương 2 & 3).
+   - Biến `<script>` đồng bộ thành `defer`/`async` và tách bớt JS/CSS không cần thiết bằng Code Splitting (Chương 2 & 3).
+   - Dùng `loading="lazy"` cho ảnh nằm dưới màn hình để **giảm cạnh tranh băng thông mạng** cho các tài nguyên đường găng và ảnh LCP (lưu ý: ảnh không phải render-blocking trong CRP, nhưng vẫn tranh băng thông tải).
    - Đánh dấu CSS không áp dụng cho thiết bị hiện tại bằng `media="..."` (Chương 1).
-:::
 
 2. **Giảm tổng số Critical Bytes (Dung lượng tải của đường găng):**
    - Tách gói mã nguồn (**Code Splitting**) để không tải mã của trang khác (Chương 2).
@@ -41,6 +40,7 @@ Bài học cuối Chương 1 đóng vai trò "bản đồ tổng hợp", kết n
    - Thiết lập kết nối sớm tới domain quan trọng bằng `preconnect` / `dns-prefetch` (Chương 3).
    - Khai báo tài nguyên bị ẩn sâu bằng `preload` và tăng ưu tiên ảnh LCP bằng `fetchpriority="high"` (Chương 3).
    - Loại bỏ chuỗi tải nối tiếp (CSS `@import`, redirect nhiều bước, chuỗi JS → API → ảnh).
+:::
 
 ### 3. Cầu nối sang các chương tiếp theo
 - Sau khi màn hình đầu tiên đã hiện ra nhanh (FCP/LCP tốt), trình duyệt còn phải **phản hồi mượt mà khi người dùng tương tác** — đó là bài toán của **Chương 4 (Event Loop & Long Task)** nhằm tối ưu INP.

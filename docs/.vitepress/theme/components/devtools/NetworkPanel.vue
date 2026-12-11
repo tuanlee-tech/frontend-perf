@@ -56,6 +56,16 @@ function reqDurationLabel(req: NetworkRequest): string {
   if (props.currentMs < req.endMs) return `${Math.round(props.currentMs - req.startMs)} ms`
   return `${req.endMs - req.startMs} ms`
 }
+
+function railBadgeStyle(ms: number, color: string) {
+  const p = pct(ms)
+  const translate = p > 78 ? 'translateX(-100%)' : p > 18 ? 'translateX(-50%)' : 'translateX(0)'
+  return {
+    left: `${p}%`,
+    background: color,
+    transform: translate,
+  }
+}
 </script>
 
 <template>
@@ -87,6 +97,22 @@ function reqDurationLabel(req: NetworkRequest): string {
             <div class="col-wf">
               <span>Waterfall</span>
               <span class="wf-axis-max">0 ms → {{ durationMs }} ms</span>
+            </div>
+          </div>
+
+          <!-- Dedicated Milestone Marker Rail for Network Waterfall -->
+          <div v-if="lane.markers?.length" class="dt-net-row dt-net-marker-rail">
+            <div class="col-span-meta">Mốc sự kiện</div>
+            <div class="col-wf dt-marker-rail-canvas">
+              <template v-for="mk in lane.markers" :key="mk.label">
+                <div
+                  v-if="currentMs >= mk.ms"
+                  class="dt-rail-badge"
+                  :style="railBadgeStyle(mk.ms, mk.color)"
+                >
+                  {{ mk.label }}
+                </div>
+              </template>
             </div>
           </div>
 
@@ -127,15 +153,13 @@ function reqDurationLabel(req: NetworkRequest): string {
               class="col-wf wf-track"
               :class="{ 'cell-spot': req.spotlight === 'waterfall' || req.spotlight === 'ttfb' || req.spotlight === 'dns-ssl' }"
             >
-              <!-- Vertical milestone markers (FCP / LCP / DCL / Load) -->
+              <!-- Vertical milestone lines (labels moved to top marker rail) -->
               <template v-for="mk in lane.markers || []" :key="mk.label">
                 <div
                   v-if="currentMs >= mk.ms"
                   class="wf-marker"
                   :style="{ left: `${pct(mk.ms)}%`, borderColor: mk.color }"
-                >
-                  <span class="wf-marker-lbl" :style="{ background: mk.color }">{{ mk.label }}</span>
-                </div>
+                ></div>
               </template>
 
               <!-- Synchronized Playhead -->
