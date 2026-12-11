@@ -48,6 +48,8 @@ Theo [web.dev - Lazy load images and `<iframe>` elements](https://web.dev/learn/
 
 ### 5. Ví dụ minh họa cụ thể
 
+<DevToolsSim preset="ch3-lazy-loading" />
+
 ::: code-group
 ```html [hero-and-gallery.html]
 <!-- ĐÚNG: Ảnh Hero (Above-the-fold / LCP) KHÔNG BAO GIỜ dùng loading="lazy" -->

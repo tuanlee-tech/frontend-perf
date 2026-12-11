@@ -24,6 +24,8 @@ Ngoài việc xem bảng kích thước và tốc độ cơ bản, Network Tab c
 :::
 
 ### 2. Các kỹ thuật nâng cao cần làm chủ
+
+<DevToolsSim preset="ch5-network-advanced" />
 ::: info Nguồn tham khảo
 Dựa trên [Chrome DevTools - Network panel overview](https://developer.chrome.com/docs/devtools/network/overview):
 :::

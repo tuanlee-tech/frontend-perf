@@ -50,6 +50,8 @@ Khi bundler (Vite/Rollup hoặc Webpack) quét mã nguồn và gặp câu lệnh
 
 ### 5. Ví dụ minh họa cụ thể
 
+<DevToolsSim preset="ch2-code-splitting" />
+
 **Ví dụ 1 — Vanilla JS (Interaction-based Splitting):**
 
 ::: code-group

@@ -45,6 +45,8 @@ Theo [Chrome DevTools - Network panel overview](https://developer.chrome.com/doc
 :::
 
 ### 4. Ví dụ minh họa thực tế
+
+<DevToolsSim preset="ch5-network-basic" />
 Khi kiểm tra một file `app.js` trong Network Tab:
 - **Headers → Response Headers:** Kiểm tra `content-encoding: br` (hoặc `gzip`) và `cache-control: public, max-age=31536000, immutable`.
 - **Size:** Nếu thấy `250 kB / 250 kB` (hai số bằng nhau) → File đó **CHƯA ĐƯỢC NÉN** Gzip/Brotli! Nếu thấy `62 kB / 250 kB` → Đã nén rất tốt (~75%).

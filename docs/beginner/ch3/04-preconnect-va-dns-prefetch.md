@@ -50,6 +50,8 @@ Theo [web.dev - Establish network connections early](https://web.dev/articles/pr
 | **Vai trò kết hợp** | Ưu tiên chính cho domain critical | Làm **fallback** bổ trợ cho trình duyệt cũ hoặc cho domain thứ yếu |
 
 ### 5. Ví dụ minh họa cụ thể
+
+<DevToolsSim preset="ch3-preconnect" />
 ```html
 <head>
   <!-- Ví dụ kinh điển của Google Fonts:

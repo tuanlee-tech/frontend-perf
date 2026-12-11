@@ -48,6 +48,8 @@ Quá trình Tree Shaking diễn ra qua 2 giai đoạn phối hợp giữa **Bund
 :::
 
 ### 5. Ví dụ minh họa cụ thể
+
+<DevToolsSim preset="ch2-tree-shaking" />
 ```javascript
 // utils.js
 export function add(a, b) {

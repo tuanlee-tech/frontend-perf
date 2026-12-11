@@ -43,6 +43,8 @@ Theo [Chrome DevTools - Lighthouse](https://developer.chrome.com/docs/devtools/l
 :::
 
 ### 4. Quy trình chạy Lighthouse chuẩn không bị nhiễu
+
+<DevToolsSim preset="ch5-lighthouse" />
 1. Mở cửa sổ **Chrome Incognito** (không có extension).
 2. Chọn Device: **Mobile** (luôn ưu tiên tối ưu Mobile trước, vì Desktop thường dễ đạt điểm cao hơn nhiều).
 3. Trong Settings (biểu tượng bánh răng): bật **Clear storage** (để đo cold cache), chế độ **Simulated throttling**.

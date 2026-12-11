@@ -53,6 +53,8 @@ Theo [web.dev - Minify and compress network payloads with brotli](https://web.de
 | **Có nên dùng cả hai không?** | **Bắt buộc kết hợp cả hai!** Minify trước rồi mới Compress. | **Bắt buộc kết hợp cả hai!** |
 
 ### 5. Ví dụ minh họa cụ thể
+
+<DevToolsSim preset="ch2-minify-brotli" />
 **Cấu hình Minify trong Vite (`vite.config.js`):**
 ```javascript
 export default {

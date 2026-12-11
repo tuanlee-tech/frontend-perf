@@ -45,6 +45,8 @@ Tại sao CSS chặn **Render** nhưng **KHÔNG chặn HTML Parser** (trừ khi 
 
 ### 5. Ví dụ minh họa cụ thể
 
+<DevToolsSim preset="ch1-render-blocking" />
+
 ::: code-group
 ```html [❌ Chặn Render dư thừa]
 <!-- CHẶN RENDER trên mọi thiết bị dù print.css chỉ dùng khi in -->

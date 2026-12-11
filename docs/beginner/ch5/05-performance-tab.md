@@ -53,6 +53,8 @@ Dựa trên [Chrome DevTools - Analyze runtime performance](https://developer.ch
    - Chuyển xuống tab **Bottom-Up** ở khung dưới cùng, sắp xếp theo **Self Time** (thời gian riêng hàm đó tiêu tốn) hoặc **Total Time** (tổng thời gian gồm cả hàm con nó gọi) → click trực tiếp vào link `file.js:dòng` để nhảy thẳng tới dòng code thủ phạm!
 
 ### 4. Ví dụ chẩn đoán thực tế (Đọc 1 tương tác chậm INP = 420ms)
+
+<DevToolsSim preset="ch5-performance" />
 Khi ghi trace và click vào thanh tương tác trong track **Interactions**:
 - **Input Delay = 280ms:** Nhìn ngay phía trên ở track **Main**, thấy một Long Task của script bên thứ 3 đang chạy đúng lúc user click → *Giải pháp:* Trì hoãn/chia nhỏ Long Task khởi tạo đó (Bài 4.2).
 - **Processing Duration = 110ms:** Nhìn vào Bottom-Up, thấy hàm `filterAndSort()` tốn 105ms → *Giải pháp:* Debounce hoặc đẩy sang Web Worker / tối ưu thuật toán (Bài 4.2).

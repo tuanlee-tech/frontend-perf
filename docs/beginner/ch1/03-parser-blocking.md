@@ -57,6 +57,8 @@ Giả sử trong `<head>` bạn viết:
 | **Cách hóa giải chính** | Tách Critical CSS, dùng `media`, thu gọn CSS | Dùng `defer`, `async`, `type="module"`, hoặc đặt cuối `<body>` |
 
 ### 5. Ví dụ minh họa cụ thể
+
+<DevToolsSim preset="ch1-parser-blocking" />
 ```html
 <!-- ANTI-PATTERN: Đặt script đồng bộ nặng trong <head> -->
 <head>

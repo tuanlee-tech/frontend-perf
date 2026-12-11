@@ -48,6 +48,8 @@ Preload Scanner cực nhanh nhưng lại **"mù" JavaScript và "mù" CSS**. Nó
 :::
 
 ### 5. Ví dụ minh họa cụ thể
+
+<DevToolsSim preset="ch1-preload-scanner" />
 ```html
 <!-- TỆ: Preload Scanner KHÔNG nhìn thấy hero.webp -->
 <div class="hero-banner"></div>

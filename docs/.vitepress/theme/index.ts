@@ -8,6 +8,7 @@ import '@fontsource-variable/inter'
 import '@fontsource-variable/jetbrains-mono'
 import 'virtual:group-icons.css'
 import './custom.css'
+import './devtools.css'
 
 import Layout from './Layout.vue'
 import CourseHub from './components/CourseHub.vue'
@@ -22,6 +23,7 @@ import EventLoopDiagram from './components/EventLoopDiagram.vue'
 import CwvMeter from './components/CwvMeter.vue'
 import ComparisonCard from './components/ComparisonCard.vue'
 import LabChecklist from './components/LabChecklist.vue'
+import DevToolsSim from './components/devtools/DevToolsSim.vue'
 
 export default {
   extends: DefaultTheme,
@@ -39,6 +41,7 @@ export default {
     app.component('CwvMeter', CwvMeter)
     app.component('ComparisonCard', ComparisonCard)
     app.component('LabChecklist', LabChecklist)
+    app.component('DevToolsSim', DevToolsSim)
   },
   setup() {
     const route = useRoute()

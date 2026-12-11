@@ -45,6 +45,8 @@ Theo [web.dev - Optimize long tasks](https://web.dev/articles/optimize-long-task
 
 ### 4. Ví dụ minh họa cụ thể
 
+<DevToolsSim preset="ch4-long-task" />
+
 **Ví dụ 1 — Hàm `yieldToMain()` chuẩn hỗ trợ đa trình duyệt + gom lô theo ngưỡng 50ms:**
 ```javascript
 // Hàm helper hỗ trợ scheduler.yield() và fallback về setTimeout cho trình duyệt chưa hỗ trợ

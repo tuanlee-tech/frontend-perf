@@ -29,6 +29,8 @@ Làm sao biết chính xác file `main.js` hay `styles.css` của bạn đang ch
 - **Ngưỡng cảnh báo của Lighthouse:** Lighthouse gắn cờ mọi file JavaScript có **trên 20 KiB** mã chưa được sử dụng ([Chrome for Developers - Remove unused JavaScript](https://developer.chrome.com/docs/lighthouse/performance/unused-javascript)).
 
 ### 3. Quy trình sử dụng Coverage Tab từng bước
+
+<DevToolsSim preset="ch5-coverage" />
 ::: info Nguồn tham khảo
 Theo [Chrome DevTools - Coverage](https://developer.chrome.com/docs/devtools/coverage):
 1. Mở DevTools → bấm `Ctrl+Shift+P` (Windows/Linux) hoặc `Cmd+Shift+P` (Mac) để mở **Command Menu** → gõ `coverage` → chọn **Show Coverage** (hoặc menu 3 chấm `More tools > Coverage`).
