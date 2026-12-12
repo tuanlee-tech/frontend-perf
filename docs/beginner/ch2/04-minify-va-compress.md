@@ -87,8 +87,14 @@ gzip_types text/plain text/css text/javascript application/javascript applicatio
 Kỹ sư kia đã bật **Brotli level 11 cho nén động** ngay trên server live khiến CPU quá tải giữa Flash Sale, còn người kia tắt Minify làm CPU client phải parse toàn bộ khoảng trắng và tên biến dài dòng. Cách chuẩn: luôn **Minify lúc build**, tạo sẵn file `.br` level 11 tĩnh (`brotli_static on`), và chỉ đặt mức `4`–`5` (hoặc Zstd) cho các response HTML/JSON sinh động.
 :::
 
-### Bài tập tổng hợp Chương 2
+### Bài tập tổng hợp Chương 2 (Kết quả đo Trước & Sau tối ưu)
+Tổng hợp cả 3 đòn bẩy của Chương 2 (**Code Splitting** + **Tree Shaking** + **Minify & Brotli**) trên `perf-lab` giúp lượng JS phải truyền qua mạng giảm từ **`640 KB`** xuống chỉ còn **`52 KB`** (`-91.8%`), kèm header `content-encoding: br`:
+
+<DevToolsSim preset="lab-ch2-l4" />
+
+::: details Muốn tự làm lại trên dự án của bạn để đối chiếu?
 Lấy 1 dự án React/Vite hoặc `perf-lab`: (1) Ghi lại tổng kích thước JS ban đầu (chưa nén & gzip); (2) Áp dụng ít nhất 1 `import()` động, kiểm chứng Tree Shaking đã xóa hàm thừa, và bật Minify + Compression; (3) Lập bảng so sánh số chunk, Transfer Size và Resource Size trước/sau.
+:::
 
 *Ép nhỏ được dung lượng tài nguyên rồi, nhưng trang web vẫn còn hàng chục ảnh và script cần tải. Nếu quăng tất cả lên mạng tranh băng thông cùng lúc, ảnh Hero vẫn có thể về đích muộn — và ngay ở Bài 3.1 có một cái bẫy quen thuộc khiến nhiều site tụt thảm hại điểm LCP chỉ vì quá ham `loading="lazy"`.*
 

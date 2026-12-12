@@ -66,8 +66,14 @@ Nhìn vào 3 làn chạy trên sơ đồ, bạn sẽ nhớ suốt đời bản c
 Trên mạng 4G chậm, file nhỏ `app-plugin.js` (`12 KB`) tải xong sớm hơn file `vendor-config.js` (`280 KB`) khá nhiều. Vì cả hai đều gắn `async`, `app-plugin.js` ngắt Parser chạy ngay trước khi `window.APP_CONFIG` kịp tồn tại. Chuyển cả hai sang **`defer`** (hoặc **`type="module"`**) đảm bảo vừa tải song song từ `<head>`, vừa chạy đúng thứ tự `vendor-config.js → app-plugin.js` sau khi HTML parse xong.
 :::
 
-### Tự tái hiện lỗi Race Condition trên Slow 4G
-Tạo `a.js` (nặng ~300KB, gán `window.APP_CONFIG = { version: 1 }`) và `b.js` (đọc `window.APP_CONFIG.version`). Nhúng cả hai bằng `async` rồi tải trên mạng **Slow 4G** để tận mắt chứng kiến lỗi race condition; sau đó đổi sang `defer` để thấy mọi lần chạy đều ổn định 100%.
+### Thực hành tái hiện lỗi Race Condition trên mạng Slow 4G
+Khi nhúng `a.js` (`300 KB`, gán `window.APP_CONFIG`) và `b.js` (`12 KB`, đọc `APP_CONFIG.version`) bằng `async` trên mạng **Slow 4G**, `b.js` về đích trước ở `340ms` và ném lỗi đỏ ngay trong **Console Drawer**; đổi sang `defer` khóa chặt thứ tự `a.js → b.js` 100%:
+
+<DevToolsSim preset="lab-ch3-l2" />
+
+::: details Muốn tự làm lại trên DevTools thật để đối chiếu?
+Tạo `a.js` (nặng ~300KB, gán `window.APP_CONFIG = { version: 1 }`) và `b.js` (đọc `window.APP_CONFIG.version`). Nhúng cả hai bằng `async` rồi tải trên mạng **Slow 4G** để tận mắt chứng kiến lỗi `ReferenceError` trong Console; sau đó đổi sang `defer` để thấy mọi lần chạy đều ổn định 100%.
+:::
 
 *Điều phối được lúc script tải xong rồi, vậy với những font chữ hoặc ảnh Hero bị chôn sâu trong CSS cần tải sớm hơn nữa thì sao? Hãy cẩn thận: ở Bài 3.3, thiếu đúng một thuộc tính quen thuộc có thể khiến trình duyệt tải trùng file font 2 lần qua mạng.*
 

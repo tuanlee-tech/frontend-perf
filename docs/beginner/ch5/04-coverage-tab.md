@@ -54,8 +54,14 @@ Theo [Chrome DevTools - Coverage](https://developer.chrome.com/docs/devtools/cov
 Code mở Giỏ hàng và Áp mã giảm giá bị tô **đỏ** chỉ vì mới bấm Reload Trang chủ rồi dừng, chưa hề bấm thử vào nút Giỏ hàng trong lúc ghi Coverage. Cách xử lý chuẩn không phải xóa bừa, mà tách phần đó thành chunk riêng qua `await import('./cart-modal.js')` (Bài 2.2) để vừa nhẹ Trang chủ, vừa giữ nguyên tính năng khi bấm.
 :::
 
-### Tự soi mã thừa trên trang thật
+### Thực hành soi mã thừa JS vs. CSS trên trang TMĐT mẫu
+Kết quả ghi Coverage khi tải Trang chủ của một trang thương mại điện tử mẫu: tổng cộng **71% mã chưa chạy lúc mở trang (`284 KB / 400 KB`)**, nổi bật là `chat-widget.js` dư **92%** và `legacy-checkout.css` dư **84%**:
+
+<DevToolsSim preset="lab-ch5-l4" />
+
+::: details Muốn tự làm lại trên DevTools thật để đối chiếu?
 Mở Coverage Tab trên 1 website tin tức hoặc thương mại điện tử bất kỳ, chạy Reload để ghi coverage. Lọc riêng **CSS** và riêng **JS**, ghi % mã chưa dùng, rồi click vào file JS nặng nhất xem phần vạch đỏ rơi vào nhóm nào trong 3 nhóm trên — sau đó thử bấm mở menu/modal để xem vạch đỏ đổi sang xanh ngay trước mắt.
+:::
 
 *Mạng (5.1–5.2), điểm tổng (5.3) và mã thừa (5.4) đều đã có công cụ soi. Nhưng khi người dùng bấm lọc sản phẩm khiến giao diện đơ nửa giây hoặc banner bật ra đẩy chữ nhảy, ta cần công cụ cuối cùng mạnh nhất của Chrome DevTools — Performance Tab ở Bài 5.5.*
 

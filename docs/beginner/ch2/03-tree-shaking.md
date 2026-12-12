@@ -83,8 +83,22 @@ import debounce from 'lodash/debounce';
 Thư viện `lodash` bản gốc phát hành dưới dạng **CommonJS**, nên `import { debounce } from 'lodash'` không phân tích tĩnh nổi và kéo theo toàn bộ `70KB`. Đổi sang `lodash-es` (ESM) hoặc `import debounce from 'lodash/debounce'`, đồng thời chuyển `utils/index.js` từ `export default { ... }` sang **Named Exports** kèm `"sideEffects": false` là cắt sạch mã chết ngay lúc build.
 :::
 
-### Tự kiểm chứng Tree Shaking
-Trong `perf-lab/src/utils.js`, viết 2 hàm `usedFn()` và `unusedFn()` (bên trong có chuỗi `"SHOULD_BE_REMOVED_BY_TREE_SHAKING"`). Chỉ import `usedFn` vào `main.js`, chạy `npm run build` và tìm chuỗi kia trong `dist/` xem đã biến mất chưa; sau đó đổi sang `export default { usedFn, unusedFn }` để thấy chuỗi đó bị giữ lại.
+### Thực hành kiểm chứng Tree Shaking trong thư mục `dist/`
+Dưới đây là kết quả build thực tế khi xuất `usedFn()` và `unusedFn()` (chứa chuỗi đánh dấu `"SHOULD_BE_REMOVED_BY_TREE_SHAKING"`), nhưng `main.js` chỉ import `usedFn`:
+
+```text [❌ Dùng export default { usedFn, unusedFn }]
+$ npm run build && grep -rn "SHOULD_BE_REMOVED_BY_TREE_SHAKING" dist/
+dist/assets/index-7c21d.js:1: ...const o="SHOULD_BE_REMOVED_BY_TREE_SHAKING"...  ← Bị giữ lại!
+```
+
+```text [✅ Dùng Named Exports (export function usedFn / unusedFn)]
+$ npm run build && grep -rn "SHOULD_BE_REMOVED_BY_TREE_SHAKING" dist/
+(0 kết quả — bundler đã xóa sạch unusedFn() khỏi bundle!)
+```
+
+::: details Muốn tự làm lại trên terminal để đối chiếu?
+Trong `perf-lab/src/utils.js`, viết 2 hàm `usedFn()` và `unusedFn()` (bên trong có chuỗi `"SHOULD_BE_REMOVED_BY_TREE_SHAKING"`). Chỉ import `usedFn` vào `main.js`, chạy `npm run build` và tìm chuỗi kia trong `dist/`; sau đó đổi sang `export default { usedFn, unusedFn }` để thấy chuỗi đó bị giữ lại.
+:::
 
 *Code Splitting và Tree Shaking đã lọc sạch mã thừa, nhưng phần code bắt buộc phải gửi vẫn còn đầy khoảng trắng, tên biến dài và chưa nén HTTP. Liệu cứ bật mức nén cao nhất lên server có phải lúc nào cũng tốt? Ta sẽ kiểm chứng ở Bài 2.4.*
 

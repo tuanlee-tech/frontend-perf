@@ -20,13 +20,6 @@ const speed = ref<0.5 | 1>(1)
 let rafId: number | null = null
 let lastTs: number | null = null
 
-const TABS: Array<{ id: DevToolsPanelType; label: string }> = [
-  { id: 'network', label: 'Network' },
-  { id: 'performance', label: 'Performance' },
-  { id: 'coverage', label: 'Coverage' },
-  { id: 'lighthouse', label: 'Lighthouse' },
-]
-
 watch(
   () => props.durationMs,
   (d) => {
@@ -136,30 +129,8 @@ onUnmounted(() => stopRaf())
       </span>
     </div>
 
-    <!-- Chrome DevTools Window Frame -->
-    <div class="dt-window">
-      <div class="dt-chrome-bar">
-        <div class="dt-window-dots" aria-hidden="true">
-          <span class="dot r"></span>
-          <span class="dot y"></span>
-          <span class="dot g"></span>
-        </div>
-        <div class="dt-tabs" role="tablist" aria-label="Chrome DevTools Panels">
-          <span
-            v-for="t in TABS"
-            :key="t.id"
-            class="dt-tab"
-            :class="{ active: t.id === panel }"
-          >
-            {{ t.label }}
-          </span>
-        </div>
-        <div class="dt-toolbar-chips">
-          <span v-for="chip in toolbarChips" :key="chip" class="dt-chip">{{ chip }}</span>
-        </div>
-      </div>
-
-      <!-- Playback & Scrubber Bar -->
+    <!-- Shared Playback & Synced Narration Card (Outside Chrome DevTools Windows) -->
+    <div class="dt-playback-card">
       <div class="dt-controls">
         <div class="dt-ctrl-btns">
           <button type="button" class="dt-play-btn" @click="togglePlay">
@@ -190,16 +161,15 @@ onUnmounted(() => stopRaf())
         </div>
       </div>
 
-      <!-- Synced Milestone Narration -->
       <div v-if="activeMilestone" class="dt-milestone-bar" :class="activeMilestone.tone || 'info'">
         <span class="dt-milestone-dot"></span>
         <span>{{ activeMilestone.label }}</span>
       </div>
+    </div>
 
-      <!-- Panel Body -->
-      <div class="dt-body">
-        <slot :current-ms="currentMs" :progress-pct="progressPct" :duration-ms="durationMs" />
-      </div>
+    <!-- Standalone Chrome DevTools Window(s) -->
+    <div class="dt-windows-host">
+      <slot :current-ms="currentMs" :progress-pct="progressPct" :duration-ms="durationMs" />
     </div>
 
     <!-- Numbered Callout Annotations -->

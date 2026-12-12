@@ -43,22 +43,69 @@ body {
 .version-pill {
   display: inline-flex;
   align-items: center;
-  margin-left: 8px;
-  padding: 2px 8px;
+  margin-left: 6px;
+  padding: 1px 6px;
   border-radius: 999px;
-  font-size: 0.72rem;
+  font-size: 0.68rem;
   font-weight: 700;
   font-family: var(--vp-font-family-mono);
   color: var(--vp-c-brand-1);
   background: var(--vp-c-brand-soft);
   border: 1px solid rgba(59, 130, 246, 0.28);
   text-decoration: none !important;
-  line-height: 1.4;
+  line-height: 1.35;
   white-space: nowrap;
+  flex-shrink: 0;
+  cursor: pointer;
 }
 .version-pill:hover {
   background: var(--vp-c-brand-1);
   color: #fff;
+}
+
+@media (min-width: 960px) {
+  :root {
+    --vp-sidebar-width: 296px;
+  }
+  .VPNavBarTitle.has-sidebar .title {
+    font-size: 14.5px;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+  .VPNavBarTitle.has-sidebar .logo {
+    height: 22px;
+    margin-right: 6px;
+  }
+}
+
+@media (max-width: 420px) {
+  .version-pill {
+    font-size: 0.65rem;
+    padding: 1px 5px;
+    margin-left: 5px;
+  }
+}
+
+.VPSidebar {
+  --sb-thumb: rgba(148, 163, 184, 0.35);
+  --sb-track: transparent;
+  scrollbar-width: thin;
+  scrollbar-color: var(--sb-thumb) var(--sb-track);
+}
+@supports not (scrollbar-color: auto) {
+  .VPSidebar {
+    scrollbar-width: auto;
+  }
+  .VPSidebar::-webkit-scrollbar {
+    width: 6px;
+  }
+  .VPSidebar::-webkit-scrollbar-thumb {
+    background: var(--sb-thumb);
+    border-radius: 999px;
+  }
+  .VPSidebar::-webkit-scrollbar-track {
+    background: var(--sb-track);
+  }
 }
 
 .version-detail {
@@ -367,7 +414,12 @@ html:not(.dark) .cwv-seg.poor { color: #b91c1c; }
 
 /* Lesson Notes */
 .lesson-notes-section {
-  margin-top: 28px;
+  margin-top: 36px;
+  padding-top: 24px;
+  border-top: 1px solid var(--vp-c-divider);
+}
+.lesson-notes-section + .VPDocFooter {
+  margin-top: 32px;
 }
 .lesson-notes-card {
   padding: 16px;

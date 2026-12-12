@@ -75,8 +75,14 @@ Trong dự án lớn, không trích xuất thủ công mà dùng công cụ buil
 Trên Landing Page chạy quảng cáo (khách thường vào 1 trang đích duy nhất với cold cache), tách phần CSS Above-the-fold (< 10KB) vào `<style>` giữ phản hồi đầu gọn trong 1 RTT (~14KB) và tải `140KB` còn lại bất đồng bộ sẽ kéo FCP rớt thẳng xuống dưới `1s`. Còn nếu đó là Web App đa trang có CSS đã purge còn 18KB, giữ file `.css` rời để cache dài hạn lại lợi hơn về tổng thể.
 :::
 
-### Bài tập tổng hợp Chương 3
+### Bài tập tổng hợp Chương 3 (Kết quả điều phối Priority trang Landing Page)
+Áp dụng trọn bộ kỹ thuật Chương 3 cho Landing Page mẫu (`fetchpriority="high"` cho ảnh Hero, `preconnect` font, `defer` cho JS chính, `loading="lazy"` cho ảnh footer): ảnh Hero vọt lên **`Priority: Highest`** và kéo LCP từ **`1380ms` xuống `760ms` (`-620ms`)**:
+
+<DevToolsSim preset="lab-ch3-l5" />
+
+::: details Muốn tự làm lại trên DevTools thật để đối chiếu?
 Thiết kế một trang Landing Page mẫu gồm: 1 ảnh Hero LCP (`fetchpriority="high"`, không `lazy`), 1 Google Font (`preconnect` có `crossorigin`), 1 JS chính (`defer`), 1 script analytics giả lập (`async`), 10 ảnh bên dưới (`loading="lazy"`, có `width`/`height`), và 1 link `/pricing` gắn `prefetch`. Kiểm tra bằng Network Tab để xác nhận cột **Priority** và thời điểm tải của từng nhóm.
+:::
 
 *Trang web hiện ra sớm chưa phải là xong: nhiều trang tải chưa tới 1 giây nhưng khi khách bấm nút Lọc sản phẩm hoặc mở Giỏ hàng, cả màn hình bỗng đứng im nửa giây không cuộn nổi. Nguyên nhân nằm ngay ở bộ máy điều phối Event Loop của Chương 4.*
 

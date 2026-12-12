@@ -27,7 +27,7 @@ const { Layout } = DefaultTheme
       <LessonHeaderActions />
     </template>
 
-    <template #doc-after>
+    <template #doc-footer-before>
       <LessonFooterNotes />
     </template>
   </Layout>

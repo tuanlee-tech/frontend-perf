@@ -76,8 +76,14 @@ Mỗi lần trình duyệt lần đầu gọi tới một **cross-origin server*
 Chỉ cần gắn `preconnect` cho **2–3 domain cốt lõi** (`fonts.googleapis.com`, `fonts.gstatic.com` kèm `crossorigin`, và `cdn.myshop.com`) là đã xóa sạch 420ms chờ bắt tay trước khi tải font và ảnh. Còn 12 domain tracking/quảng cáo tuyệt đối không gắn `preconnect` tràn lan — nếu cần chỉ dùng `dns-prefetch` cho các domain phụ cần thiết.
 :::
 
-### Tự đo 3 pha bắt tay trong tab Timing
-Mở một website dùng Google Fonts hoặc CDN rời → DevTools **Network Tab** → click request đầu tiên tới domain đó → tab **Timing** để đo 3 dòng **DNS Lookup**, **Initial connection** và **SSL**. Thử gắn `preconnect` vào demo local của bạn để kiểm chứng 3 mục này rút ngắn hoặc dịch lên sớm hơn.
+### Thực hành đo 3 pha DNS, TCP, SSL trong sub-tab Timing
+Bấm trực tiếp vào request font tới `fonts.gstatic.com` và mở sub-tab **Timing**: khi thiếu `preconnect`, request phải gánh thêm **210ms** bắt tay mạng (`DNS 45ms + TCP 70ms + SSL 95ms`); khi gắn đủ `<link rel="preconnect" ... crossorigin>`, cả 3 pha về **`0 ms`**:
+
+<DevToolsSim preset="lab-ch3-l4" />
+
+::: details Muốn tự làm lại trên DevTools thật để đối chiếu?
+Mở một website dùng Google Fonts hoặc CDN rời → DevTools **Network Tab** → click request đầu tiên tới domain đó → mở sub-tab **Timing** để đo 3 dòng **DNS Lookup**, **Initial connection** và **SSL**. Thử gắn `preconnect` vào demo local của bạn để kiểm chứng 3 mục này rút ngắn hoặc dịch lên sớm hơn.
+:::
 
 *Đến đây ta đã đi qua đủ `lazy`, `defer`, `preload`, `prefetch`, `preconnect`. Bài 3.5 sẽ ghép toàn bộ thành một ma trận phân loại rạch ròi cho trang web — kèm câu chuyện phía sau con số ~14KB thường được nhắc tới khi nói về Critical CSS.*
 

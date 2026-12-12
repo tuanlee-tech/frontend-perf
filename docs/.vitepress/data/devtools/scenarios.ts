@@ -1,6 +1,7 @@
 import type { DevToolsScenario } from './types'
+import { LAB_DEVTOOLS_SCENARIOS } from './lab-scenarios'
 
-export const DEVTOOLS_SCENARIOS: Record<string, DevToolsScenario> = {
+const BASE_DEVTOOLS_SCENARIOS: Record<string, DevToolsScenario> = {
   'ch1-render-blocking': {
     id: 'ch1-render-blocking',
     panel: 'network',
@@ -1533,4 +1534,9 @@ export const DEVTOOLS_SCENARIOS: Record<string, DevToolsScenario> = {
       },
     ],
   },
+}
+
+export const DEVTOOLS_SCENARIOS: Record<string, DevToolsScenario> = {
+  ...BASE_DEVTOOLS_SCENARIOS,
+  ...LAB_DEVTOOLS_SCENARIOS,
 }

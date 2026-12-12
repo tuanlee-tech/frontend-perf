@@ -66,11 +66,17 @@ Theo [Chrome DevTools - Analyze runtime performance](https://developer.chrome.co
 Trên **ShopFast**, chỉ một trace 5 giây ở Performance Tab đã chỉ rõ cả 2 vấn đề: (1) Ở track **Interactions**, cú bấm "Lọc giá" dính *Input Delay + Processing Duration* kéo **INP = 420ms** vì hàm lọc đồng bộ dính **tam giác đỏ Long Task** trên track Main (tab **Bottom-Up** chỉ thẳng tên hàm và số dòng); (2) Ở track **Layout Shifts**, **hình thoi màu tím** chỉ đúng banner bật ra muộn chưa chừa chỗ (`height` / `aspect-ratio`).
 :::
 
-### Bài tập tổng hợp Chương 5 (Demo Jank chính thức từ Chrome DevTools)
+### Bài tập tổng hợp Chương 5 (Phẫu thuật Demo Jank chính thức từ Chrome DevTools)
+Dưới đây là kết quả mổ Trace 3 giây trên trang demo jank chính thức của Chrome DevTools (`devtools-samples/jank`, bật **CPU 4x slowdown**): chế độ **Unoptimized** dính **Forced Reflow** lặp đi lặp lại khiến Frame đỏ lỏm `~118ms` (`app.update()` chiếm 40.1% Self Time ở bảng **Bottom-Up**); chuyển sang **Optimized** (gom đọc trước, ghi sau) lập tức đưa khung hình về mượt **`60fps`** (`~11ms`):
+
+<DevToolsSim preset="lab-ch5-l5" />
+
+::: details Muốn tự làm lại trên trang Demo Jank thật để đối chiếu?
 Thực hành ngay trên trang demo jank chính thức của Chrome DevTools (`https://googlechrome.github.io/devtools-samples/jank/` — trích dẫn trong [Chrome DevTools](https://developer.chrome.com/docs/devtools/performance)):
 1. Mở bằng Chrome Incognito, bật **CPU 4x slowdown**.
 2. Bấm nút **Add 10** vài lần cho tới khi các ô vuông xanh di chuyển giật rõ rệt.
 3. Ghi trace dài 3 giây → soi các khung hình **Forced Reflow / Layout** lặp đi lặp lại màu tím trong Flame Chart → mở **Bottom-Up** để tìm chính xác dòng JS đọc `offsetTop` xen kẽ ghi `style.top`.
+:::
 
 *Bạn đã đi qua trọn bộ 24 bài giảng từ CRP, Payload, Delivery, Event Loop tới Bộ tứ DevTools. Bước cuối cùng để biến lý thuyết thành phản xạ thực chiến là tự tay đo đối chiếu hai phiên bản ShopFast `v1-before` và `v2-after` ngay tại [Phòng Lab Capstone](/beginner/practice).*
 

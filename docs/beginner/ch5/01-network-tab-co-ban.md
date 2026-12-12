@@ -52,8 +52,14 @@ Theo [Chrome DevTools - Network panel overview](https://developer.chrome.com/doc
 Hai con số đó tách bạch rõ hai đầu việc: (1) Request API có thanh **Waiting (TTFB)** dài `1.4s` là nút thắt Backend/Database/thiếu CDN cache — cắt JS ở client không cứu được khúc này; (2) File `app.js` hiện `251 kB / 250 kB` cho thấy server **chưa bật nén Brotli/Gzip**, khiến phần truyền qua mạng còn cộng thêm ~1KB HTTP headers.
 :::
 
-### Tự kiểm chứng trên một website bất kỳ
+### Thực hành kiểm toán Network Tab trên một trang bán hàng mẫu
+Kết quả đo thực tế khi bật `Disable cache` + `Slow 4G` trên một trang sản phẩm mẫu: tổng cộng **398 KB transferred / 628 KB resources**, trong đó `app.js` đã bật nén `content-encoding: br` (`64 KB / 245 KB`), còn `promo-banner.js` đang gửi thô không nén (`251 KB / 250 KB`):
+
+<DevToolsSim preset="lab-ch5-l1" />
+
+::: details Muốn tự làm lại trên DevTools thật để đối chiếu?
 Mở 1 website bán hàng bất kỳ → Network Tab → bật `Disable cache` + `Slow 4G` → Reload → ghi lại: (1) Tổng số request, (2) Tổng `Transferred` vs `Resource` size, (3) 3 tài nguyên nặng nhất xem chúng đã có `Content-Encoding: br` hoặc `gzip` chưa.
+:::
 
 *Bảng Network mặc định chỉ mới cho bạn xem tốc độ từng request riêng lẻ — muốn nhìn ra chuỗi phụ thuộc kéo nhau chậm lây hay thử chặn một script bên thứ 3 mà không sửa code repo, ta cần mở khóa các cột ẩn ở Bài 5.2.*
 

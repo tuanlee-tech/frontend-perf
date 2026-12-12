@@ -90,8 +90,14 @@ Dữ liệu thực tế của Google trên Chrome Android (4G) chứng minh sứ
 Component `SmartImage` gắn cứng `loading="lazy"` đã gạt chính ảnh Hero LCP đầu trang ra khỏi Preload Scanner — buộc trình duyệt chờ xong CSSOM và Layout mới đi tải ảnh. Hãy tách riêng ảnh Above-the-fold (`fetchpriority="high"`, không `loading="lazy"`), giữ đủ `width`/`height` chống CLS, và bọc YouTube embed bằng Facade Pattern.
 :::
 
-### Tự kiểm chứng trong Network Tab
+### Thực hành quan sát `loading="lazy"` trên Network Tab (Lọc Img)
+Dưới đây là kết quả đo thực tế trang có 1 ảnh Hero ở đầu và 15 ảnh lớn bên dưới gắn `loading="lazy"`: lúc mới mở trang, chỉ `hero-banner.webp` tải về; 15 ảnh dưới chỉ lần lượt tải khi người dùng cuộn xuống gần khung nhìn:
+
+<DevToolsSim preset="lab-ch3-l1" />
+
+::: details Muốn tự làm lại trên DevTools thật để đối chiếu?
 Tạo trang HTML gồm 1 ảnh Hero ở đầu trang và 15 ảnh lớn bên dưới (cách nhau đủ chiều cao màn hình). Chỉ gắn `loading="lazy"` cho 15 ảnh dưới, mở Chrome DevTools → **Network Tab** (lọc `Img`) và quan sát các request ảnh chỉ bắn lên đúng lúc bạn cuộn xuống gần tới nơi.
+:::
 
 *Sắp xếp xong đống hình ảnh, ta chuyển sang điều phối các thẻ `<script>` ngoài. Tại sao gắn nhầm `async` cho 2 script phụ thuộc lẫn nhau lại tạo ra lỗi Race Condition lúc chạy được, lúc chết tùy tốc độ mạng ở Bài 3.2?*
 

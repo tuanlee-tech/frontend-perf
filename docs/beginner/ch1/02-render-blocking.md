@@ -73,8 +73,14 @@ Hành vi chặn vẽ toàn trang ở trên áp dụng cho stylesheet trong `<hea
 Thiếu thuộc tính `media` khiến `print.css` và `desktop-sidebar.css` mặc định được tải ở mức **Highest** và chặn cổng Paint trên điện thoại. Chỉ cần gắn `media="print"` và `media="(min-width: 1024px)"`, hai file lập tức hạ xuống **Lowest** (không render-blocking), để phần giao diện chính vẽ ra ngay mà không phải đợi.
 :::
 
-### Kiểm tra cột Priority trong Network Tab
-Tạo 1 file HTML nhúng `base.css` (không có `media`) và `print.css` (`media="print"`). Mở DevTools → **Network Tab** → so sánh cột **Priority** của hai file (`Highest` vs `Lowest`).
+### Thực hành kiểm tra cột Priority trong Network Tab
+Dưới đây là kết quả đo thực tế trên Network Tab khi nhúng cùng lúc `base.css` (không có `media`) và `print.css` (`media="print"`) trong `<head>` dưới mạng **Slow 4G** — cột **Priority** phân tách rõ **`Highest`** vs **`Lowest`**:
+
+<DevToolsSim preset="lab-ch1-l2" />
+
+::: details Muốn tự làm lại trên DevTools thật để đối chiếu?
+Tạo 1 file HTML nhúng `base.css` (không có `media`) và `print.css` (`media="print"`). Mở Chrome DevTools → **Network Tab** → bật cột **Priority** và đối chiếu giá trị của hai file (`Highest` vs `Lowest`).
+:::
 
 *Gỡ được CSS chặn vẽ xong, nhiều người lại gặp một ca còn oái oăm hơn: chỉ 3 dòng `<script>` viết thẳng trong HTML (không hề tải file ngoài) đặt ngay dưới CSS lại khiến toàn bộ HTML Parser đứng hình. Chuỗi chặn dây chuyền đó vận hành ra sao ở Bài 1.3?*
 

@@ -96,8 +96,14 @@ button.addEventListener('click', async () => {
 Gắn `spinner.style.display = 'block'` mới chỉ sửa DOM trong Call Stack hiện tại; hàm lọc `800ms` chạy ngay sau đó giữ chặt Main Thread theo luật **Run-to-completion** nên Event Loop không tới được bước Render để vẽ spinner. Nhường một nhịp bằng `await nextPaint()` giúp spinner hiện ra tức thì — còn đệ quy `Promise.resolve().then(...)` đã vắt kiệt Event Loop bằng Microtask khiến bước vẽ bị khóa vĩnh viễn.
 :::
 
-### Tự kiểm chứng trong `perf-lab`
-Chạy đoạn code `spinner.style.display = 'block'` kèm vòng lặp bận `while (performance.now() - start < 800) {}` trong `perf-lab`. So sánh sự khác biệt rõ rệt trên màn hình giữa phiên bản đồng bộ và phiên bản có `await nextPaint()`.
+### Thực hành soi hiện tượng Spinner bị nuốt trong `perf-lab`
+Bản ghi Performance Tab dưới đây đối chiếu trực tiếp hai phiên bản: khi chạy ngay vòng lặp `while` 800ms sau `spinner.style.display = 'block'`, bước **Paint** bị kẹt tới **830ms**; khi nhường 1 nhịp qua `await nextPaint()`, **Spinner hiện ra ngay ở `16ms`**:
+
+<DevToolsSim preset="lab-ch4-l1" />
+
+::: details Muốn tự làm lại trên DevTools thật để đối chiếu?
+Chạy đoạn code `spinner.style.display = 'block'` kèm vòng lặp bận `while (performance.now() - start < 800) {}` trong `perf-lab`. Ghi Performance Tab để so sánh thời điểm bước **Paint** giữa phiên bản đồng bộ và phiên bản có `await nextPaint()`.
+:::
 
 *`nextPaint()` mới chỉ giúp spinner kịp hiện trước khi đứng hình — chứ lúc hàm `800ms` chạy thì trang vẫn đơ không bấm hủy được. Bài 4.2 sẽ chỉ cách chia nhỏ tác vụ hoặc đẩy việc nặng sang luồng nền để giao diện luôn mượt dưới 50ms.*
 

@@ -79,8 +79,14 @@ Hai vũ khí đi kèm rất hay dùng trong app hiện đại:
 File `inter.woff2` bị tải đúp chỉ vì thiếu duy nhất thuộc tính **`crossorigin`** trên thẻ `<link rel="preload">`: một lượt non-CORS do `preload` gọi và một lượt CORS anonymous do `@font-face` gọi lại. Thêm `crossorigin` vào thẻ `preload` và giữ `preload` tối đa 1–3 tài nguyên then chốt sẽ dẹp sạch request trùng lặp.
 :::
 
-### Tự kiểm chứng trong Network Tab
-Thêm `<link rel="preload" href="/demo.woff2" as="font" type="font/woff2">` (cố tình thiếu `crossorigin`) vào `index.html`, gọi font đó trong CSS, rồi mở Network Tab quan sát 2 request tải trùng; sau đó thêm `crossorigin` để thấy chỉ còn đúng 1 request.
+### Thực hành kiểm chứng lỗi Preload thiếu `crossorigin` trên Network Tab
+Thử gắn `<link rel="preload" href="/demo.woff2" as="font" type="font/woff2">` nhưng cố tình bỏ quên `crossorigin`: Chrome tải trùng `demo.woff2` **2 lần** và báo cảnh báo vàng ngay trong **Console Drawer**. Bổ sung đủ `crossorigin` lập tức gom lại còn **1 request** duy nhất:
+
+<DevToolsSim preset="lab-ch3-l3" />
+
+::: details Muốn tự làm lại trên DevTools thật để đối chiếu?
+Thêm `<link rel="preload" href="/demo.woff2" as="font" type="font/woff2">` (cố tình thiếu `crossorigin`) vào `index.html`, gọi font đó trong CSS, rồi mở Network Tab + Console Drawer quan sát 2 request tải trùng; sau đó thêm `crossorigin` để thấy chỉ còn đúng 1 request.
+:::
 
 *Khi tài nguyên như font hoặc ảnh CDN nằm ở một tên miền khác, trình duyệt còn mất thêm `100–500ms` chỉ để dò IP và bắt tay bảo mật TLS trước khi kịp gửi request. Làm sao rút ngắn khoảng chờ bắt tay này ngay từ đầu — xem ở Bài 3.4.*
 

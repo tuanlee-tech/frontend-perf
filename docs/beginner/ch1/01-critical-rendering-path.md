@@ -89,8 +89,14 @@ Xét đoạn code tối giản sau để kiểm chứng khác biệt giữa DOM 
 Đồng nghiệp của bạn bị đánh lừa bởi `visibility: hidden`: 4.950 thẻ ẩn **vẫn nằm nguyên trong Render Tree** và bị tính Layout mỗi khi đổi filter. Đổi sang `display: none`, không render phần tử ngoài màn hình, hoặc dùng `content-visibility: auto` sẽ cắt sạch chi phí Layout thừa đó — còn animation mượt 60fps nhờ đi thẳng xuống bước **Composite** trên GPU.
 :::
 
-### Thực hành trên Performance Tab
-Mở Chrome DevTools → tab **Performance** → bấm Record & Reload một trang bất kỳ → phóng to 500ms đầu tiên và tìm đúng vị trí 6 nhãn: **Parse HTML**, **Parse Stylesheet**, **Recalculate Style**, **Layout**, **Paint**, và **Composite Layers**.
+### Thực hành trên Performance Tab: Phóng to 500ms đầu tiên
+Dưới đây là bản ghi **Performance Tab** được phóng to đúng **500ms đầu tiên** của trang mẫu — đánh dấu trọn vẹn 6 công đoạn CRP nối tiếp nhau từ **Parse HTML** đến **Composite Layers**:
+
+<DevToolsSim preset="lab-ch1-l1" />
+
+::: details Muốn tự làm lại trên DevTools thật để đối chiếu?
+Mở Chrome DevTools → tab **Performance** → bấm Record & Reload một trang bất kỳ → phóng to 500ms đầu tiên trên track **Main** và tìm đúng vị trí 6 nhãn: **Parse HTML**, **Parse Stylesheet**, **Recalculate Style**, **Layout**, **Paint**, và **Composite Layers**.
+:::
 
 *Nếu thiếu CSSOM trình duyệt nhất quyết chưa dám vẽ màn hình — vậy chỉ một file `print.css` dùng cho máy in đặt nhầm trong `<head>` có thể giữ màn hình trắng xóa lâu đến mức nào? Hãy xem trực tiếp ở Bài 1.2.*
 

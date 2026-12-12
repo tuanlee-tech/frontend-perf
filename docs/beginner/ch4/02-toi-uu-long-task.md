@@ -122,8 +122,14 @@ searchInput.addEventListener('input', debounce((e) => {
 Ô Search bị đơ 450ms vì gõ mỗi ký tự lại chạy đồng bộ hàm lọc 50.000 dòng ngay trên Main Thread. Kết hợp **Debounce 200ms** với việc chuyển khâu lọc/sắp xếp sang **Web Worker** (hoặc dùng `yieldToMain()` với `DEADLINE = 40` khi cần chạm DOM) giúp Main Thread luôn rảnh dưới 50ms, kéo INP về mức phản hồi tức thì.
 :::
 
-### Bài tập tổng hợp Chương 4
-Dựng trang demo có nút "Xử lý 50.000 bản ghi" bên cạnh 1 ô `<input type="text">`: (1) Bấm nút ở bản đồng bộ 600ms rồi gõ chữ ngay để thấy chữ bị treo và soi tam giác đỏ trong Performance Tab; (2) Nâng cấp lên `yieldToMain()` (`DEADLINE = 40`) và kiểm chứng ô input gõ mượt ngay trong lúc vòng lặp đang chạy.
+### Bài tập tổng hợp Chương 4 (Đo độ trễ gõ phím khi xử lý 50.000 bản ghi)
+Kết quả trên Performance Tab khi bấm nút "Xử lý 50.000 bản ghi" (`600ms`) và gõ vào ô `input` ở mốc `100ms`: bản đồng bộ treo phím **`540ms`**; bản chia lô `~45ms` + `scheduler.yield()` vẽ ký tự ngay sau **`46ms`**:
+
+<DevToolsSim preset="lab-ch4-l2" />
+
+::: details Muốn tự làm lại trên DevTools thật để đối chiếu?
+Dựng trang demo có nút "Xử lý 50.000 bản ghi" bên cạnh 1 ô `<input type="text">`: (1) Bấm nút ở bản đồng bộ 600ms rồi gõ chữ ngay để thấy chữ bị treo và soi tam giác đỏ trong Performance Tab; (2) Nâng cấp lên `yieldToMain()` (`DEADLINE = 40`) và kiểm chứng ô `input` gõ mượt ngay trong lúc vòng lặp đang chạy.
+:::
 
 *Nắm trọn 4 chương từ CRP, Bundle, Delivery đến Event Loop rồi, nhưng trong dự án thật làm sao biết chính xác trang đang tắc ở mạng, ở dung lượng code hay ở Main Thread thay vì đoán mò? Chương 5 sẽ mở hộp đồ nghề Chrome DevTools — bắt đầu từ Network Tab ở Bài 5.1.*
 

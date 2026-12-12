@@ -93,6 +93,9 @@ const baseConfig = defineConfig({
     define: {
       __APP_VERSION__: JSON.stringify(APP_VERSION),
     },
+    optimizeDeps: {
+      include: ['mermaid', 'fastdom', 'cytoscape-fcose'],
+    },
     plugins: [groupIconVitePlugin()],
   },
 

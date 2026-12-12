@@ -108,7 +108,7 @@ Khi người học đọc bài bằng điện thoại (PWA) chưa thể mở Dev
 | :--- | :--- | :--- |
 | **Sơ đồ SVG tùy biến** (`CrpDiagram`, `EventLoopDiagram`) | Cần hình khối khái niệm 100% kiểm soát màu sắc Dark/Light và vừa vặn 0 KB runtime | Bọc trong `.fe-diagram-scroll` (`overflow-x: auto`) để không tràn trang trên mobile |
 | **Mermaid (` ```mermaid `)** | Vẽ nhanh flowchart, sequence diagram, state diagram khi soạn bài mới | Dùng label ngắn gọn, tránh HTML tags phức tạp bên trong node |
-| **Simulator Hoạt Họa (`<DevToolsSim />`)** | Minh họa thứ tự **trước – sau – song song** theo thời gian thực hoặc giao diện công cụ thật | Giữ nguyên bố cục máy tính trong `.dt-scroll-x` để học viên quen mắt; dùng **Spotlight + Pin đánh số (`①`, `②`)**; mặc định hiển thị frame hoàn tất + nút **`▶ Xem hoạt họa`**; tách milestone label lên rail riêng và stack block song song xuống sub-row để **không bao giờ đè chữ lên nhau** |
+| **Simulator Hoạt Họa (`<DevToolsSim />`)** | Minh họa thứ tự **trước – sau – song song** theo thời gian thực và trình bày kết quả thực hành cuối bài | Dùng giao diện Chrome DevTools nền trắng (`color-scheme: only light`), tách **2 cửa sổ `<DevToolsWindow />` độc lập** khi so sánh Trước/Sau; hỗ trợ Console Drawer, Timing sub-tab, Protocol & Filter; đặt `<DevToolsSim preset="lab-..." />` mở sẵn ở cuối bài kèm hộp gập hướng dẫn tự đối chiếu |
 | **Zoom ảnh (`medium-zoom`)** | Ảnh chụp màn hình hoặc sơ đồ lớn cần soi chi tiết trên điện thoại | Tránh đặt class `.no-zoom` cho ảnh minh họa bài học |
 
 ### 5.1. Nguyên tắc "Invisible Design" — Cuốn hút Tự nhiên, Không lộ Khuôn mẫu

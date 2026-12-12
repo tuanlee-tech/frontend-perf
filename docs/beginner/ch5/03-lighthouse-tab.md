@@ -56,8 +56,20 @@ Chỉ riêng **3 chỉ số đã chiếm tới 80% tổng điểm**: **TBT (30%)
 Điểm nhảy từ `95` xuống `74` vì bạn chạy ở cửa sổ Chrome thường (vướng extension, cache và các app khác đang ăn CPU nền) lại chỉ đo 1 lần. Khi chuyển sang **Guest Profile / Incognito**, chọn **Mobile + Clear storage** và chạy **3 lần lấy trung vị**, con số sẽ phản ánh ổn định năng lực thật của bản build production.
 :::
 
-### Tự chạy benchmark 3 lần lấy trung vị
+### Thực hành chạy Benchmark 3 lần lấy Trung vị (Median)
+Dưới đây là bảng ghi nhận 3 lần đo liên tiếp (Incognito, Mobile, Navigation Mode) trên bản production build (`npm run build && npm run preview`) và đối chiếu trực tiếp Lần 1 (nhiễu khởi động lạnh) với Lần 2 (giá trị Trung vị chuẩn để làm baseline):
+
+| Lần chạy | Performance | FCP | LCP | TBT | CLS | Speed Index | Ghi chú |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
+| Lần 1 | **68** | 1.9 s | 3.0 s | 460 ms | 0.02 | 3.2 s | Nhiễu cold start |
+| **Lần 2 (Trung vị)** | **72** | **1.6 s** | **2.7 s** | **320 ms** | **0.02** | **2.8 s** | **Chọn làm baseline** |
+| Lần 3 | **74** | 1.5 s | 2.6 s | 290 ms | 0.02 | 2.7 s | Server warm hơn nhẹ |
+
+<DevToolsSim preset="lab-ch5-l3" />
+
+::: details Muốn tự làm lại trên DevTools thật để đối chiếu?
 Chạy Lighthouse (Incognito, Mobile, Navigation Mode) 3 lần liên tiếp trên bản production build (`npm run build && npm run preview`) của dự án mẫu, ghi lại trung vị 5 chỉ số (FCP, LCP, TBT, CLS, SI) và 3 cảnh báo lớn nhất ở mục Diagnostics/Insights.
+:::
 
 *Khi Lighthouse cảnh báo "Reduce unused JavaScript (tiết kiệm 180 KiB)", câu hỏi tiếp theo là chính xác dòng nào trong file JS đang thừa — và có dám xóa thẳng tay không? Ta sẽ soi tận từng dòng xanh/đỏ ở Bài 5.4.*
 

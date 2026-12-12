@@ -69,8 +69,14 @@ onCLS(sendToAnalytics);
 Nghịch lý "Lighthouse 98 nhưng CrUX đỏ" xảy ra vì bạn đang đo trong môi trường máy tính quá khỏe (Lab Data) và chưa nhìn tới phản hồi tương tác thật (`INP`). Ngoài thực tế, phần lớn khách hàng dùng điện thoại tầm trung qua mạng 4G yếu — chỉ một ảnh banner bị `loading="lazy"` nhầm chỗ hoặc vài trăm KB JavaScript đồng bộ lập tức kéo LCP và INP xuống mức đỏ.
 :::
 
-### Tự kiểm chứng trong 2 phút
-Mở [PageSpeed Insights](https://pagespeed.web.dev/) hoặc Chrome DevTools → nhập một website bạn hay truy cập (hoặc dự án cá nhân), ghi lại 3 giá trị LCP, INP/TBT, CLS ở tab **Mobile** và đánh dấu chỉ số đang ở mức *Needs Improvement* hoặc *Poor*.
+### Thực hành đo mẫu trong 2 phút
+Ta lấy ngay một trang sản phẩm thương mại điện tử mẫu chạy ở chế độ **Mobile (Navigation Mode)** trên Lighthouse để đọc 3 chỉ số Core Web Vitals (**LCP = 3.4s**, **TBT = 410ms** đại diện độ bận cho INP, **CLS = 0.18**) — cả 3 đều đang chạm ngưỡng *Needs Improvement*:
+
+<DevToolsSim preset="lab-ch0-l1" />
+
+::: details Muốn tự làm lại trên DevTools thật để đối chiếu?
+Mở [PageSpeed Insights](https://pagespeed.web.dev/) hoặc Chrome DevTools (tab **Lighthouse**) → nhập một website bạn hay truy cập (hoặc dự án cá nhân), chạy ở chế độ **Mobile**, ghi lại 3 giá trị LCP, INP/TBT, CLS và đối chiếu xem chỉ số nào đang ở mức *Needs Improvement* hoặc *Poor*.
+:::
 
 *Tuy nhiên, trước khi lao vào đo dự án của mình trên trình duyệt mở sẵn hằng ngày, có một chi tiết nhỏ đủ làm sai lệch kết quả hàng trăm mili-giây mà nhiều người hay bỏ qua — đó là môi trường đo ở Bài 0.2.*
 

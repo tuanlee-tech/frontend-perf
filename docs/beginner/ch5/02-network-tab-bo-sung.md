@@ -56,8 +56,14 @@ Theo [Chrome DevTools - Network panel overview](https://developer.chrome.com/doc
 Bạn có thể lấy đủ số liệu thuyết phục ngay tại chỗ: dùng **Block request domain** chặn thử chat widget rồi chụp hai biểu đồ Waterfall trước/sau để thấy `Load` rút ngắn 1.5s; giữ **`Shift` + rê chuột** lên ảnh Hero để chỉ ra nó đang bị `app.css` khởi tạo muộn (cột Priority hiện `High / Low`), rồi bật **Local Overrides** gắn thử `fetchpriority="high"` đo lại ngay lập tức.
 :::
 
-### Tự thực hành bộ lọc & Initiator
+### Thực hành bộ lọc `larger-than:100k` & Soi cột `Priority` / `Protocol`
+Dưới đây là kết quả khi bật cột `Priority` + `Protocol` (`h3` / `h2`) và gõ `larger-than:100k` vào ô Filter: toàn bộ 31 request nhỏ được lọc bỏ, lộ rõ 3 file `> 100 KB` kèm chuỗi Initiator (`custom-font.woff2` chạy `h2` và bị gọi muộn qua `styles.css:14`):
+
+<DevToolsSim preset="lab-ch5-l2" />
+
+::: details Muốn tự làm lại trên DevTools thật để đối chiếu?
 Trên một trang web bất kỳ: (1) Bật cột `Priority` và `Protocol`; (2) Gõ `larger-than:100k` vào ô Filter; (3) Giữ `Shift` di chuột lên file font hoặc ảnh Hero để truy chuỗi Initiator; (4) Thử **Block request domain** của một script tracking và đo sự thay đổi của `Load`.
+:::
 
 *Network Tab cho thấy từng file tải nhanh hay chậm, nhưng nếu cần một bảng điểm tổng thể 0–100 kèm danh sách việc cần sửa trước tiên, ta sẽ dùng Lighthouse Tab ở Bài 5.3 — và xem cách tránh cú lệch số do Simulated Throttling.*
 

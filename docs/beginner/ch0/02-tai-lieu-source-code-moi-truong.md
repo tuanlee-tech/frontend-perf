@@ -71,8 +71,19 @@ Ngay tại nền tảng học tập All-in-One này (hỗ trợ cài đặt PWA 
 Điểm tụt từ 95 xuống 62 không phải do code đổi, mà vì đo trên profile chính chứa extension cộng với dev server (`HMR`, mã chưa minify/tree-shake). Khi chuyển sang **Guest Profile** + `npm run build && npm run preview` + **Slow 4G**, đường baseline lập tức sạch và ổn định trở lại.
 :::
 
-### Chuẩn bị phòng Lab sạch
-Mở cửa sổ **Chrome Guest Profile** (hoặc Incognito không extension), mở DevTools (`F12` hoặc `Cmd+Option+I`) và làm quen vị trí 4 tab ta sẽ dùng xuyên suốt khóa học: **Network**, **Lighthouse**, **Performance**, và **Coverage** (`Ctrl/Cmd + Shift + P` → gõ `Show Coverage`).
+### Bảng chuẩn bị Phòng Lab Sạch (Đã thiết lập sẵn)
+Thay vì tự dò từng công tắc, bảng dưới đây chốt sẵn cấu hình chuẩn mà toàn bộ các bài mô phỏng DevTools trong khóa học đang sử dụng:
+
+| Hạng mục môi trường | Cấu hình sai dễ nhiễu ❌ | Cấu hình Phòng Lab Sạch ✅ | Vai trò trong suốt khóa học |
+| :--- | :--- | :--- | :--- |
+| **Hồ sơ trình duyệt** | Chrome cá nhân có extension | **Guest Profile** hoặc **Incognito** | Chặn extension chèn script lạ làm tăng TBT |
+| **Bản chạy code** | `npm run dev` (HMR, chưa minify) | `npm run build && npm run preview` | Đo đúng bundle production thu gọn & tree-shake |
+| **Giả lập mạng & CPU** | Wi-Fi văn phòng + CPU không giới hạn | **Slow 4G** + **CPU 4x slowdown** | Phơi bày rõ điểm nghẽn trên máy tầm trung |
+| **4 Tab DevTools chính** | Chạy mặc định chưa bật `Disable cache` | **Network**, **Lighthouse**, **Performance**, **Coverage** | Soi tách bạch từng lớp Mạng → Điểm → CPU → Mã thừa |
+
+::: details Muốn tự làm lại trên Chrome thật để đối chiếu?
+Mở cửa sổ **Chrome Guest Profile** (hoặc Incognito không extension), bấm `F12` (Windows) hoặc `Cmd+Option+I` (macOS), kiểm tra vị trí 4 tab **Network**, **Lighthouse**, **Performance**, và mở **Coverage** qua Command Palette (`Ctrl/Cmd + Shift + P` → gõ `Show Coverage`).
+:::
 
 *Môi trường đo đã sạch, nhưng khi trình duyệt nhận về những dòng HTML đầu tiên như `<div class="card">`, bên trong nó thực sự trải qua những công đoạn nào để vẽ lên màn hình — và bước nào dễ làm trang khựng nhất? Ta bắt đầu mổ xẻ cơ chế này ở Bài 1.1.*
 

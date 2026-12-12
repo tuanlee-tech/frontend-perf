@@ -57,6 +57,27 @@ export interface HeaderHighlightBox {
   }>
 }
 
+export interface ConsoleLogEntry {
+  level: 'error' | 'warn' | 'info'
+  message: string
+  source?: string
+  pin?: number
+}
+
+export interface TimingPreviewRow {
+  label: string
+  ms: number
+  cls: 'wf-queue' | 'wf-dns' | 'wf-tcp' | 'wf-ssl' | 'wf-ttfb' | 'wf-dl'
+  highlight?: 'bad' | 'good' | 'info'
+  pin?: number
+}
+
+export interface TimingPreviewBox {
+  requestName: string
+  totalMs: number
+  rows: TimingPreviewRow[]
+}
+
 export interface NetworkLane {
   id: string
   title: string
@@ -67,6 +88,9 @@ export interface NetworkLane {
   requests: NetworkRequest[]
   markers?: TimelineMarker[]
   headersPreview?: HeaderHighlightBox[]
+  filterText?: string
+  timingPreview?: TimingPreviewBox
+  consoleLogs?: ConsoleLogEntry[]
 }
 
 export interface PerfBlock {
@@ -107,6 +131,7 @@ export interface PerfLane {
   tracks: PerfTrack[]
   markers?: TimelineMarker[]
   bottomUp?: BottomUpRow[]
+  consoleLogs?: ConsoleLogEntry[]
 }
 
 export interface CoverageFileRow {

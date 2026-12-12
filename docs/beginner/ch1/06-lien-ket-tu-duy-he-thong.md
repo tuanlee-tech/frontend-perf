@@ -47,8 +47,8 @@ Một lập trình viên dành cả buổi chiều nén 12 bức ảnh sản ph�
 Ảnh nằm dưới trang chỉ tranh băng thông sau này chứ không giữ cổng chặn Paint của CRP. Với trang đang FCP 3.5s, nút thắt nằm ngay ở Đòn bẩy 1 và 2 (`CSSOM 250KB` + `JS đồng bộ 600KB` đặt trong `<head>`). Giải phóng hai chốt chặn đó trước rồi mới nén ảnh sẽ kéo cả FCP lẫn LCP rơi thẳng đứng.
 :::
 
-### Bài tập tổng hợp Chương 1
-Phân tích đoạn HTML sau và chỉ ra **ít nhất 5 vấn đề về CRP / Blocking Resources**, sau đó viết lại bản tối ưu:
+### Bài tập tổng hợp Chương 1 (Phân tích & Lời giải mẫu)
+Xét đoạn HTML bị nghẽn CRP dưới đây:
 ```html
 <!DOCTYPE html>
 <html>
@@ -65,7 +65,48 @@ Phân tích đoạn HTML sau và chỉ ra **ít nhất 5 vấn đề về CRP / 
 </body>
 </html>
 ```
-👉 [Xem gợi ý & lời giải chi tiết Bài tập Chương 1 tại trang Thực hành & Capstone](/beginner/practice#bai-tap-chuong-1)
+
+**5 nút thắt đã được chỉ ra & xử lý triệt để:**
+1. **`print.css` thiếu `media="print"`** → chặn Render vô ích trên màn hình.
+2. **`analytics.js` đồng bộ trong `<head>`** → chặn HTML Parser dù không cần cho giao diện.
+3. **`app-bundle.js` không có `defer`** → vừa chặn Parser, vừa bị CSSOM chặn thực thi dây chuyền.
+4. **Ảnh Hero nằm trong `background-image` inline** → che mắt Preload Scanner, tải trễ.
+5. **Thiếu `width`/`height` và `fetchpriority="high"`** cho ảnh LCP → dễ dính CLS và tải ưu tiên thấp.
+
+::: code-group
+```html [❌ Trước tối ưu]
+<head>
+  <link rel="stylesheet" href="/all-styles.css" />
+  <link rel="stylesheet" href="/print.css" /> <!-- [!code --] -->
+  <script src="/analytics.js"></script> <!-- [!code --] -->
+  <script src="/app-bundle.js"></script> <!-- [!code --] -->
+</head>
+<body>
+  <div class="hero" style="background-image: url('/hero.jpg')"> <!-- [!code --] -->
+    <h1>Chào mừng đến cửa hàng</h1>
+  </div>
+</body>
+```
+
+```html [✅ Sau tối ưu]
+<head>
+  <link rel="stylesheet" href="/all-styles.css" />
+  <link rel="stylesheet" href="/print.css" media="print" /> <!-- [!code ++] -->
+  <script defer src="/app-bundle.js"></script> <!-- [!code ++] -->
+  <script async src="/analytics.js"></script> <!-- [!code ++] -->
+</head>
+<body>
+  <section class="hero">
+    <img src="/hero.webp" width="1200" height="600" alt="Banner cửa hàng" fetchpriority="high" /> <!-- [!code ++] -->
+    <h1>Chào mừng đến cửa hàng</h1>
+  </section>
+</body>
+```
+:::
+
+::: details Muốn tự làm lại để đối chiếu chi tiết?
+Bạn có thể tự tìm đủ 5 vấn đề trên rồi đối chiếu lại với [bản giải thích đầy đủ Bài tập Chương 1 tại trang Thực hành & Capstone](/beginner/practice#bai-tap-chuong-1).
+:::
 
 *Xong Chương 1 về đường găng hiển thị, sang Chương 2 có một sự thật khá bất ngờ về dung lượng tải: cũng nặng đúng 200 KB qua mạng, vì sao một file JavaScript lại khiến điện thoại tầm trung thở dốc hơn hẳn một bức ảnh WebP? Ta sẽ giải mã ngay ở Bài 2.1.*
 

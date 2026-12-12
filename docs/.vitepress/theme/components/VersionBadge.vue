@@ -1,22 +1,30 @@
 <script setup lang="ts">
-import { withBase } from 'vitepress'
+import { useRouter, withBase } from 'vitepress'
 
 defineProps<{
   compact?: boolean
 }>()
 
+const router = useRouter()
 const appVersion = typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : 'v2.0.0'
+
+function goCheckpoints() {
+  router.go(withBase('/checkpoints'))
+}
 </script>
 
 <template>
-  <a
+  <span
     v-if="compact"
-    :href="withBase('/checkpoints')"
+    role="link"
+    tabindex="0"
     class="version-pill"
     :title="`Phiên bản PWA hiện tại: ${appVersion} — Bấm để quản lý Checkpoint`"
+    @click.prevent.stop="goCheckpoints"
+    @keydown.enter.prevent.stop="goCheckpoints"
   >
     {{ appVersion }}
-  </a>
+  </span>
   <div v-else class="version-detail">
     <span>Phiên bản <strong>{{ appVersion }}</strong></span>
     <span class="version-dot">•</span>

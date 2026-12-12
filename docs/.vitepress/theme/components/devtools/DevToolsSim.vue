@@ -30,24 +30,28 @@ const scenario = computed(() => DEVTOOLS_SCENARIOS[props.preset])
       <NetworkPanel
         v-if="scenario.panel === 'network' && scenario.networkLanes"
         :lanes="scenario.networkLanes"
+        :toolbar-chips="scenario.toolbarChips"
         :duration-ms="durationMs"
         :current-ms="currentMs"
       />
       <PerformancePanel
         v-else-if="scenario.panel === 'performance' && scenario.perfLanes"
         :lanes="scenario.perfLanes"
+        :toolbar-chips="scenario.toolbarChips"
         :duration-ms="durationMs"
         :current-ms="currentMs"
       />
       <CoveragePanel
         v-else-if="scenario.panel === 'coverage' && scenario.coverageLanes"
         :lanes="scenario.coverageLanes"
+        :toolbar-chips="scenario.toolbarChips"
         :duration-ms="durationMs"
         :current-ms="currentMs"
       />
       <LighthousePanel
         v-else-if="scenario.panel === 'lighthouse' && scenario.lighthouseLanes"
         :lanes="scenario.lighthouseLanes"
+        :toolbar-chips="scenario.toolbarChips"
         :duration-ms="durationMs"
         :current-ms="currentMs"
       />

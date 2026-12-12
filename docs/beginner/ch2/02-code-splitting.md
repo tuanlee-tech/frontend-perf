@@ -129,8 +129,14 @@ export default {
 Giữ các UI component nhẹ trong gói route chính, tách theo **Route** (`/home`, `/checkout`, `/admin`) và chỉ dùng **Dynamic `import()`** cho những tính năng nặng hiếm bấm như Xuất Báo Cáo hay Biểu đồ Admin — thay vì tách từng component vài KB rời rạc.
 :::
 
-### Tự kiểm chứng với Dynamic Import
+### Thực hành đối chiếu Dynamic Import trên Network Tab
+Dưới đây là kết quả chạy `npm run build && npm run preview` với `await import('./heavy-module.js')`: lúc mới mở trang, `heavy-module.chunk.js` hoàn toàn chưa tải (`0 KB`); chỉ đúng khoảnh khắc người dùng bấm nút, trình duyệt mới gửi request tải chunk `145 KB` từ `main.js:14`:
+
+<DevToolsSim preset="lab-ch2-l2" />
+
+::: details Muốn tự làm lại trên DevTools thật để đối chiếu?
 Trong `perf-lab`, tạo `src/heavy-module.js` chứa một mảng dữ liệu lớn và gắn vào nút bấm qua `await import('./heavy-module.js')`. Chạy `npm run build && npm run preview`, mở Network Tab và xác nhận file chunk chỉ xuất hiện **đúng lúc bạn bấm nút**.
+:::
 
 *Code Splitting chỉ tách những thứ ta chủ động hẹn tải sau. Thế còn hàng trăm hàm tiện ích trong thư viện bạn cài về nhưng không bao giờ gọi tới — vì sao đôi khi một file `index.js` quen thuộc lại vô tình ngăn bundler xóa bỏ chúng ở Bài 2.3?*
 

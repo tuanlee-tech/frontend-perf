@@ -65,8 +65,14 @@ Thực tế bộ quét trong Chrome (`HTMLPreloadScanner`) chạy chủ động 
 Đặt ảnh `hero.webp` trong `style.css` (`background-image`) hoặc sau `data-src` đã vô tình che mắt **Preload Scanner**. Trình duyệt buộc phải tải xong CSS và tính Style thì mới phát hiện ra `hero.webp` ở giây `1.6s`. Đổi sang `<img src="/images/hero.webp" fetchpriority="high">` ngay trong HTML giúp Preload Scanner nhìn thấy và tải ảnh ngay từ giây `0.2s`, kéo LCP giảm rõ rệt.
 :::
 
-### Tự kiểm chứng trong `perf-lab`
-Tạo 2 bản demo trong `perf-lab`: Bản A hiển thị ảnh 500KB qua `background-image` trong `style.css`; Bản B hiển thị đúng ảnh đó qua thẻ `<img src="...">` trong HTML. Bật Network Throttling **Slow 4G** và so sánh cột **Start Time** của bức ảnh ở 2 bản.
+### Thực hành đối chiếu Initiator & Start Time của ảnh 500KB
+Kết quả so sánh hai bản demo trong `perf-lab` dưới mạng **Slow 4G**: Bản A đặt `hero-500kb.jpg` trong `background-image` của `style.css` nên bị kẹt tới **760ms** mới bắt đầu tải; Bản B đặt bằng thẻ `<img>` trong HTML giúp Preload Scanner kéo ảnh ngay từ **240ms**:
+
+<DevToolsSim preset="lab-ch1-l4" />
+
+::: details Muốn tự làm lại trên DevTools thật để đối chiếu?
+Tạo 2 bản demo trong `perf-lab`: Bản A hiển thị ảnh 500KB qua `background-image` trong `style.css`; Bản B hiển thị đúng ảnh đó qua thẻ `<img src="...">` trong HTML. Bật Network Throttling **Slow 4G** và so sánh cột **Initiator** cùng **Start Time** của bức ảnh ở 2 bản.
+:::
 
 *Quanh các thẻ `<script>` và CSS trong `<head>`, hẳn bạn từng nghe nhiều lời khuyên truyền miệng như "luôn đặt JS cuối body" hay "inline hết CSS cho đỡ tốn HTTP request". Ở trình duyệt hiện đại, đâu là lời khuyên vẫn đúng và đâu là thứ phản tác dụng? Mình cùng mổ xẻ ở Bài 1.5.*
 
