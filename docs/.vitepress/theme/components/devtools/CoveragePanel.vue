@@ -117,10 +117,12 @@ function statusSummary(lane: CoverageLane): string {
               ]"
             >
               <div class="cov-url">
-                <span v-if="row.pin" class="dt-pin-inline" :class="row.spotlightTone || 'info'">
-                  {{ row.pin }}
-                </span>
-                <span class="req-name-text" :title="row.url">{{ row.url }}</span>
+                <div class="cov-url-main">
+                  <span v-if="row.pin" class="dt-pin-inline" :class="row.spotlightTone || 'info'">
+                    {{ row.pin }}
+                  </span>
+                  <span class="req-name-text" :title="row.url">{{ row.url }}</span>
+                </div>
                 <span v-if="row.tag" class="req-tag" :class="row.spotlightTone || 'info'">
                   {{ row.tag }}
                 </span>

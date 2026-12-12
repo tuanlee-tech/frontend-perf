@@ -22,7 +22,7 @@ Một trang bán hàng tải font từ `fonts.gstatic.com` và ảnh từ `cdn.m
 
 ### Nhìn xuyên 3 bước bắt tay mạng trên DevTools Simulator
 
-Hãy bấm **▶ Xem hoạt họa** để quan sát các thanh kết nối tới domain bên thứ 3 được mở trước song song từ `0ms`:
+Hãy bấm **`▶ Xem hoạt họa`** để quan sát các thanh kết nối tới domain bên thứ 3 được mở trước song song từ `0ms`:
 
 <DevToolsSim preset="ch3-preconnect" />
 
@@ -82,7 +82,9 @@ Bấm trực tiếp vào request font tới `fonts.gstatic.com` và mở sub-tab
 <DevToolsSim preset="lab-ch3-l4" />
 
 ::: details Muốn tự làm lại trên DevTools thật để đối chiếu?
-Mở một website dùng Google Fonts hoặc CDN rời → DevTools **Network Tab** → click request đầu tiên tới domain đó → mở sub-tab **Timing** để đo 3 dòng **DNS Lookup**, **Initial connection** và **SSL**. Thử gắn `preconnect` vào demo local của bạn để kiểm chứng 3 mục này rút ngắn hoặc dịch lên sớm hơn.
+1. Mở một website dùng Google Fonts hoặc CDN rời → DevTools **Network Tab**.
+2. Click request đầu tiên tới domain đó → mở sub-tab **Timing** để đo 3 dòng **DNS Lookup**, **Initial connection** và **SSL**.
+3. Thử gắn `preconnect` vào demo local của bạn rồi đo lại để kiểm chứng 3 mục này rút ngắn hoặc dịch lên sớm hơn.
 :::
 
 *Đến đây ta đã đi qua đủ `lazy`, `defer`, `preload`, `prefetch`, `preconnect`. Bài 3.5 sẽ ghép toàn bộ thành một ma trận phân loại rạch ròi cho trang web — kèm câu chuyện phía sau con số ~14KB thường được nhắc tới khi nói về Critical CSS.*

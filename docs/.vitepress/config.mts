@@ -303,7 +303,7 @@ export default withPwa({
       clientsClaim: true,
       cleanupOutdatedCaches: true,
       maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
-      globPatterns: ['**/*.{js,css,ico,png,svg,woff2,json}'],
+      globPatterns: ['**/*.{js,css,ico,png,jpg,webp,svg,mp4,woff2,json}'],
       globIgnores: ['**/capstone-shopfast/**'],
       navigateFallback: null,
       runtimeCaching: [

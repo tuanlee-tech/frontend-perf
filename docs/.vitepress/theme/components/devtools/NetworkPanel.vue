@@ -140,7 +140,7 @@ function resourceIconType(type: string): string {
         :status-left="laneStatus(lane)"
       >
         <div class="dt-scroll-x">
-          <div class="dt-net-table">
+          <div class="dt-net-table" :class="{ 'has-proto': hasProtocol(lane) }">
             <!-- Header row -->
             <div class="dt-net-row dt-net-header" :class="{ 'has-proto': hasProtocol(lane) }">
               <div class="col-name">Name</div>
@@ -192,11 +192,13 @@ function resourceIconType(type: string): string {
               ]"
             >
               <div class="col-name">
-                <span v-if="req.pin" class="dt-pin-inline" :class="req.spotlightTone || 'info'">
-                  {{ req.pin }}
-                </span>
-                <span class="dt-res-ico" :class="resourceIconType(req.type)" aria-hidden="true"></span>
-                <span class="req-name-text" :title="req.name">{{ req.name }}</span>
+                <div class="col-name-main">
+                  <span v-if="req.pin" class="dt-pin-inline" :class="req.spotlightTone || 'info'">
+                    {{ req.pin }}
+                  </span>
+                  <span class="dt-res-ico" :class="resourceIconType(req.type)" aria-hidden="true"></span>
+                  <span class="req-name-text" :title="req.name">{{ req.name }}</span>
+                </div>
                 <span v-if="req.tag" class="req-tag" :class="req.spotlightTone || 'info'">
                   {{ req.tag }}
                 </span>

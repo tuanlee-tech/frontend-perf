@@ -53,7 +53,10 @@ Script `async` tải song song, nhưng **nếu tải xong giữa lúc HTML vẫn
 :::
 
 ::: tip Chốt lại buổi Code Review bằng cơ chế thật
-Bạn có thể phản biện gọn gàng dựa trên cách trình duyệt vận hành: (1) Không inline cả `120KB` CSS vì phá hỏng browser cache giữa các trang; (2) Dùng `<script defer>` hoặc `type="module"` trong `<head>` thay vì đẩy xuống cuối `<body>`; (3) Chỉ dùng `async` cho script độc lập như Analytics, không gắn đại trà lên bundle ứng dụng.
+Bạn có thể phản biện gọn gàng dựa trên cách trình duyệt vận hành:
+1. Không inline cả `120KB` CSS vì phá hỏng browser cache giữa các trang.
+2. Dùng `<script defer>` hoặc `type="module"` trong `<head>` thay vì đẩy xuống cuối `<body>`.
+3. Chỉ dùng `async` cho script độc lập như Analytics, không gắn đại trà lên bundle ứng dụng.
 :::
 
 ### Kiểm toán mẫu một file `index.html` thực tế
@@ -67,7 +70,9 @@ Thay vì tự soi mò mẫm, dưới đây là kết quả phân loại và sử
 | `<style>/* 120KB toàn bộ app */</style>` | Inline quá nặng, mất browser cache giữa các trang | Tách `<link rel="stylesheet" href="/app.css" />` để cache |
 
 ::: details Muốn tự làm lại trên dự án của bạn để đối chiếu?
-Mở `View Page Source` của một website bất kỳ hoặc file `index.html` dự án bạn đang làm, phân loại toàn bộ thẻ `<link>` và `<script>` trong `<head>` theo 4 dòng chẩn đoán trong bảng trên rồi áp dụng cách sửa tương ứng.
+1. Mở `View Page Source` của một website bất kỳ hoặc file `index.html` dự án bạn đang làm.
+2. Phân loại toàn bộ thẻ `<link>` và `<script>` trong `<head>` theo 4 dòng chẩn đoán trong bảng trên.
+3. Áp dụng cách sửa tương ứng cho từng thẻ đang gây chặn đường găng.
 :::
 
 *Nắm được từng kỹ thuật riêng lẻ của Chương 1 rồi, nhưng khi đối diện một trang web có cả chục nút thắt cùng lúc, ta nên chạm vào cái nào trước? Bài 1.6 sẽ nối toàn bộ mảnh ghép vừa học thành một bản đồ ưu tiên rõ ràng.*

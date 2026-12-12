@@ -22,7 +22,7 @@ Sau khi dọn xong tầng mạng trên **ShopFast**, bạn mở tab Lighthouse n
 
 ### Công thức 80% điểm Performance & Quy trình đo trên DevTools Simulator
 
-Hãy bấm **▶ Xem hoạt họa** để xem cách Lighthouse tổng hợp điểm số Performance và gợi ý Diagnostics:
+Hãy bấm **`▶ Xem hoạt họa`** để xem cách Lighthouse tổng hợp điểm số Performance và gợi ý Diagnostics:
 
 <DevToolsSim preset="ch5-lighthouse" />
 
@@ -68,7 +68,9 @@ Dưới đây là bảng ghi nhận 3 lần đo liên tiếp (Incognito, Mobile,
 <DevToolsSim preset="lab-ch5-l3" />
 
 ::: details Muốn tự làm lại trên DevTools thật để đối chiếu?
-Chạy Lighthouse (Incognito, Mobile, Navigation Mode) 3 lần liên tiếp trên bản production build (`npm run build && npm run preview`) của dự án mẫu, ghi lại trung vị 5 chỉ số (FCP, LCP, TBT, CLS, SI) và 3 cảnh báo lớn nhất ở mục Diagnostics/Insights.
+1. Mở bản production build (`npm run build && npm run preview`) trong cửa sổ **Incognito**.
+2. Chọn **Mobile + Navigation Mode** trong tab **Lighthouse** rồi chạy liên tiếp **3 lần**.
+3. Ghi lại giá trị trung vị (Median) của 5 chỉ số (`FCP`, `LCP`, `TBT`, `CLS`, `SI`) và 3 cảnh báo lớn nhất ở mục Diagnostics/Insights.
 :::
 
 *Khi Lighthouse cảnh báo "Reduce unused JavaScript (tiết kiệm 180 KiB)", câu hỏi tiếp theo là chính xác dòng nào trong file JS đang thừa — và có dám xóa thẳng tay không? Ta sẽ soi tận từng dòng xanh/đỏ ở Bài 5.4.*

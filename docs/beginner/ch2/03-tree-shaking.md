@@ -22,7 +22,7 @@ Một lập trình viên cài thêm thư viện tiện ích và tự tin chỉ i
 
 ### Cơ chế "Rung cây rụng lá khô" & Quan sát trên DevTools Simulator
 
-Hãy bấm **▶ Xem hoạt họa** để xem Tree Shaking loại bỏ code thừa từ nguồn tới gói bundle cuối:
+Hãy bấm **`▶ Xem hoạt họa`** để xem Tree Shaking loại bỏ code thừa từ nguồn tới gói bundle cuối:
 
 <DevToolsSim preset="ch2-tree-shaking" />
 
@@ -97,7 +97,9 @@ $ npm run build && grep -rn "SHOULD_BE_REMOVED_BY_TREE_SHAKING" dist/
 ```
 
 ::: details Muốn tự làm lại trên terminal để đối chiếu?
-Trong `perf-lab/src/utils.js`, viết 2 hàm `usedFn()` và `unusedFn()` (bên trong có chuỗi `"SHOULD_BE_REMOVED_BY_TREE_SHAKING"`). Chỉ import `usedFn` vào `main.js`, chạy `npm run build` và tìm chuỗi kia trong `dist/`; sau đó đổi sang `export default { usedFn, unusedFn }` để thấy chuỗi đó bị giữ lại.
+1. Trong `perf-lab/src/utils.js`, viết 2 hàm `usedFn()` và `unusedFn()` (bên trong có chuỗi `"SHOULD_BE_REMOVED_BY_TREE_SHAKING"`).
+2. Chỉ import `usedFn` vào `main.js`, chạy `npm run build` và tìm chuỗi kia trong thư mục `dist/` để xác nhận đã biến mất.
+3. Đổi sang `export default { usedFn, unusedFn }` rồi build lại để thấy chuỗi đó bị giữ lại trong bundle.
 :::
 
 *Code Splitting và Tree Shaking đã lọc sạch mã thừa, nhưng phần code bắt buộc phải gửi vẫn còn đầy khoảng trắng, tên biến dài và chưa nén HTTP. Liệu cứ bật mức nén cao nhất lên server có phải lúc nào cũng tốt? Ta sẽ kiểm chứng ở Bài 2.4.*

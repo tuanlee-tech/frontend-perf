@@ -22,7 +22,7 @@ Nghe nói **Brotli mức 11** nén nhỏ hơn Gzip rất nhiều, một kỹ sư
 
 ### Xem nhanh trên DevTools Simulator & Bảng phân định rạch ròi
 
-Hãy bấm **▶ Xem hoạt họa** để so sánh kích thước trước/sau khi kết hợp Minify + Brotli:
+Hãy bấm **`▶ Xem hoạt họa`** để so sánh kích thước trước/sau khi kết hợp Minify + Brotli:
 
 <DevToolsSim preset="ch2-minify-brotli" />
 
@@ -93,7 +93,10 @@ Tổng hợp cả 3 đòn bẩy của Chương 2 (**Code Splitting** + **Tree Sh
 <DevToolsSim preset="lab-ch2-l4" />
 
 ::: details Muốn tự làm lại trên dự án của bạn để đối chiếu?
-Lấy 1 dự án React/Vite hoặc `perf-lab`: (1) Ghi lại tổng kích thước JS ban đầu (chưa nén & gzip); (2) Áp dụng ít nhất 1 `import()` động, kiểm chứng Tree Shaking đã xóa hàm thừa, và bật Minify + Compression; (3) Lập bảng so sánh số chunk, Transfer Size và Resource Size trước/sau.
+Lấy 1 dự án React/Vite hoặc `perf-lab`:
+1. Ghi lại tổng kích thước JS ban đầu (chưa nén & gzip).
+2. Áp dụng ít nhất 1 `import()` động, kiểm chứng Tree Shaking đã xóa hàm thừa, và bật Minify + Compression.
+3. Lập bảng so sánh số chunk, Transfer Size và Resource Size trước/sau.
 :::
 
 *Ép nhỏ được dung lượng tài nguyên rồi, nhưng trang web vẫn còn hàng chục ảnh và script cần tải. Nếu quăng tất cả lên mạng tranh băng thông cùng lúc, ảnh Hero vẫn có thể về đích muộn — và ngay ở Bài 3.1 có một cái bẫy quen thuộc khiến nhiều site tụt thảm hại điểm LCP chỉ vì quá ham `loading="lazy"`.*

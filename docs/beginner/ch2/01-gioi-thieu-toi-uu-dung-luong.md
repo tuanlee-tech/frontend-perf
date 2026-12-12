@@ -35,6 +35,8 @@ Vì thế, chiến lược cắt giảm **JavaScript Start-up Cost** trong Chư�
 2. **Không gửi mã không bao giờ dùng** → **Tree Shaking** (Bài 2.3).
 3. **Thu gọn và nén chặt nhất phần mã bắt buộc phải gửi** → **Minify & Compress** (Bài 2.4).
 
+<ConceptFigure src="/images/concepts/js-vs-image-cost.jpg" alt="So sánh chi phí xử lý 200KB JS vs 300KB ảnh WebP" caption="Cùng dung lượng nhưng chi phí CPU hoàn toàn khác nhau: 200 KB JS phải giải nén, parse, compile và chạy ngay trên Main Thread, trong khi 300 KB ảnh WebP được giải mã ở luồng nền." />
+
 <QuickCheck id="ch2_l1" />
 
 ### Góc nhìn V8 hiện đại & Quy tắc tiết kiệm ngay từ `npm install`
@@ -65,7 +67,9 @@ dist/assets/index-4f8e1a.js     15.20 kB │ gzip:  5.42 kB  ← Giảm ~86% JS 
 ```
 
 ::: details Muốn tự làm lại trên terminal để đối chiếu?
-Chạy `npm run build` trong dự án mẫu hoặc dự án cá nhân của bạn, quan sát bảng đầu ra của Vite/Webpack (cột kích thước gốc và cột `gzip`). Thử cài `lodash` và import theo cú pháp CommonJS rồi build lại để tận mắt thấy dung lượng tăng vọt.
+1. Chạy `npm run build` trong dự án mẫu hoặc dự án cá nhân của bạn và quan sát bảng đầu ra của Vite/Webpack (cột kích thước gốc và cột `gzip`).
+2. Thử cài `lodash` và import theo cú pháp CommonJS (`import { debounce } from 'lodash'`).
+3. Chạy `npm run build` lại để tận mắt thấy dung lượng bundle tăng vọt.
 :::
 
 *Nếu ứng dụng lớn tới 20 trang, người dùng mới vào Trang chủ có đáng phải tải cả code của trang Thanh toán và Biểu đồ Admin không? Bài 2.2 sẽ chỉ cách chia nhỏ bundle đúng liều lượng mà không rơi vào bẫy tách quá vụn.*

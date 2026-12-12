@@ -82,7 +82,9 @@ Thay vì tự dò từng công tắc, bảng dưới đây chốt sẵn cấu h�
 | **4 Tab DevTools chính** | Chạy mặc định chưa bật `Disable cache` | **Network**, **Lighthouse**, **Performance**, **Coverage** | Soi tách bạch từng lớp Mạng → Điểm → CPU → Mã thừa |
 
 ::: details Muốn tự làm lại trên Chrome thật để đối chiếu?
-Mở cửa sổ **Chrome Guest Profile** (hoặc Incognito không extension), bấm `F12` (Windows) hoặc `Cmd+Option+I` (macOS), kiểm tra vị trí 4 tab **Network**, **Lighthouse**, **Performance**, và mở **Coverage** qua Command Palette (`Ctrl/Cmd + Shift + P` → gõ `Show Coverage`).
+1. Mở cửa sổ **Chrome Guest Profile** (hoặc Incognito không extension).
+2. Bấm `F12` (Windows) hoặc `Cmd+Option+I` (macOS) để mở DevTools.
+3. Làm quen vị trí 4 tab dùng xuyên suốt khóa học: **Network**, **Lighthouse**, **Performance**, và **Coverage** (`Ctrl/Cmd + Shift + P` → gõ `Show Coverage`).
 :::
 
 *Môi trường đo đã sạch, nhưng khi trình duyệt nhận về những dòng HTML đầu tiên như `<div class="card">`, bên trong nó thực sự trải qua những công đoạn nào để vẽ lên màn hình — và bước nào dễ làm trang khựng nhất? Ta bắt đầu mổ xẻ cơ chế này ở Bài 1.1.*

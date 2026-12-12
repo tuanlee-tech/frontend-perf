@@ -95,7 +95,9 @@ Dưới đây là bản ghi **Performance Tab** được phóng to đúng **500m
 <DevToolsSim preset="lab-ch1-l1" />
 
 ::: details Muốn tự làm lại trên DevTools thật để đối chiếu?
-Mở Chrome DevTools → tab **Performance** → bấm Record & Reload một trang bất kỳ → phóng to 500ms đầu tiên trên track **Main** và tìm đúng vị trí 6 nhãn: **Parse HTML**, **Parse Stylesheet**, **Recalculate Style**, **Layout**, **Paint**, và **Composite Layers**.
+1. Mở Chrome DevTools và chuyển sang tab **Performance**.
+2. Bấm **Record & Reload** một trang bất kỳ.
+3. Phóng to 500ms đầu tiên trên track **Main** và tìm đúng vị trí 6 nhãn: **Parse HTML**, **Parse Stylesheet**, **Recalculate Style**, **Layout**, **Paint**, và **Composite Layers**.
 :::
 
 *Nếu thiếu CSSOM trình duyệt nhất quyết chưa dám vẽ màn hình — vậy chỉ một file `print.css` dùng cho máy in đặt nhầm trong `<head>` có thể giữ màn hình trắng xóa lâu đến mức nào? Hãy xem trực tiếp ở Bài 1.2.*

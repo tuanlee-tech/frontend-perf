@@ -22,7 +22,7 @@ Một kỹ sư tạo component `SmartImage` dùng chung cho toàn bộ website t
 
 ### Quan sát trên DevTools Simulator & Cơ chế của `loading="lazy"`
 
-Hãy bấm **▶ Xem hoạt họa** để thấy băng thông thay đổi khi trì hoãn ảnh nằm dưới màn hình vs tải toàn bộ ồ ạt:
+Hãy bấm **`▶ Xem hoạt họa`** để thấy băng thông thay đổi khi trì hoãn ảnh nằm dưới màn hình vs tải toàn bộ ồ ạt:
 
 <DevToolsSim preset="ch3-lazy-loading" />
 
@@ -44,6 +44,8 @@ Dữ liệu thực tế của Google trên Chrome Android (4G) chứng minh sứ
 1. **Chống CLS khi Lazy Loading:** Vì ảnh chưa tải ngay, trình duyệt chưa biết tỷ lệ thật của ảnh. Nếu thiếu `width` và `height` (hoặc CSS `aspect-ratio`), khi cuộn tới và ảnh tải xong, trang đột ngột bung ra đẩy chữ xuống dưới → tăng **CLS** ([web.dev](https://web.dev/articles/browser-level-lazy-loading-for-cmss)).
 2. **Khi nào dùng JS `IntersectionObserver` thay cho `loading="lazy"`?** Cho thẻ `<video>` (hoặc ảnh `poster` của video) và ảnh nền CSS `background-image` ở các section sâu dưới trang.
 3. **Facade Pattern cho Embed nặng (YouTube, Google Maps, Live Chat):** Thay vì nhúng thẳng `<iframe>` YouTube ngốn ~500KB–1MB JS ngay khi mở trang dù khách chưa xem, hiển thị một `<button>` chứa ảnh thumbnail + icon Play siêu nhẹ; chỉ khi user `click`/hover mới tạo `<iframe>` thật đưa vào DOM!
+
+<ConceptFigure src="/images/concepts/facade-pattern-youtube.jpg" alt="So sánh nhúng iframe YouTube trực tiếp vs Facade Pattern" caption="Facade Pattern thay toàn bộ iframe YouTube nặng ~1.2 MB bằng một ảnh bìa tĩnh ~25 KB kèm nút Play — chỉ tải player thật khi người dùng bấm xem." />
 
 ::: code-group
 ```html [hero-and-gallery.html]
@@ -96,7 +98,9 @@ Dưới đây là kết quả đo thực tế trang có 1 ảnh Hero ở đầu 
 <DevToolsSim preset="lab-ch3-l1" />
 
 ::: details Muốn tự làm lại trên DevTools thật để đối chiếu?
-Tạo trang HTML gồm 1 ảnh Hero ở đầu trang và 15 ảnh lớn bên dưới (cách nhau đủ chiều cao màn hình). Chỉ gắn `loading="lazy"` cho 15 ảnh dưới, mở Chrome DevTools → **Network Tab** (lọc `Img`) và quan sát các request ảnh chỉ bắn lên đúng lúc bạn cuộn xuống gần tới nơi.
+1. Tạo trang HTML gồm 1 ảnh Hero ở đầu trang và 15 ảnh lớn bên dưới (cách nhau đủ chiều cao màn hình), chỉ gắn `loading="lazy"` cho 15 ảnh dưới.
+2. Mở Chrome DevTools → **Network Tab** (lọc `Img`) và Reload trang.
+3. Quan sát các request ảnh bên dưới chỉ bắn lên đúng lúc bạn cuộn xuống gần tới nơi.
 :::
 
 *Sắp xếp xong đống hình ảnh, ta chuyển sang điều phối các thẻ `<script>` ngoài. Tại sao gắn nhầm `async` cho 2 script phụ thuộc lẫn nhau lại tạo ra lỗi Race Condition lúc chạy được, lúc chết tùy tốc độ mạng ở Bài 3.2?*

@@ -22,7 +22,7 @@ Một ứng dụng React/Vite lớn có 25 màn hình nhưng đóng gói toàn b
 
 ### Quan sát DevTools Simulator & Cơ chế của Dynamic `import()`
 
-Hãy bấm **▶ Xem hoạt họa** trên Simulator dưới đây để xem initial bundle nhỏ đi và chunk phụ chỉ được tải đúng lúc người dùng bấm nút:
+Hãy bấm **`▶ Xem hoạt họa`** trên Simulator dưới đây để xem initial bundle nhỏ đi và chunk phụ chỉ được tải đúng lúc người dùng bấm nút:
 
 <DevToolsSim preset="ch2-code-splitting" />
 
@@ -31,6 +31,14 @@ Trước khi cấu hình, phân biệt nhanh 2 khái niệm hay bị dùng lẫn
 Theo [web.dev - Reduce JavaScript payloads with code splitting](https://web.dev/articles/reduce-javascript-payloads-with-code-splitting) và [webpack - Code Splitting](https://webpack.js.org/guides/code-splitting/), khi bundler (Vite/Rollup hoặc Webpack) quét Dependency Graph và gặp **Dynamic `import('./heavy-chart.js')`** (cú pháp ES2020 trả về `Promise`):
 1. Bundler tạo một **split point**, xuất `heavy-chart.js` thành file async chunk riêng (VD: `assets/heavy-chart-D8a3f1.js`) kèm CSS riêng nếu bật CSS Code Splitting ([Vite - Build Options](https://vite.dev/config/build-options)).
 2. Trong `main.js`, **Webpack** thay `import(...)` bằng hàm runtime chèn thẻ `<script>` để tải chunk; còn **Vite / Rollup** giữ nguyên `import()` ESM gốc của trình duyệt (bọc helper nhỏ preload song song CSS và chunk phụ thuộc qua `<link rel="modulepreload">`), rồi resolve `Promise` với module vừa tải.
+
+```mermaid
+flowchart LR
+  App["App Entry (main.js)"] -->|"Tải ngay lúc mở trang"| Home["home.chunk.js (Nhẹ)"]
+  App -.->|"Tách tại dynamic import()"| Split{{"Split Points"}}
+  Split -.->|"Chỉ tải khi vào /checkout"| Checkout["checkout.chunk.js"]
+  Split -.->|"Chỉ tải khi bấm Xuất PDF"| Export["export-pdf.chunk.js"]
+```
 
 ### 3 cấp độ Code Splitting từ dễ đến sâu
 
@@ -135,7 +143,9 @@ Dưới đây là kết quả chạy `npm run build && npm run preview` với `a
 <DevToolsSim preset="lab-ch2-l2" />
 
 ::: details Muốn tự làm lại trên DevTools thật để đối chiếu?
-Trong `perf-lab`, tạo `src/heavy-module.js` chứa một mảng dữ liệu lớn và gắn vào nút bấm qua `await import('./heavy-module.js')`. Chạy `npm run build && npm run preview`, mở Network Tab và xác nhận file chunk chỉ xuất hiện **đúng lúc bạn bấm nút**.
+1. Trong `perf-lab`, tạo `src/heavy-module.js` chứa một mảng dữ liệu lớn và gắn vào nút bấm qua `await import('./heavy-module.js')`.
+2. Chạy `npm run build && npm run preview` rồi mở **Network Tab**.
+3. Xác nhận lúc mới mở trang chưa tải file chunk đó, và file chỉ xuất hiện **đúng lúc bạn bấm nút**.
 :::
 
 *Code Splitting chỉ tách những thứ ta chủ động hẹn tải sau. Thế còn hàng trăm hàm tiện ích trong thư viện bạn cài về nhưng không bao giờ gọi tới — vì sao đôi khi một file `index.js` quen thuộc lại vô tình ngăn bundler xóa bỏ chúng ở Bài 2.3?*

@@ -25,6 +25,7 @@ import ComparisonCard from './components/ComparisonCard.vue'
 import LabChecklist from './components/LabChecklist.vue'
 import DevToolsSim from './components/devtools/DevToolsSim.vue'
 import QuickCheck from './components/QuickCheck.vue'
+import ConceptFigure from './components/ConceptFigure.vue'
 
 export default {
   extends: DefaultTheme,
@@ -44,6 +45,7 @@ export default {
     app.component('LabChecklist', LabChecklist)
     app.component('DevToolsSim', DevToolsSim)
     app.component('QuickCheck', QuickCheck)
+    app.component('ConceptFigure', ConceptFigure)
   },
   setup() {
     const route = useRoute()

@@ -111,6 +111,13 @@ Khi người học đọc bài bằng điện thoại (PWA) chưa thể mở Dev
 | **Simulator Hoạt Họa (`<DevToolsSim />`)** | Minh họa thứ tự **trước – sau – song song** theo thời gian thực và trình bày kết quả thực hành cuối bài | Dùng giao diện Chrome DevTools nền trắng (`color-scheme: only light`), tách **2 cửa sổ `<DevToolsWindow />` độc lập** khi so sánh Trước/Sau; hỗ trợ Console Drawer, Timing sub-tab, Protocol & Filter; đặt `<DevToolsSim preset="lab-..." />` mở sẵn ở cuối bài kèm hộp gập hướng dẫn tự đối chiếu |
 | **Zoom ảnh (`medium-zoom`)** | Ảnh chụp màn hình hoặc sơ đồ lớn cần soi chi tiết trên điện thoại | Tránh đặt class `.no-zoom` cho ảnh minh họa bài học |
 
+### 5.2. Ma trận 4 tầng chọn phương tiện minh họa khái niệm
+Mỗi khái niệm có biểu hiện trực quan khi xuất hiện lần đầu trong khóa học phải đi kèm minh họa theo thứ tự ưu tiên sau:
+1. **Ảnh/Video chính thống từ `web.dev` / MDN (lưu cục bộ tại `docs/public/images/concepts/` + ghi nguồn CC BY 4.0):** Ưu tiên số 1 cho triệu chứng chuẩn ngành (`FCP`, `LCP`, `INP`, `CLS`, `TBT`, `FOUC`) — không cần tái tạo; bọc trong `<ConceptFigure />` nền trắng để đọc rõ trên Dark Mode và chạy offline 100% PWA.
+2. **Component Vue tương tác (`<DevToolsSim />`, `<CrpDiagram />`, `<ConceptFigure />`):** Dùng cho mô phỏng Chrome DevTools, hoạt họa có nút điều khiển hoặc khung so sánh 2 ảnh cạnh nhau.
+3. **Mermaid (` ```mermaid `):** Dùng cho cây quyết định, sơ đồ kiến trúc và bản đồ liên kết khái niệm nội bộ bằng tiếng Việt.
+4. **AI Image Generator (`Nano Banana` trên Antigravity):** Dùng cho minh họa biên tập đặc thù nội bộ khi `web.dev` không có sẵn (giữ nhãn chữ trong ảnh thật ngắn bằng thuật ngữ kỹ thuật chuẩn, giải thích chi tiết tiếng Việt trong `caption` của `<ConceptFigure />`).
+
 ### 5.1. Nguyên tắc "Invisible Design" — Cuốn hút Tự nhiên, Không lộ Khuôn mẫu
 Thiết kế bài học theo nhịp 3 điểm chạm nhưng **giấu kín cơ chế sư phạm khỏi mặt chữ nhìn thấy của người học**:
 1. **Mở đầu tự sự (`::: warning <Tên vụ việc cụ thể>` → class `.story-lead` trên bài học):** Dùng màu trung tính thanh lịch, tiêu đề là chính câu chuyện thật (tránh tiền tố lộ liễu như `Tình huống thực chiến:`, `Câu hỏi mở màn:`, `Sau bài này bạn sẽ làm chủ:`), kết bằng một câu hỏi bỏ ngỏ tự nhiên.

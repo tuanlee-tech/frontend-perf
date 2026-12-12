@@ -22,7 +22,7 @@ Một trang bán hàng vừa thêm tính năng "In hóa đơn" bằng cách nhú
 
 ### Mổ xẻ bằng DevTools Simulator: Điều gì diễn ra khi CSS bị giữ làm con tin?
 
-Hãy bấm **▶ Xem hoạt họa** ngay trên khung giả lập Chrome DevTools dưới đây để quan sát sự khác biệt trực tiếp giữa CSS chặn vẽ mặc định và CSS có gắn `media`:
+Hãy bấm **`▶ Xem hoạt họa`** ngay trên khung giả lập Chrome DevTools dưới đây để quan sát sự khác biệt trực tiếp giữa CSS chặn vẽ mặc định và CSS có gắn `media`:
 
 <DevToolsSim preset="ch1-render-blocking" />
 
@@ -30,6 +30,8 @@ Bản chất đằng sau khung hình vừa xem ([web.dev - Understand the critic
 - **Render-Blocking Resource** là tài nguyên buộc trình duyệt phải **tạm dừng việc vẽ (rendering)** cho đến khi tải và xử lý xong.
 - Khi gặp `<link rel="stylesheet" href="app.css">` trong `<head>`, trình duyệt gửi request tải `app.css`, **vẫn tiếp tục parse HTML để dựng DOM**, nhưng đến bước ghép Render Tree thì **dừng hẳn lại đợi CSSOM**.
 - **Tại sao phải đợi?** Nếu vẽ khi chưa có CSS, trang sẽ lóe lên kiểu chữ đen nền trắng thô sơ vỡ khung trong tích tắc rồi đột ngột nhảy hình — đó là **FOUC** (*Flash of Unstyled Content*), vừa xấu trải nghiệm vừa tốn công trình duyệt Layout/Paint lại lần hai!
+
+<ConceptFigure src="/images/concepts/fouc-with-css-webdev.png" src-right="/images/concepts/fouc-without-css-webdev.png" label-left="Có CSS đầy đủ" label-right="Thiếu CSS (Biểu hiện FOUC)" alt="Trang NYTimes mobile có CSS đầy đủ" alt-right="Trang NYTimes mobile thiếu CSS gây FOUC" caption="Nếu trình duyệt vẽ trang trước khi có CSSOM, người dùng sẽ thấy khung vỡ thô sơ toàn chữ xanh gạch chân như hình phải (FOUC)." source-label="web.dev (CC BY 4.0)" source-url="https://web.dev/articles/critical-rendering-path/render-blocking-css" />
 
 ### Không phải file CSS nào cũng phải chặn Render!
 
@@ -79,7 +81,9 @@ Dưới đây là kết quả đo thực tế trên Network Tab khi nhúng cùng
 <DevToolsSim preset="lab-ch1-l2" />
 
 ::: details Muốn tự làm lại trên DevTools thật để đối chiếu?
-Tạo 1 file HTML nhúng `base.css` (không có `media`) và `print.css` (`media="print"`). Mở Chrome DevTools → **Network Tab** → bật cột **Priority** và đối chiếu giá trị của hai file (`Highest` vs `Lowest`).
+1. Tạo 1 file HTML nhúng `base.css` (không có `media`) và `print.css` (`media="print"`).
+2. Mở Chrome DevTools → **Network Tab**.
+3. Bật cột **Priority** và đối chiếu giá trị của hai file (`Highest` vs `Lowest`).
 :::
 
 *Gỡ được CSS chặn vẽ xong, nhiều người lại gặp một ca còn oái oăm hơn: chỉ 3 dòng `<script>` viết thẳng trong HTML (không hề tải file ngoài) đặt ngay dưới CSS lại khiến toàn bộ HTML Parser đứng hình. Chuỗi chặn dây chuyền đó vận hành ra sao ở Bài 1.3?*

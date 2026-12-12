@@ -22,7 +22,7 @@ Một website gắn `<script async>` cho hai file trong `<head>`: `vendor-config
 
 ### Nhìn tận mắt bằng Hoạt họa 3 Làn Tải Script
 
-Hãy bấm **▶ Xem hoạt họa** ngay trên sơ đồ tương tác dưới đây để theo dõi từng mili-giây của 3 chế độ tải script:
+Hãy bấm **`▶ Xem hoạt họa`** ngay trên sơ đồ tương tác dưới đây để theo dõi từng mili-giây của 3 chế độ tải script:
 
 <ScriptLoadingDiagram />
 
@@ -72,7 +72,9 @@ Khi nhúng `a.js` (`300 KB`, gán `window.APP_CONFIG`) và `b.js` (`12 KB`, đ�
 <DevToolsSim preset="lab-ch3-l2" />
 
 ::: details Muốn tự làm lại trên DevTools thật để đối chiếu?
-Tạo `a.js` (nặng ~300KB, gán `window.APP_CONFIG = { version: 1 }`) và `b.js` (đọc `window.APP_CONFIG.version`). Nhúng cả hai bằng `async` rồi tải trên mạng **Slow 4G** để tận mắt chứng kiến lỗi `ReferenceError` trong Console; sau đó đổi sang `defer` để thấy mọi lần chạy đều ổn định 100%.
+1. Tạo `a.js` (nặng ~300KB, gán `window.APP_CONFIG = { version: 1 }`) và `b.js` (đọc `window.APP_CONFIG.version`).
+2. Nhúng cả hai bằng `async` rồi tải trên mạng **Slow 4G** để tận mắt chứng kiến lỗi `ReferenceError` trong Console.
+3. Đổi sang `defer` và Reload lại để thấy mọi lần chạy đều ổn định 100%.
 :::
 
 *Điều phối được lúc script tải xong rồi, vậy với những font chữ hoặc ảnh Hero bị chôn sâu trong CSS cần tải sớm hơn nữa thì sao? Hãy cẩn thận: ở Bài 3.3, thiếu đúng một thuộc tính quen thuộc có thể khiến trình duyệt tải trùng file font 2 lần qua mạng.*

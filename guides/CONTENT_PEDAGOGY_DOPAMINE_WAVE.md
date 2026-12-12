@@ -169,7 +169,7 @@ Trước khi chốt bất kỳ bài học nào, kiểm tra nhanh 8 tiêu chí sa
 
 - [ ] **Hook đủ "đau" & có thật:** 10 giây đầu tiên có làm người đọc muốn biết *"Ủa tại sao lại bị vậy?"* không?
 - [ ] **Không nhồi định nghĩa khô ở đầu bài:** Thuật ngữ được giải thích tự nhiên ngay tại điểm cần dùng chưa?
-- [ ] **Có mỏ neo trực quan trước hoặc giữa bài:** Đã có Sơ đồ, Bảng đối chiếu, hoặc Simulator minh họa thay cho đoạn văn dài chưa?
+- [ ] **Có mỏ neo trực quan trước hoặc giữa bài:** Đã có Sơ đồ, Bảng đối chiếu, hoặc Simulator minh họa thay cho đoạn văn dài chưa? Mọi khái niệm có biểu hiện người dùng nhìn thấy lần đầu (`LCP`, `INP`, `CLS`, `TBT`, `FOUC`, v.v.) đã gắn `<ConceptFigure />` theo Ma trận 4 tầng chưa?
 - [ ] **QuickCheck đúng chất phản trực giác:** Câu hỏi giữa bài kiểm tra *tư duy cơ chế*, không kiểm tra trí nhớ máy móc?
 - [ ] **Phân tầng tải nhận thức rõ:** Chi tiết nâng cao / edge case / spec C++ đã đưa vào hộp gập `::: details Góc nhìn thực tế` để không làm ngợp mạch chính chưa?
 - [ ] **Độ chính xác kỹ thuật & Trung thực sư phạm:** Không chứa mẹo lỗi thời hay đơn giản hóa sai bản chất (đặc biệt về CRP, Rendering, Event Loop, Compression, DevTools).

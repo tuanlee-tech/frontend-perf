@@ -81,7 +81,9 @@ Trên Landing Page chạy quảng cáo (khách thường vào 1 trang đích duy
 <DevToolsSim preset="lab-ch3-l5" />
 
 ::: details Muốn tự làm lại trên DevTools thật để đối chiếu?
-Thiết kế một trang Landing Page mẫu gồm: 1 ảnh Hero LCP (`fetchpriority="high"`, không `lazy`), 1 Google Font (`preconnect` có `crossorigin`), 1 JS chính (`defer`), 1 script analytics giả lập (`async`), 10 ảnh bên dưới (`loading="lazy"`, có `width`/`height`), và 1 link `/pricing` gắn `prefetch`. Kiểm tra bằng Network Tab để xác nhận cột **Priority** và thời điểm tải của từng nhóm.
+1. Thiết kế một trang Landing Page mẫu gồm: 1 ảnh Hero LCP (`fetchpriority="high"`, không `lazy`), 1 Google Font (`preconnect` có `crossorigin`), 1 JS chính (`defer`), 1 script analytics giả lập (`async`), 10 ảnh bên dưới (`loading="lazy"`, có `width`/`height`), và 1 link `/pricing` gắn `prefetch`.
+2. Mở **Network Tab** và Reload với **Slow 4G** + **Disable cache**.
+3. Kiểm tra cột **Priority** và thời điểm tải của từng nhóm tài nguyên để xác nhận đúng thứ tự ưu tiên.
 :::
 
 *Trang web hiện ra sớm chưa phải là xong: nhiều trang tải chưa tới 1 giây nhưng khi khách bấm nút Lọc sản phẩm hoặc mở Giỏ hàng, cả màn hình bỗng đứng im nửa giây không cuộn nổi. Nguyên nhân nằm ngay ở bộ máy điều phối Event Loop của Chương 4.*

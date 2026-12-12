@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { ref } from 'vue'
 import type { PerfBlock, PerfLane, TimelineMarker } from '../../../data/devtools/types'
 import DevToolsWindow from './DevToolsWindow.vue'
 
@@ -12,6 +13,8 @@ const props = defineProps<{
 interface LaidOutBlock {
   block: PerfBlock
   rowIndex: number
+  leftPct: number
+  visualWidthPct: number
 }
 
 interface TrackLayout {
@@ -20,30 +23,56 @@ interface TrackLayout {
   items: LaidOutBlock[]
 }
 
+const ROW_PITCH = 42
+const hoveredBlockByLane = ref<Record<string, PerfBlock | null>>({})
+
 function pct(ms: number): number {
   if (props.durationMs <= 0) return 0
   return Math.max(0, Math.min(100, (ms / props.durationMs) * 100))
 }
 
+function computeVisualSpan(b: PerfBlock) {
+  const startPct = pct(b.startMs)
+  const actualWidthPct = Math.max(0.8, pct(b.endMs - b.startMs))
+  // Ensure narrow blocks remain readable over 2 lines without mid-word clipping
+  const neededPx = Math.min(
+    185,
+    Math.max(
+      54,
+      Math.ceil(b.label.length / 2) * 6.6 + 14 + (b.pin ? 18 : 0) + (b.isLongTask ? 8 : 0)
+    )
+  )
+  const minReadablePct = Math.min(28, (neededPx / 560) * 100)
+  const visualWidthPct = Math.max(actualWidthPct, minReadablePct)
+  const leftPct = Math.min(startPct, Math.max(0, 100 - visualWidthPct))
+  return { leftPct, visualWidthPct, visualEndPct: leftPct + visualWidthPct }
+}
+
 function layoutTrackBlocks(blocks: PerfBlock[]): LaidOutBlock[] {
   const sorted = [...blocks].sort((a, b) => a.startMs - b.startMs || a.endMs - b.endMs)
-  const rowEnds: number[] = []
+  const rowEndsPct: number[] = []
   const items: LaidOutBlock[] = []
 
   for (const block of sorted) {
+    const span = computeVisualSpan(block)
     let assignedRow = -1
-    for (let r = 0; r < rowEnds.length; r++) {
-      if (block.startMs >= rowEnds[r]) {
+    for (let r = 0; r < rowEndsPct.length; r++) {
+      if (span.leftPct >= rowEndsPct[r] - 0.25) {
         assignedRow = r
-        rowEnds[r] = block.endMs
+        rowEndsPct[r] = span.visualEndPct
         break
       }
     }
     if (assignedRow === -1) {
-      assignedRow = rowEnds.length
-      rowEnds.push(block.endMs)
+      assignedRow = rowEndsPct.length
+      rowEndsPct.push(span.visualEndPct)
     }
-    items.push({ block, rowIndex: assignedRow })
+    items.push({
+      block,
+      rowIndex: assignedRow,
+      leftPct: span.leftPct,
+      visualWidthPct: span.visualWidthPct,
+    })
   }
   return items
 }
@@ -58,19 +87,45 @@ function getTrackLayout(name: string, blocks: PerfBlock[]): TrackLayout {
   }
 }
 
-function blockStyle(b: PerfBlock, rowIndex: number) {
-  const topPx = 6 + rowIndex * 32
+function blockStyle(item: LaidOutBlock) {
+  const b = item.block
+  const topPx = 6 + item.rowIndex * ROW_PITCH
   if (props.currentMs <= b.startMs) {
-    return { left: `${pct(b.startMs)}%`, width: '0%', opacity: '0', top: `${topPx}px` }
+    return { left: `${item.leftPct}%`, width: '0%', opacity: '0', top: `${topPx}px` }
   }
-  const visEnd = Math.min(b.endMs, props.currentMs)
-  const w = Math.max(0.5, pct(visEnd - b.startMs))
+  const totalDur = Math.max(1, b.endMs - b.startMs)
+  const progress = Math.min(1, Math.max(0, (props.currentMs - b.startMs) / totalDur))
+  const w = Math.max(0.8, item.visualWidthPct * progress)
   return {
-    left: `${pct(b.startMs)}%`,
+    left: `${item.leftPct}%`,
     width: `${w}%`,
     opacity: '1',
     top: `${topPx}px`,
   }
+}
+
+function onBlockEnter(laneId: string, b: PerfBlock) {
+  hoveredBlockByLane.value = { ...hoveredBlockByLane.value, [laneId]: b }
+}
+
+function onBlockLeave(laneId: string) {
+  hoveredBlockByLane.value = { ...hoveredBlockByLane.value, [laneId]: null }
+}
+
+function onBlockClick(laneId: string, b: PerfBlock) {
+  const cur = hoveredBlockByLane.value[laneId]
+  hoveredBlockByLane.value = {
+    ...hoveredBlockByLane.value,
+    [laneId]: cur?.id === b.id ? null : b,
+  }
+}
+
+function laneStatus(lane: PerfLane): string {
+  const b = hoveredBlockByLane.value[lane.id]
+  if (b) {
+    return `${b.label} (${b.startMs}–${b.endMs} ms • ${b.endMs - b.startMs} ms)`
+  }
+  return `Range: 0 ms – ${props.durationMs} ms  |  ${lane.badge}`
 }
 
 function layoutMarkers(markers?: TimelineMarker[]) {
@@ -124,7 +179,7 @@ function consoleIssueCount(lane: PerfLane): number {
       <DevToolsWindow
         panel="performance"
         :toolbar-chips="toolbarChips"
-        :status-left="`Range: 0 ms – ${durationMs} ms  |  ${lane.badge}`"
+        :status-left="laneStatus(lane)"
       >
         <div class="dt-scroll-x">
           <div class="dt-perf-board">
@@ -167,7 +222,7 @@ function consoleIssueCount(lane: PerfLane): number {
               v-for="track in lane.tracks.map((t) => getTrackLayout(t.name, t.blocks))"
               :key="track.name"
               class="dt-perf-track"
-              :style="{ minHeight: `${track.rowsCount * 32 + 12}px` }"
+              :style="{ minHeight: `${track.rowsCount * ROW_PITCH + 12}px` }"
             >
               <div class="dt-track-label">
                 <span class="dt-caret" aria-hidden="true">▾</span>
@@ -189,25 +244,28 @@ function consoleIssueCount(lane: PerfLane): number {
                 ></div>
 
                 <div
-                  v-for="{ block: b, rowIndex } in track.items"
-                  :key="b.id"
+                  v-for="item in track.items"
+                  :key="item.block.id"
                   class="dt-perf-block"
                   :class="[
-                    `clr-${b.color}`,
+                    `clr-${item.block.color}`,
                     {
-                      longtask: b.isLongTask,
-                      spotlight: b.spotlight,
-                      [`tone-${b.spotlightTone || 'info'}`]: b.spotlight,
+                      longtask: item.block.isLongTask,
+                      spotlight: item.block.spotlight,
+                      [`tone-${item.block.spotlightTone || 'info'}`]: item.block.spotlight,
                     },
                   ]"
-                  :style="blockStyle(b, rowIndex)"
-                  :title="`${b.label} (${b.startMs}–${b.endMs}ms)`"
+                  :style="blockStyle(item)"
+                  :title="`${item.block.label} (${item.block.startMs}–${item.block.endMs}ms)`"
+                  @mouseenter="onBlockEnter(lane.id, item.block)"
+                  @mouseleave="onBlockLeave(lane.id)"
+                  @click="onBlockClick(lane.id, item.block)"
                 >
-                  <span v-if="b.pin" class="dt-pin-inline" :class="b.spotlightTone || 'info'">
-                    {{ b.pin }}
+                  <span v-if="item.block.pin" class="dt-pin-inline" :class="item.block.spotlightTone || 'info'">
+                    {{ item.block.pin }}
                   </span>
-                  <span class="dt-perf-block-lbl">{{ b.label }}</span>
-                  <span v-if="b.isLongTask" class="dt-longtask-tri" title="Long Task (> 50ms)"></span>
+                  <span class="dt-perf-block-lbl">{{ item.block.label }}</span>
+                  <span v-if="item.block.isLongTask" class="dt-longtask-tri" title="Long Task (> 50ms)"></span>
                 </div>
               </div>
             </div>

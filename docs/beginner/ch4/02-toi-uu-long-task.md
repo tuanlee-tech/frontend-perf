@@ -22,7 +22,7 @@ readingTime: "7 phút"
 
 ### Nhìn Long Task bị bẻ nhỏ trên DevTools Simulator
 
-Bất kỳ tác vụ nào chiếm Main Thread **vượt quá 50ms** đều là một **Long Task** ([web.dev - Optimize long tasks](https://web.dev/articles/optimize-long-tasks)). Hãy bấm **▶ Xem hoạt họa** để xem một khối đỏ `450ms` khóa cứng Input bị tách nhỏ ra để cú click của người dùng lọt qua êm ru thế nào:
+Bất kỳ tác vụ nào chiếm Main Thread **vượt quá 50ms** đều là một **Long Task** ([web.dev - Optimize long tasks](https://web.dev/articles/optimize-long-tasks)). Hãy bấm **`▶ Xem hoạt họa`** để xem một khối đỏ `450ms` khóa cứng Input bị tách nhỏ ra để cú click của người dùng lọt qua êm ru thế nào:
 
 <DevToolsSim preset="ch4-long-task" />
 
@@ -30,6 +30,8 @@ Theo [web.dev - Optimize long tasks](https://web.dev/articles/optimize-long-task
 - **Vì sao `setTimeout(fn, 0)` có nhược điểm?** Khi bạn nhường luồng bằng `setTimeout(..., 0)`, phần việc còn lại bị đá xuống **tận cuối Task Queue**. Nếu các script bên thứ 3 (ads, tracking) cũng đang xếp hàng, code của bạn bị kẹt sau tất cả chúng.
 - **Tại sao `scheduler.yield()` vượt trội?** `await scheduler.yield()` trả quyền về Event Loop để trình duyệt xử lý **input khẩn cấp của user và render khung hình mới**, rồi xếp phần việc còn lại của bạn ở mức **ưu tiên tiếp tục (prioritized continuation)** — chạy trước các macrotask thông thường khác! *(Lưu ý: `scheduler.yield()` đã có trên Chrome/Edge 129+ và Firefox 142+, **Safari chưa hỗ trợ** nên luôn phải viết fallback `setTimeout`).*
 - **Chiến lược Deadline-based Yielding (~35–40ms):** Nếu yield sau *mỗi* vòng lặp `0.05ms` cho 10.000 phần tử, chi phí chuyển ngữ cảnh còn nặng hơn cả vòng lặp! Cách chuẩn là kiểm tra `performance.now()` và chỉ yield khi đã chạy đủ **~40ms** (chừa 10ms đệm an toàn dưới ngưỡng 50ms).
+
+<ConceptFigure src="/images/concepts/inp-anatomy-webdev.svg" alt="Cấu trúc 3 pha của một tương tác INP trên Main Thread" caption="Giải phẫu 1 tương tác INP: Input Delay (chờ Long Task chạy xong) + Processing Duration (chạy event handler) + Presentation Delay (Layout & Paint khung hình tiếp theo)." source-label="web.dev (CC BY 4.0)" source-url="https://web.dev/articles/inp" />
 
 <QuickCheck id="ch4_l2" />
 
@@ -128,7 +130,9 @@ Kết quả trên Performance Tab khi bấm nút "Xử lý 50.000 bản ghi" (`6
 <DevToolsSim preset="lab-ch4-l2" />
 
 ::: details Muốn tự làm lại trên DevTools thật để đối chiếu?
-Dựng trang demo có nút "Xử lý 50.000 bản ghi" bên cạnh 1 ô `<input type="text">`: (1) Bấm nút ở bản đồng bộ 600ms rồi gõ chữ ngay để thấy chữ bị treo và soi tam giác đỏ trong Performance Tab; (2) Nâng cấp lên `yieldToMain()` (`DEADLINE = 40`) và kiểm chứng ô `input` gõ mượt ngay trong lúc vòng lặp đang chạy.
+Dựng trang demo có nút "Xử lý 50.000 bản ghi" bên cạnh 1 ô `<input type="text">`:
+1. Bấm nút ở bản đồng bộ 600ms rồi gõ chữ ngay để thấy chữ bị treo và soi tam giác đỏ trong **Performance Tab**.
+2. Nâng cấp lên `yieldToMain()` (`DEADLINE = 40`) và kiểm chứng ô `input` gõ mượt ngay trong lúc vòng lặp đang chạy.
 :::
 
 *Nắm trọn 4 chương từ CRP, Bundle, Delivery đến Event Loop rồi, nhưng trong dự án thật làm sao biết chính xác trang đang tắc ở mạng, ở dung lượng code hay ở Main Thread thay vì đoán mò? Chương 5 sẽ mở hộp đồ nghề Chrome DevTools — bắt đầu từ Network Tab ở Bài 5.1.*

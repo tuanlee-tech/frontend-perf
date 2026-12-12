@@ -27,9 +27,20 @@ Khi một người bấm vào đường link trên điện thoại, trải nghi�
 <CwvMeter />
 
 1. **"Trang có đang phản hồi không?"** → Đo bằng **TTFB** (*Time to First Byte* — thời gian từ lúc gửi request tới khi nhận byte đầu tiên từ server) và **FCP** (*First Contentful Paint* — thời điểm pixel nội dung đầu tiên như chữ hoặc ảnh hiện lên thay vì màn hình trắng).
+
+   <ConceptFigure src="/images/concepts/fcp-timeline-webdev.png" alt="Minh họa FCP trên web.dev" caption="Biểu hiện FCP: khoảnh khắc màn hình thoát khỏi trang trắng và vẽ ra nội dung đầu tiên (chữ hoặc logo)." source-label="web.dev (CC BY 4.0)" source-url="https://web.dev/articles/fcp" />
+
 2. **"Nội dung chính đã hiện ra chưa?"** → Đo bằng **LCP** (*Largest Contentful Paint*): thời điểm phần tử lớn nhất trong khung nhìn ban đầu (thường là ảnh banner hero hoặc tiêu đề lớn) vẽ xong hoàn toàn. Lưu ý: LCP chỉ tính phần diện tích nằm trong viewport và dừng ghi nhận ngay khi người dùng tương tác.
+
+   <ConceptFigure src="/images/concepts/lcp-timeline-webdev.png" alt="Minh họa chuỗi khung hình LCP trên cnn.com" caption="Biểu hiện LCP: khung màu xanh lá đánh dấu phần tử lớn nhất trong khung nhìn (ảnh hero/tiêu đề chính) hoàn tất hiển thị." source-label="web.dev (CC BY 4.0)" source-url="https://web.dev/articles/lcp" />
+
 3. **"Tôi bấm nút 'Mua ngay' trang có bị đơ không?"** → Đo bằng **INP** (*Interaction to Next Paint*): độ trễ của **tương tác chậm nhất** (loại trừ ~2% ngoại lệ cực đoan ở phân vị 98) từ lúc click/chạm/gõ phím tới khi khung hình phản hồi được vẽ ra, gồm 3 pha: *Input Delay + Processing Duration + Presentation Delay*. Trong môi trường test tự động không có người bấm thật, Lighthouse dùng **TBT** (*Total Blocking Time* — tổng **phần thời gian vượt quá 50ms** của mọi Long Task giữa FCP và TTI; ví dụ tác vụ 70ms chỉ cộng **20ms** vào TBT) làm chỉ số dự đoán thay thế ([web.dev - Measuring Web Vitals](https://web.dev/articles/vitals-measurement-getting-started)).
+
+   <ConceptFigure video="/images/concepts/inp-responsiveness-webdev.mp4" alt="So sánh INP kém (đơ giao diện) vs INP tốt (phản hồi tức thì)" caption="Biểu hiện INP: bên trái bấm nút bị khựng trễ rõ rệt rồi mới mở; bên phải giao diện phản hồi gần như tức thì." source-label="web.dev (CC BY 4.0)" source-url="https://web.dev/articles/inp" />
+
 4. **"Tôi vừa định bấm nút thì banner quảng cáo bật ra đẩy nút tụt xuống dưới?"** → Đo bằng **CLS** (*Cumulative Layout Shift*): điểm dịch chuyển bố cục bất ngờ lớn nhất trong một cụm cửa sổ phiên (*session window* — chuỗi các lần dịch chuyển cách nhau dưới 1 giây, kéo dài tối đa 5 giây) chứ không cộng dồn vô hạn cả phiên.
+
+   <ConceptFigure video="/images/concepts/cls-shift-webdev.mp4" alt="Minh họa lỗi dịch chuyển bố cục CLS đẩy nhầm nút bấm" caption="Biểu hiện kinh điển của CLS: người dùng định bấm 'No, go back' thì banner tải muộn đẩy tụt nút 'Yes, place my order' vào đúng ngón tay!" source-label="web.dev (CC BY 4.0)" source-url="https://web.dev/articles/cls" />
 
 Theo [web.dev - Defining Core Web Vitals thresholds](https://web.dev/articles/defining-core-web-vitals-thresholds), trang web chỉ đạt chuẩn **Tốt (Good)** khi ít nhất **75% lượt truy cập thực tế (p75)** đạt đồng thời: **LCP ≤ 2.5s** (kém > 4.0s), **INP ≤ 200ms** (kém > 500ms) và **CLS ≤ 0.1** (kém > 0.25). Đạt được điều đó tạo ra **Perceived Performance (Hiệu suất cảm nhận)** — cảm giác trang phản hồi tức thì, đáng tin cậy.
 
@@ -40,6 +51,8 @@ Theo [web.dev - Defining Core Web Vitals thresholds](https://web.dev/articles/de
 Mọi kỹ thuật từ Chương 1 đến Chương 5 đều xoay quanh việc tiết kiệm **3 tài nguyên hữu hạn** trên máy người dùng:
 1. **Băng thông & Độ trễ mạng (Bandwidth & RTT):** Trên mạng 4G di động, số vòng khứ hồi mạng (Round-Trip Time) mới là kẻ thù lớn nhất khiến TTFB và LCP đội lên hàng giây.
 2. **CPU & Main Thread:** Trình duyệt chạy HTML parsing, CSS calculation, JavaScript execution, Layout và ghi lệnh Paint trên cùng một luồng chính. Bất cứ thứ gì chiếm Main Thread > 50ms đều làm đơ nút bấm (hỏng TBT/INP).
+
+   <ConceptFigure src="/images/concepts/tbt-blocking-webdev.svg" alt="Biểu đồ Main Thread phân biệt thời gian chạy bình thường và Blocking Time (TBT)" caption="Biểu hiện TBT trên Main Thread: phần vượt quá mốc 50ms của mỗi Long Task (tô đỏ) cộng dồn lại thành Total Blocking Time làm đơ nút bấm." source-label="web.dev (CC BY 4.0)" source-url="https://web.dev/articles/tbt" />
 3. **RAM & GPU:** Ảnh giải nén khổng lồ, DOM quá sâu hoặc animation sai thuộc tính khiến điện thoại tầm trung rớt khung hình (jank).
 
 ::: details Góc nhìn thực tế: Trình duyệt hiện đại không chạy mọi thứ trên 1 luồng
@@ -75,7 +88,9 @@ Ta lấy ngay một trang sản phẩm thương mại điện tử mẫu chạy 
 <DevToolsSim preset="lab-ch0-l1" />
 
 ::: details Muốn tự làm lại trên DevTools thật để đối chiếu?
-Mở [PageSpeed Insights](https://pagespeed.web.dev/) hoặc Chrome DevTools (tab **Lighthouse**) → nhập một website bạn hay truy cập (hoặc dự án cá nhân), chạy ở chế độ **Mobile**, ghi lại 3 giá trị LCP, INP/TBT, CLS và đối chiếu xem chỉ số nào đang ở mức *Needs Improvement* hoặc *Poor*.
+1. Mở [PageSpeed Insights](https://pagespeed.web.dev/) hoặc Chrome DevTools (tab **Lighthouse**).
+2. Nhập một website bạn hay truy cập (hoặc dự án cá nhân) và chạy phân tích ở chế độ **Mobile**.
+3. Ghi lại 3 giá trị LCP, INP/TBT, CLS rồi đối chiếu xem chỉ số nào đang ở mức *Needs Improvement* hoặc *Poor*.
 :::
 
 *Tuy nhiên, trước khi lao vào đo dự án của mình trên trình duyệt mở sẵn hằng ngày, có một chi tiết nhỏ đủ làm sai lệch kết quả hàng trăm mili-giây mà nhiều người hay bỏ qua — đó là môi trường đo ở Bài 0.2.*

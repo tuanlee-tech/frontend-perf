@@ -22,7 +22,7 @@ readingTime: "5 phút"
 
 ### Cú sốc trên Performance Tab: Xem `<script>` đồng bộ bóp nghẹt HTML Parser
 
-Hãy bấm **▶ Xem hoạt họa** để quan sát làn trên (script đồng bộ đóng băng Parser chờ CSSOM + JS) so với làn dưới (Parser chạy liền mạch):
+Hãy bấm **`▶ Xem hoạt họa`** để quan sát làn trên (script đồng bộ đóng băng Parser chờ CSSOM + JS) so với làn dưới (Parser chạy liền mạch):
 
 <DevToolsSim preset="ch1-parser-blocking" />
 
@@ -74,7 +74,9 @@ Kết quả đo trong `perf-lab` khi đặt `heavy.js` (420 KB giải nén) tron
 <DevToolsSim preset="lab-ch1-l3" />
 
 ::: details Muốn tự làm lại trên DevTools thật để đối chiếu?
-Trong dự án `perf-lab`, đặt 1 file JS nặng trong `<head>` không có `defer`, mở Network Tab ghi nhận vị trí vạch xanh dương (`DOMContentLoaded`); sau đó thêm `defer` và xem vạch đó nhảy về sớm hơn bao nhiêu mili-giây.
+1. Trong dự án `perf-lab`, đặt 1 file JS nặng trong `<head>` không có `defer`.
+2. Mở **Network Tab** và ghi nhận vị trí vạch xanh dương (`DOMContentLoaded`).
+3. Thêm `defer` vào thẻ `<script>` rồi Reload để xem vạch đó nhảy về sớm hơn bao nhiêu mili-giây.
 :::
 
 *Nếu `<script>` đồng bộ làm HTML Parser chính dừng hẳn ở dòng thứ 8, chẳng lẽ bức ảnh Hero tận dòng 45 phải ngồi đợi script chạy xong mới được gửi request đi tải? Thực tế bên trong trình duyệt có một cơ chế quét trước âm thầm giải cứu việc này — nhưng lập trình viên lại rất hay vô tình che mắt nó ở Bài 1.4.*

@@ -22,7 +22,7 @@ Trên **ShopFast**, một script bên thứ 3 (chat widget + tracking) bị nghi
 
 ### Vũ khí Điều tra Chuyên sâu trên DevTools Simulator
 
-Hãy bấm **▶ Xem hoạt họa** trên Simulator dưới đây để xem cách đọc cột `Priority`, `Protocol`, và chuỗi `Initiator`:
+Hãy bấm **`▶ Xem hoạt họa`** trên Simulator dưới đây để xem cách đọc cột `Priority`, `Protocol`, và chuỗi `Initiator`:
 
 <DevToolsSim preset="ch5-network-advanced" />
 
@@ -62,7 +62,11 @@ Dưới đây là kết quả khi bật cột `Priority` + `Protocol` (`h3` / `h
 <DevToolsSim preset="lab-ch5-l2" />
 
 ::: details Muốn tự làm lại trên DevTools thật để đối chiếu?
-Trên một trang web bất kỳ: (1) Bật cột `Priority` và `Protocol`; (2) Gõ `larger-than:100k` vào ô Filter; (3) Giữ `Shift` di chuột lên file font hoặc ảnh Hero để truy chuỗi Initiator; (4) Thử **Block request domain** của một script tracking và đo sự thay đổi của `Load`.
+Trên một trang web bất kỳ:
+1. Bật cột `Priority` và `Protocol`.
+2. Gõ `larger-than:100k` vào ô Filter.
+3. Giữ `Shift` di chuột lên file font hoặc ảnh Hero để truy chuỗi Initiator.
+4. Thử **Block request domain** của một script tracking và đo sự thay đổi của `Load`.
 :::
 
 *Network Tab cho thấy từng file tải nhanh hay chậm, nhưng nếu cần một bảng điểm tổng thể 0–100 kèm danh sách việc cần sửa trước tiên, ta sẽ dùng Lighthouse Tab ở Bài 5.3 — và xem cách tránh cú lệch số do Simulated Throttling.*

@@ -63,6 +63,8 @@ console.log('2. Sync end');
 ```
 
 **Sửa lỗi Spinner không kịp hiện trước tác vụ nặng:**
+
+<ConceptFigure src="/images/concepts/spinner-blocked-event-loop.jpg" alt="So sánh Spinner bị nuốt khi chạy while đồng bộ vs hiện ngay ở 16ms nhờ await nextPaint()" caption="Vòng lặp đồng bộ 800ms khóa bước Paint khiến Spinner không bao giờ kịp hiện ra (trái); nhường 1 nhịp Event Loop giúp Spinner vẽ ngay ở 16ms (phải)." />
 ```javascript
 // SAI: Spinner KHÔNG BAO GIỜ kịp hiện lên trước khi heavySyncWork(1000) chạy!
 button.addEventListener('click', () => {
@@ -102,7 +104,9 @@ Bản ghi Performance Tab dưới đây đối chiếu trực tiếp hai phiên 
 <DevToolsSim preset="lab-ch4-l1" />
 
 ::: details Muốn tự làm lại trên DevTools thật để đối chiếu?
-Chạy đoạn code `spinner.style.display = 'block'` kèm vòng lặp bận `while (performance.now() - start < 800) {}` trong `perf-lab`. Ghi Performance Tab để so sánh thời điểm bước **Paint** giữa phiên bản đồng bộ và phiên bản có `await nextPaint()`.
+1. Chạy đoạn code `spinner.style.display = 'block'` kèm vòng lặp bận `while (performance.now() - start < 800) {}` trong `perf-lab`.
+2. Bấm nút ở phiên bản đồng bộ và phiên bản có `await nextPaint()`.
+3. Ghi **Performance Tab** để so sánh thời điểm bước **Paint** của Spinner giữa 2 phiên bản.
 :::
 
 *`nextPaint()` mới chỉ giúp spinner kịp hiện trước khi đứng hình — chứ lúc hàm `800ms` chạy thì trang vẫn đơ không bấm hủy được. Bài 4.2 sẽ chỉ cách chia nhỏ tác vụ hoặc đẩy việc nặng sang luồng nền để giao diện luôn mượt dưới 50ms.*

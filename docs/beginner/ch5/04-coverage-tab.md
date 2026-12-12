@@ -22,7 +22,7 @@ Thấy Lighthouse cảnh báo `main.js` thừa nhiều mã chưa dùng, một l�
 
 ### Mở "Máy X-Quang Mã Thừa" trên DevTools Simulator
 
-Hãy bấm **▶ Xem hoạt họa** để xem cách Coverage Tab đánh dấu từng byte chưa chạy và chỉ thẳng xuống từng dòng trong **Sources Panel**:
+Hãy bấm **`▶ Xem hoạt họa`** để xem cách Coverage Tab đánh dấu từng byte chưa chạy và chỉ thẳng xuống từng dòng trong **Sources Panel**:
 
 <DevToolsSim preset="ch5-coverage" />
 
@@ -60,7 +60,9 @@ Kết quả ghi Coverage khi tải Trang chủ của một trang thương mại 
 <DevToolsSim preset="lab-ch5-l4" />
 
 ::: details Muốn tự làm lại trên DevTools thật để đối chiếu?
-Mở Coverage Tab trên 1 website tin tức hoặc thương mại điện tử bất kỳ, chạy Reload để ghi coverage. Lọc riêng **CSS** và riêng **JS**, ghi % mã chưa dùng, rồi click vào file JS nặng nhất xem phần vạch đỏ rơi vào nhóm nào trong 3 nhóm trên — sau đó thử bấm mở menu/modal để xem vạch đỏ đổi sang xanh ngay trước mắt.
+1. Mở **Coverage Tab** trên 1 website tin tức hoặc thương mại điện tử bất kỳ và bấm Reload để ghi coverage.
+2. Lọc riêng **CSS** và riêng **JS**, ghi lại % mã chưa dùng của từng loại.
+3. Click vào file JS nặng nhất xem vạch đỏ rơi vào nhóm nào trong 3 nhóm trên, sau đó thử bấm mở menu/modal để xem vạch đỏ chuyển sang xanh ngay trước mắt.
 :::
 
 *Mạng (5.1–5.2), điểm tổng (5.3) và mã thừa (5.4) đều đã có công cụ soi. Nhưng khi người dùng bấm lọc sản phẩm khiến giao diện đơ nửa giây hoặc banner bật ra đẩy chữ nhảy, ta cần công cụ cuối cùng mạnh nhất của Chrome DevTools — Performance Tab ở Bài 5.5.*

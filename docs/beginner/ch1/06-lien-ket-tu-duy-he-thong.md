@@ -37,6 +37,20 @@ Một lập trình viên dành cả buổi chiều nén 12 bức ảnh sản ph�
    - Khai báo tài nguyên bị ẩn sâu bằng `preload` và ưu tiên ảnh LCP bằng `fetchpriority="high"` (Chương 3).
    - Cắt bỏ chuỗi tải nối tiếp (CSS `@import`, redirect nhiều chặng, JS → API → mới tải ảnh).
 
+```mermaid
+flowchart LR
+  CRP["Critical Rendering Path (FCP / LCP)"]
+  L1["Đòn bẩy 1: Giảm tài nguyên chặn\n(defer, media, lazy ảnh dưới)"]
+  L2["Đòn bẩy 2: Giảm dung lượng byte\n(Code Split, Tree Shake, Brotli)"]
+  L3["Đòn bẩy 3: Giảm vòng mạng RTT\n(Preconnect, Preload, bỏ @import)"]
+  MT["Main Thread dưới 50ms\n(Event Loop & Yielding → INP)"]
+
+  CRP --> L1 --> C3["Chương 3: Tối ưu tải Resource"]
+  CRP --> L2 --> C2["Chương 2: Tối ưu dung lượng"]
+  CRP --> L3 --> C3
+  CRP --> MT --> C4["Chương 4: Runtime & INP"]
+```
+
 <QuickCheck id="ch1_l6" />
 
 ### Cầu nối sang các chương tiếp theo

@@ -24,7 +24,7 @@ Khi mở Network Waterfall của một trang thương mại điện tử, có m�
 
 Theo [web.dev - Don't fight the browser preload scanner](https://web.dev/articles/preload-scanner) và [MDN - How browsers work](https://developer.mozilla.org/en-US/docs/Web/Performance/Guides/How_browsers_work), các trình duyệt hiện đại có một trình phân tích HTML phụ siêu nhẹ gọi là **Preload Scanner**:
 - Trong lúc HTML Parser chính đang bận (hoặc bị chặn ở `<script>`), **Preload Scanner** lướt nhanh qua luồng HTML thô để tìm URL của CSS, JS, ảnh và tài nguyên khai báo tường minh trong HTML (như `<link rel="preload" as="font">`; lưu ý nó **không** tự phát hiện font nằm trong `@font-face` của file CSS ngoài) rồi đẩy vào hàng đợi tải ngầm ngay lập tức!
-- Bấm **▶ Xem hoạt họa** trên Simulator dưới đây để thấy bức ảnh Hero đổi vị trí khởi chạy ra sao:
+- Bấm **`▶ Xem hoạt họa`** trên Simulator dưới đây để thấy bức ảnh Hero đổi vị trí khởi chạy ra sao:
 
 <DevToolsSim preset="ch1-preload-scanner" />
 
@@ -71,7 +71,9 @@ Kết quả so sánh hai bản demo trong `perf-lab` dưới mạng **Slow 4G**:
 <DevToolsSim preset="lab-ch1-l4" />
 
 ::: details Muốn tự làm lại trên DevTools thật để đối chiếu?
-Tạo 2 bản demo trong `perf-lab`: Bản A hiển thị ảnh 500KB qua `background-image` trong `style.css`; Bản B hiển thị đúng ảnh đó qua thẻ `<img src="...">` trong HTML. Bật Network Throttling **Slow 4G** và so sánh cột **Initiator** cùng **Start Time** của bức ảnh ở 2 bản.
+1. Tạo 2 bản demo trong `perf-lab`: Bản A hiển thị ảnh 500KB qua `background-image` trong `style.css`; Bản B hiển thị đúng ảnh đó qua thẻ `<img src="...">` trong HTML.
+2. Bật Network Throttling **Slow 4G** và tải lại cả 2 bản.
+3. So sánh cột **Initiator** cùng **Start Time** của bức ảnh giữa Bản A và Bản B.
 :::
 
 *Quanh các thẻ `<script>` và CSS trong `<head>`, hẳn bạn từng nghe nhiều lời khuyên truyền miệng như "luôn đặt JS cuối body" hay "inline hết CSS cho đỡ tốn HTTP request". Ở trình duyệt hiện đại, đâu là lời khuyên vẫn đúng và đâu là thứ phản tác dụng? Mình cùng mổ xẻ ở Bài 1.5.*

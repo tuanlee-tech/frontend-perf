@@ -22,7 +22,7 @@ Khách phàn nàn trang **ShopFast** quay vòng tròn cả 2 giây trước khi 
 
 ### "Kính hiển vi mạng" trên DevTools Simulator & Quy trình đọc 4 bước
 
-Hãy bấm **▶ Xem hoạt họa** để quan sát từng thanh màu Waterfall và hai vạch mốc thời gian trên Simulator:
+Hãy bấm **`▶ Xem hoạt họa`** để quan sát từng thanh màu Waterfall và hai vạch mốc thời gian trên Simulator:
 
 <DevToolsSim preset="ch5-network-basic" />
 
@@ -49,7 +49,9 @@ Theo [Chrome DevTools - Network panel overview](https://developer.chrome.com/doc
 - **Best Practice:** Luôn kiểm tra cả **Cold Cache** (tích `Disable cache`) lẫn **Warm Cache** (bỏ tích để kiểm chứng chiến lược `Cache-Control` có hoạt động đúng không).
 
 ::: tip Đọc vị hai manh mối trên ShopFast
-Hai con số đó tách bạch rõ hai đầu việc: (1) Request API có thanh **Waiting (TTFB)** dài `1.4s` là nút thắt Backend/Database/thiếu CDN cache — cắt JS ở client không cứu được khúc này; (2) File `app.js` hiện `251 kB / 250 kB` cho thấy server **chưa bật nén Brotli/Gzip**, khiến phần truyền qua mạng còn cộng thêm ~1KB HTTP headers.
+Hai con số đó tách bạch rõ hai đầu việc:
+1. Request API có thanh **Waiting (TTFB)** dài `1.4s` là nút thắt Backend/Database/thiếu CDN cache — cắt JS ở client không cứu được khúc này.
+2. File `app.js` hiện `251 kB / 250 kB` cho thấy server **chưa bật nén Brotli/Gzip**, khiến phần truyền qua mạng còn cộng thêm ~1KB HTTP headers.
 :::
 
 ### Thực hành kiểm toán Network Tab trên một trang bán hàng mẫu
@@ -58,7 +60,10 @@ Kết quả đo thực tế khi bật `Disable cache` + `Slow 4G` trên một tr
 <DevToolsSim preset="lab-ch5-l1" />
 
 ::: details Muốn tự làm lại trên DevTools thật để đối chiếu?
-Mở 1 website bán hàng bất kỳ → Network Tab → bật `Disable cache` + `Slow 4G` → Reload → ghi lại: (1) Tổng số request, (2) Tổng `Transferred` vs `Resource` size, (3) 3 tài nguyên nặng nhất xem chúng đã có `Content-Encoding: br` hoặc `gzip` chưa.
+Mở 1 website bán hàng bất kỳ → **Network Tab** → bật `Disable cache` + `Slow 4G` → Reload rồi ghi lại:
+1. Tổng số request.
+2. Tổng `Transferred` vs `Resource` size.
+3. 3 tài nguyên nặng nhất xem chúng đã có `Content-Encoding: br` hoặc `gzip` chưa.
 :::
 
 *Bảng Network mặc định chỉ mới cho bạn xem tốc độ từng request riêng lẻ — muốn nhìn ra chuỗi phụ thuộc kéo nhau chậm lây hay thử chặn một script bên thứ 3 mà không sửa code repo, ta cần mở khóa các cột ẩn ở Bài 5.2.*

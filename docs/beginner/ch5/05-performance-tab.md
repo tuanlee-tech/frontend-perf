@@ -22,7 +22,7 @@ Mọi file JS/CSS của **ShopFast** đều đã nén Brotli và tách chunk g�
 
 ### Đọc "Bản chụp MRI Trình duyệt" trên DevTools Simulator
 
-Hãy bấm **▶ Xem hoạt họa** để xem một tương tác chậm `INP = 420ms` được phân rã qua từng track trên Performance Panel:
+Hãy bấm **`▶ Xem hoạt họa`** để xem một tương tác chậm `INP = 420ms` được phân rã qua từng track trên Performance Panel:
 
 <DevToolsSim preset="ch5-performance" />
 
@@ -63,7 +63,9 @@ Theo [Chrome DevTools - Analyze runtime performance](https://developer.chrome.co
 :::
 
 ::: tip Tóm gọn cả 2 thủ phạm của ShopFast trong một bản trace 5 giây
-Trên **ShopFast**, chỉ một trace 5 giây ở Performance Tab đã chỉ rõ cả 2 vấn đề: (1) Ở track **Interactions**, cú bấm "Lọc giá" dính *Input Delay + Processing Duration* kéo **INP = 420ms** vì hàm lọc đồng bộ dính **tam giác đỏ Long Task** trên track Main (tab **Bottom-Up** chỉ thẳng tên hàm và số dòng); (2) Ở track **Layout Shifts**, **hình thoi màu tím** chỉ đúng banner bật ra muộn chưa chừa chỗ (`height` / `aspect-ratio`).
+Trên **ShopFast**, chỉ một trace 5 giây ở Performance Tab đã chỉ rõ cả 2 vấn đề:
+1. Ở track **Interactions**, cú bấm "Lọc giá" dính *Input Delay + Processing Duration* kéo **INP = 420ms** vì hàm lọc đồng bộ dính **tam giác đỏ Long Task** trên track Main (tab **Bottom-Up** chỉ thẳng tên hàm và số dòng).
+2. Ở track **Layout Shifts**, **hình thoi màu tím** chỉ đúng banner bật ra muộn chưa chừa chỗ (`height` / `aspect-ratio`).
 :::
 
 ### Bài tập tổng hợp Chương 5 (Phẫu thuật Demo Jank chính thức từ Chrome DevTools)

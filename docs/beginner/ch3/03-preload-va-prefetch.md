@@ -35,6 +35,17 @@ Hai vũ khí đi kèm rất hay dùng trong app hiện đại:
 - **`rel="modulepreload"`:** Phiên bản chuyên cho ES Modules — không chỉ tải file mà còn parse và biên dịch sẵn vào *module map* (trình duyệt tự chọn có tải tiếp dependency lồng nhau hay không, nên Vite thường xuất sẵn danh sách `modulepreload` phẳng cho các chunk chính — [Vite](https://vite.dev/guide/features)).
 - **`fetchpriority` (`high` | `low` | `auto`):** Tinh chỉnh mức ưu tiên tương đối của tài nguyên ([web.dev - Fetch Priority API](https://web.dev/articles/fetch-priority)), ví dụ tăng ưu tiên cho ảnh Hero `<img fetchpriority="high">` hoặc hạ ảnh carousel ẩn xuống `low`.
 
+```mermaid
+flowchart TD
+  Q1{"Tài nguyên có cần ngay\ncho TRANG HIỆN TẠI?"}
+  Q1 -->|"Có"| Q2{"Đã thấy URL trong HTML thô?"}
+  Q1 -->|"Không (cho trang kế)"| Prefetch["Dùng rel='prefetch'\n(Tải nền mức Lowest)"]
+  Q2 -->|"Thấy sẵn (img Hero)"| FP["Thêm fetchpriority='high'\n(Không cần preload)"]
+  Q2 -->|"Bị ẩn trong CSS / JS"| Preload["Dùng rel='preload' + as='...'\n(Font nhớ thêm crossorigin)"]
+  Q3{"Chỉ biết cần kết nối tới\nDOMAIN bên thứ 3 sớm?"} -->|"Domain chính"| Preconnect["Dùng rel='preconnect'"]
+  Q3 -->|"Domain phụ"| DNS["Dùng rel='dns-prefetch'"]
+```
+
 <QuickCheck id="ch3_l3" />
 
 ### Code chuẩn Production & Những lỗi chết người
@@ -85,7 +96,9 @@ Thử gắn `<link rel="preload" href="/demo.woff2" as="font" type="font/woff2">
 <DevToolsSim preset="lab-ch3-l3" />
 
 ::: details Muốn tự làm lại trên DevTools thật để đối chiếu?
-Thêm `<link rel="preload" href="/demo.woff2" as="font" type="font/woff2">` (cố tình thiếu `crossorigin`) vào `index.html`, gọi font đó trong CSS, rồi mở Network Tab + Console Drawer quan sát 2 request tải trùng; sau đó thêm `crossorigin` để thấy chỉ còn đúng 1 request.
+1. Thêm `<link rel="preload" href="/demo.woff2" as="font" type="font/woff2">` (cố tình thiếu `crossorigin`) vào `index.html` và gọi font đó trong CSS.
+2. Mở **Network Tab + Console Drawer** để quan sát 2 request tải trùng kèm cảnh báo vàng.
+3. Bổ sung `crossorigin` vào thẻ preload rồi Reload lại để thấy chỉ còn đúng 1 request.
 :::
 
 *Khi tài nguyên như font hoặc ảnh CDN nằm ở một tên miền khác, trình duyệt còn mất thêm `100–500ms` chỉ để dò IP và bắt tay bảo mật TLS trước khi kịp gửi request. Làm sao rút ngắn khoảng chờ bắt tay này ngay từ đầu — xem ở Bài 3.4.*
