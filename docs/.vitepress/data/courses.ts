@@ -205,24 +205,7 @@ export const COURSES: CourseMeta[] = [
       'Phòng Lab ShopFast v1 → v2 đo Chrome DevTools',
     ],
   },
-  {
-    id: 'advanced',
-    title: 'Optimize Frontend — Advanced',
-    subtitle: 'Kiến trúc hiệu suất nâng cao: Streaming SSR, React Server Components, Speculation Rules, RUM & Performance Budget',
-    level: 'Nâng cao',
-    status: 'coming-soon',
-    basePath: '/advanced/',
-    firstLessonPath: '',
-    totalLessons: 0,
-    totalFlashcards: 0,
-    totalQuizzes: 0,
-    chapters: [],
-    highlights: [
-      'Speculation Rules API & Instant Navigations',
-      'Hydration, Selective Hydration & Islands Architecture',
-      'Real User Monitoring (RUM), CrUX API & Lighthouse CI',
-    ],
-  },
+
 ]
 
 export function getCourseById(courseId: string): CourseMeta | undefined {

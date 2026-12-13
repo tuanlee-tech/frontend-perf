@@ -202,6 +202,24 @@ const baseConfig = defineConfig({
             { text: 'Bài 5.5: Performance Tab', link: '/beginner/ch5/05-performance-tab' },
           ],
         },
+        {
+          text: 'Đào sâu khái niệm',
+          collapsed: true,
+          items: [
+            {
+              text: 'Paint, Rasterization & Compositor Layer',
+              link: '/beginner/deep-dive/compositor-layers',
+            },
+            {
+              text: 'Thuộc tính blocking="render" (3 ví dụ)',
+              link: '/beginner/deep-dive/blocking-render-examples',
+            },
+            {
+              text: 'View Transitions API (SPA & MPA)',
+              link: '/beginner/deep-dive/view-transitions-api',
+            },
+          ],
+        },
       ],
     },
 

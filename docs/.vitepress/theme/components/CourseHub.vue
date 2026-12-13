@@ -91,9 +91,7 @@ const resumeLessonTitle = computed(() => {
         </template>
 
         <template v-else>
-          <div class="hub-coming-box">
-            Kiến trúc Checkpoint v2 (<code>courses.advanced</code>) đã sẵn sàng để bạn học nối tiếp ngay khi khóa nâng cao phát hành.
-          </div>
+
         </template>
       </div>
     </div>

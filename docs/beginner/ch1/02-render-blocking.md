@@ -37,7 +37,7 @@ Bản chất đằng sau khung hình vừa xem ([web.dev - Understand the critic
 
 Nếu bạn gắn thuộc tính `media="..."` mà điều kiện **không khớp** với thiết bị hiện tại (ví dụ `media="print"` khi xem trên màn hình, hoặc `media="(min-width: 1024px)"` khi mở trên mobile), trình duyệt **vẫn tải file CSS đó ở mức ưu tiên thấp (`Lowest`)** để dùng sẵn khi cần, nhưng **KHÔNG chặn việc vẽ trang**!
 
-Ngoài ra, chuẩn HTML có thuộc tính `blocking="render"` (hiện hỗ trợ trên **Chromium 105+ và Safari 18.2+, chưa hỗ trợ Firefox**) cho phép lập trình viên chủ động đánh dấu một `<script async blocking="render">`, `<link rel="expect" blocking="render">` hoặc `<link>`/`<style>` chèn động là render-blocking trong các tình huống đặc biệt như chống nhấp nháy A/B testing hoặc View Transitions.
+<span id="blocking-render-attr" class="deep-dive-anchor"></span>Ngoài ra, chuẩn HTML có thuộc tính `blocking="render"` (hiện hỗ trợ trên **Chromium 105+ và Safari 18.2+, chưa hỗ trợ Firefox**) cho phép lập trình viên chủ động đánh dấu một `<script async blocking="render">`, `<link rel="expect" blocking="render">` hoặc `<link>`/`<style>` chèn động là render-blocking trong các tình huống đặc biệt như chống nhấp nháy A/B testing hoặc View Transitions. *(Chưa hình dung rõ 2 cơ chế này? Xem giải thích trực quan về [3 tình huống dùng `blocking="render"` →](/beginner/deep-dive/blocking-render-examples) và [View Transitions API →](/beginner/deep-dive/view-transitions-api))*
 
 <QuickCheck id="ch1_l2" />
 
@@ -65,6 +65,20 @@ Ngoài ra, chuẩn HTML có thuộc tính `blocking="render"` (hiện hỗ trợ
 
 ::: details Góc nhìn thực tế: Đặt stylesheet (link) bên trong thẻ body
 Hành vi chặn vẽ toàn trang ở trên áp dụng cho stylesheet trong `<head>`. Khi đặt `<link rel="stylesheet">` bên trong `<body>`, các trình duyệt hiện đại cho phép **vẽ sớm phần nội dung phía trên** thẻ đó, và chỉ tạm chặn render/parse phần **phía dưới** (`in_body_parser_blocking`) để tránh FOUC cục bộ — đây là nền tảng cho kỹ thuật Streaming CSS trong React 19 / SSR hiện đại.
+
+```html [streaming-body-css.html]
+<body>
+  <!-- ✅ 1. ĐƯỢC VẼ SỚM: không phải chờ comments.css -->
+  <header>Logo · Thanh điều hướng</header>
+  <article>Nội dung bài viết chính hiển thị ngay...</article>
+
+  <!-- ⏸️ 2. TẠM CHẶN PHẦN BÊN DƯỚI (in_body_parser_blocking) -->
+  <link rel="stylesheet" href="/css/comments.css" /> <!-- [!code highlight] -->
+
+  <!-- ⏳ 3. CHỜ comments.css TẢI XONG mới vẽ → tránh FOUC cục bộ -->
+  <section class="comments">Khung bình luận...</section>
+</body>
+```
 :::
 
 - **Lỗi 1 — Dùng `@import url("other.css")` trong file CSS:** Tạo ra chuỗi tải nối tiếp (tải xong CSS cha → mới phát hiện CSS con → mất thêm ít nhất 1 vòng khứ hồi mạng RTT mới tải CSS con).

@@ -26,6 +26,9 @@ import LabChecklist from './components/LabChecklist.vue'
 import DevToolsSim from './components/devtools/DevToolsSim.vue'
 import QuickCheck from './components/QuickCheck.vue'
 import ConceptFigure from './components/ConceptFigure.vue'
+import CompositorLayersDemo from './components/CompositorLayersDemo.vue'
+import BlockingRenderDemo from './components/BlockingRenderDemo.vue'
+import ViewTransitionsDemo from './components/ViewTransitionsDemo.vue'
 
 export default {
   extends: DefaultTheme,
@@ -46,6 +49,9 @@ export default {
     app.component('DevToolsSim', DevToolsSim)
     app.component('QuickCheck', QuickCheck)
     app.component('ConceptFigure', ConceptFigure)
+    app.component('CompositorLayersDemo', CompositorLayersDemo)
+    app.component('BlockingRenderDemo', BlockingRenderDemo)
+    app.component('ViewTransitionsDemo', ViewTransitionsDemo)
   },
   setup() {
     const route = useRoute()

@@ -94,9 +94,28 @@ Tận dụng bộ biến đổi Shiki tích hợp sẵn của VitePress (0 KB JS
 
 Sai lầm phổ biến nhất khi viết khóa học kỹ thuật là **nhồi mọi ngoại lệ sâu vào luồng đọc chính** (khiến người mới choáng ngợp) hoặc **nói đơn giản hóa sai sự thật** (khiến người học mang hiểu nhầm ra phỏng vấn/dự án thật).
 
-**Giải pháp chuẩn 2 lớp:**
+**Giải pháp chuẩn 2 lớp (kèm lớp rẽ nhánh phụ khi cần):**
 - **Lớp 1 (Luồng chính — Bắt buộc đọc):** Mô hình tinh gọn, chính xác về nguyên tắc, không mâu thuẫn với sự thật khi đi sâu (VD: không nói Paint "vẽ pixel" nếu thực chất nó "ghi Display List").
 - **Lớp 2 (Hộp `::: details Góc nhìn thực tế: ...`):** Tự động gắn class `.deep-dive` (viền tím Indigo). Chứa các chi tiết chuyên sâu thực tế: ngoại lệ trình duyệt (Safari vs Chrome), cơ chế nội tại engine (RenderingNG, V8 Background Compilation, Multi-queue Scheduler), thông số hiện đại (HTTP/3, Zstd, LoAF API) và gợi mở sang khóa nâng cao.
+
+### 4.1. Lớp 3 — Nhánh mở rộng khái niệm (Deep-Dive Sub-page)
+Khi một khái niệm nền tảng khó hình dung (cần nhiều ví dụ trực quan, ảnh/video hoặc demo tương tác) mà nếu nhét thẳng vào bài sẽ làm bài chính lê thê cho người đã biết:
+1. **Vị trí file:** Đặt tại `docs/<courseId>/deep-dive/<slug>.md` (mặc định `docs/beginner/deep-dive/<slug>.md`).
+2. **Frontmatter chuẩn (không gắn `lessonId` để không tính vào tiến độ hoàn thành bài học):**
+   ```yaml
+   deepDive: true
+   parentTitle: "Bài X.Y: Tên bài chính"
+   parentPath: "/beginner/chX/..."
+   parentAnchor: "id-muc-dang-doc"
+   parentSection: "Tên mục liên quan"
+   readingTime: "3 phút"
+   prev: false
+   next: false
+   ```
+   Nhờ `deepDive: true`, component `<DeepDiveBar />` trong `Layout.vue` tự động hiện thanh `← Quay lại ...` dẫn về đúng `#parentAnchor` ở cả đầu và cuối trang.
+3. **Điểm rẽ nhánh trên bài chính:** Chèn `<span id="<parentAnchor>" class="deep-dive-anchor"></span>` **ngay trên dòng của mục/đoạn gốc** (không đặt thành dòng riêng giữa các bước `1. 2. 3.` để tránh gãy numbered list), rồi gắn link Markdown inline gọn in nghiêng ở cuối mục: `*(... [Xem giải thích trực quan về ... →](/beginner/deep-dive/<slug>))*`.
+4. **Sidebar:** Thêm vào nhóm thu gọn `"Đào sâu khái niệm"` (`collapsed: true`) ở cuối `sidebar['/beginner/']` trong `docs/.vitepress/config.mts`.
+5. **Skill tự động hóa:** Dùng skill cục bộ `.agents/skills/deep-dive-branch/SKILL.md` khi có nguồn giải thích mới cần mở nhánh.
 
 ---
 

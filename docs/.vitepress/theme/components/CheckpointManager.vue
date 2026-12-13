@@ -95,7 +95,7 @@ function handleResetBeginner() {
       <div class="cp-card-head">
         <Database :size="18" />
         <div>
-          <h3>Sao lưu & Khôi phục đa thiết bị (Schema v{{ store.schemaVersion }})</h3>
+          <h3>Sao lưu & Khôi phục đa thiết bị</h3>
           <p>
             Xuất file <code>.json</code> để chuyển toàn bộ bài đã học, ghi chú, flashcards, điểm quiz và checklist Lab
             giữa điện thoại và máy tính.
@@ -138,29 +138,6 @@ function handleResetBeginner() {
       </div>
     </div>
 
-    <div class="cp-card">
-      <h3>Kiến trúc đa khóa học đã sẵn sàng</h3>
-      <p class="cp-muted">
-        Mỗi khóa học sở hữu namespace độc lập trong <code>courses[courseId]</code> nên việc thêm khóa nâng cao sau này
-        không làm ảnh hưởng dữ liệu cũ.
-      </p>
-      <div class="cp-course-list">
-        <div v-for="c in COURSES" :key="c.id" class="cp-course-row">
-          <div>
-            <strong>{{ c.title }}</strong>
-            <span class="cp-ns">courses.{{ c.id }}</span>
-          </div>
-          <span class="fe-badge">{{ c.status === 'active' ? 'Đang hoạt động' : 'Sắp ra mắt' }}</span>
-        </div>
-      </div>
 
-      <div class="cp-danger-row">
-        <button type="button" class="fe-btn danger" @click="handleResetBeginner">
-          <Trash2 :size="15" />
-          <span>{{ confirmReset ? 'Bấm lần nữa để xác nhận xóa tiến độ Beginner' : 'Đặt lại tiến độ khóa Beginner' }}</span>
-        </button>
-        <button v-if="confirmReset" type="button" class="fe-btn" @click="confirmReset = false">Hủy</button>
-      </div>
-    </div>
   </div>
 </template>

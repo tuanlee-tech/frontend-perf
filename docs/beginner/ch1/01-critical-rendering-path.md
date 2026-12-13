@@ -36,10 +36,10 @@ Hãy lần theo dây chuyền 6 trạm dưới đây:
    Trình duyệt kết hợp DOM và CSSOM thành **Render Tree**, nhưng **chỉ giữ những nút thực sự hiển thị**. Các thẻ vô hình như `<head>`, `<meta>`, `<script>`, và phần tử gắn `display: none` bị loại bỏ. **Cẩn thận:** phần tử gắn `visibility: hidden` hay `opacity: 0` **vẫn nằm trong Render Tree** vì chúng vẫn chiếm diện tích bố cục!
 4. **Layout (Reflow) — Đắt đỏ nhất về hình học:**
    Dựa vào kích thước màn hình (viewport), trình duyệt tính chính xác tọa độ `(x, y)`, `width` và `height` cho mọi hộp trong Render Tree, quy đổi toàn bộ `%`, `rem`, `vw`, `flex`, `grid` ra pixel tuyệt đối.
-5. **Paint (Ghi Display List) & Rasterization:**
+5. <span id="crp-paint-composite" class="deep-dive-anchor"></span>**Paint (Ghi Display List) & Rasterization:**
    Trên Main Thread, **Paint** duyệt qua các hộp đã Layout để ghi **danh sách lệnh vẽ (Display List / Paint Records)** — tức *lên kế hoạch* tô nền, chữ, viền, đổ bóng theo thứ tự nào chứ chưa vẽ pixel ngay. Sau đó các luồng nền (**Raster Worker / GPU**) mới thực sự biến kế hoạch đó thành điểm ảnh bitmap (*Rasterization*).
 6. **Composite (Ghép lớp trên GPU):**
-   Những phần tử chồng lên nhau hoặc được tách lớp riêng (khi animate `transform`, `opacity`, `position: fixed`, hay gợi ý `will-change`) sẽ được Compositor Thread & GPU ghép lại thành khung hình hoàn chỉnh trên màn hình.
+   Những phần tử chồng lên nhau hoặc được tách lớp riêng (khi animate `transform`, `opacity`, `position: fixed`, hay gợi ý `will-change`) sẽ được Compositor Thread & GPU ghép lại thành khung hình hoàn chỉnh trên màn hình. *(Lần đầu chưa hình dung rõ 2 bước Paint/Rasterization và Composite? [Xem giải thích trực quan về Compositor Layer →](/beginner/deep-dive/compositor-layers))*
 
 <QuickCheck id="ch1_l1" />
 

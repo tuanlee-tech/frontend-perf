@@ -45,7 +45,7 @@ npm run preview   # hoặc npx serve dist -s
 
 ### Thiết lập xưởng thực hành `perf-lab` & Khai thác nền tảng học tập
 
-Bạn có thể tạo nhanh một workspace nhỏ bằng Node.js + Vite để thực hành mọi kỹ thuật từ Chương 1 đến Chương 5 (hoặc học trực tiếp ngay trên các DevTools Simulator và Phòng Lab ShopFast tích hợp sẵn trong web/PWA này mà không cần mở máy tính):
+Bạn có thể tạo nhanh một workspace nhỏ bằng Node.js + Vite để thực hành mọi kỹ thuật từ Chương 1 đến Chương 5 (hoặc học trực tiếp ngay trên các DevTools Simulator và Phòng Lab ShopFast tích hợp sẵn trong khóa học này mà không cần mở máy tính):
 
 ```bash
 npm create vite@latest perf-lab -- --template vanilla

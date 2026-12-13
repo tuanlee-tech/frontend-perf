@@ -31,8 +31,8 @@ features:
     title: Phòng Lab ShopFast Thực Chiến
     details: Đo trực tiếp hai phiên bản trước/sau tối ưu bằng Chrome DevTools (Network, Lighthouse, Coverage, Performance).
   - icon: 💾
-    title: Checkpoint v2 & Học Offline (PWA)
-    details: Tự động lưu tiến độ, ghi chú cá nhân và lịch sử ôn tập theo từng khóa; cài đặt PWA để học mượt ngay cả khi ngoại tuyến.
+    title: Checkpoint & Học Offline
+    details: Tự động lưu tiến độ, ghi chú cá nhân và lịch sử ôn tập theo từng khóa; cài đặt trang web thành ứng dụng để học mượt ngay cả khi ngoại tuyến.
 ---
 
 <CourseHub />

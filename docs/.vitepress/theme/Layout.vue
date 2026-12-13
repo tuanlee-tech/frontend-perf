@@ -5,6 +5,7 @@ import SidebarProgress from './components/SidebarProgress.vue'
 import SidebarFooter from './components/SidebarFooter.vue'
 import LessonHeaderActions from './components/LessonHeaderActions.vue'
 import LessonFooterNotes from './components/LessonFooterNotes.vue'
+import DeepDiveBar from './components/DeepDiveBar.vue'
 
 const { Layout } = DefaultTheme
 </script>
@@ -25,10 +26,15 @@ const { Layout } = DefaultTheme
 
     <template #doc-before>
       <LessonHeaderActions />
+      <DeepDiveBar position="top" />
     </template>
 
     <template #doc-footer-before>
       <LessonFooterNotes />
+    </template>
+
+    <template #doc-after>
+      <DeepDiveBar position="bottom" />
     </template>
   </Layout>
 </template>
