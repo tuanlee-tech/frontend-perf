@@ -1,4 +1,4 @@
-import { nextTick, onMounted, watch } from 'vue'
+import { nextTick, onMounted, onUnmounted, watch } from 'vue'
 import type { Theme } from 'vitepress'
 import DefaultTheme from 'vitepress/theme'
 import { useRoute } from 'vitepress'
@@ -55,13 +55,35 @@ export default {
   },
   setup() {
     const route = useRoute()
+    let zoomInstance: ReturnType<typeof mediumZoom> | null = null
+    let closeBtn: HTMLButtonElement | null = null
+
+    const ensureCloseButton = () => {
+      if (typeof document === 'undefined' || closeBtn) return
+      const btn = document.createElement('button')
+      btn.type = 'button'
+      btn.className = 'medium-zoom-close-btn'
+      btn.setAttribute('aria-label', 'Đóng ảnh phóng to')
+      btn.title = 'Đóng (Esc)'
+      btn.textContent = '×'
+      btn.addEventListener('click', () => zoomInstance?.close())
+      document.body.appendChild(btn)
+      closeBtn = btn
+    }
 
     const initZoom = () => {
       if (typeof window === 'undefined') return
-      mediumZoom('.vp-doc img:not(.no-zoom)', {
-        background: 'var(--vp-c-bg)',
-        margin: 24,
+      if (zoomInstance) {
+        zoomInstance.detach()
+      }
+      closeBtn?.classList.remove('is-visible')
+      ensureCloseButton()
+      zoomInstance = mediumZoom('.vp-doc img:not(.no-zoom)', {
+        background: 'rgba(10, 12, 18, 0.88)',
+        margin: 32,
       })
+      zoomInstance.on('open', () => closeBtn?.classList.add('is-visible'))
+      zoomInstance.on('close', () => closeBtn?.classList.remove('is-visible'))
     }
 
     onMounted(() => {
@@ -80,6 +102,13 @@ export default {
         })
         window.addEventListener('online', triggerSwUpdate)
       }
+    })
+
+    onUnmounted(() => {
+      zoomInstance?.detach()
+      zoomInstance = null
+      closeBtn?.remove()
+      closeBtn = null
     })
 
     watch(
