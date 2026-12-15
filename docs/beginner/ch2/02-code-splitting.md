@@ -28,9 +28,53 @@ Hãy bấm **`▶ Xem hoạt họa`** trên Simulator dưới đây để xem in
 
 Trước khi cấu hình, phân biệt nhanh 2 khái niệm hay bị dùng lẫn: **Bundle** là tổng thể gói mã đầu ra sau build; còn **Chunk** là từng mảnh mã cụ thể mà bundler tách ra (*initial chunk* tải lúc đầu, *async chunk* tải động khi cần, *shared chunk* dùng chung) — mỗi chunk thường xuất ra một file JS (và CSS) riêng.
 
-Theo [web.dev - Reduce JavaScript payloads with code splitting](https://web.dev/articles/reduce-javascript-payloads-with-code-splitting) và [webpack - Code Splitting](https://webpack.js.org/guides/code-splitting/), khi bundler (Vite/Rollup hoặc Webpack) quét Dependency Graph và gặp **Dynamic `import('./heavy-chart.js')`** (cú pháp ES2020 trả về `Promise`):
-1. Bundler tạo một **split point**, xuất `heavy-chart.js` thành file async chunk riêng (VD: `assets/heavy-chart-D8a3f1.js`) kèm CSS riêng nếu bật CSS Code Splitting ([Vite - Build Options](https://vite.dev/config/build-options)).
-2. Trong `main.js`, **Webpack** thay `import(...)` bằng hàm runtime chèn thẻ `<script>` để tải chunk; còn **Vite / Rollup** giữ nguyên `import()` ESM gốc của trình duyệt (bọc helper nhỏ preload song song CSS và chunk phụ thuộc qua `<link rel="modulepreload">`), rồi resolve `Promise` với module vừa tải.
+Theo [web.dev - Reduce JavaScript payloads with code splitting](https://web.dev/articles/reduce-javascript-payloads-with-code-splitting) và [webpack - Code Splitting](https://webpack.js.org/guides/code-splitting/), khi bundler (Vite/Rollup hoặc Webpack) quét cây phụ thuộc (*Dependency Graph*) và gặp **Dynamic `import('./heavy-chart.js')`** (cú pháp ES2020 trả về `Promise`):
+1. **Lúc build (Tách file):** Bundler đánh dấu vị trí đó là một **split point** (điểm cắt). Thay vì nhồi `heavy-chart.js` vào `main.js`, nó xuất riêng thành file async chunk (VD: `assets/heavy-chart-D8a3f1.js`), kèm CSS riêng nếu bật `cssCodeSplit` ([Vite - Build Options](https://vite.dev/config/build-options)).
+2. **Lúc chạy trên trình duyệt (Tải ngầm khi cần):** Dòng `import('./heavy-chart.js')` không chạy ngay lúc mở trang mà chờ đến khi người dùng kích hoạt (bấm nút, chuyển route...). Tùy bundler, cách đi lấy file chunk về sẽ khác nhau:
+   - **Webpack:** Thay `import(...)` bằng hàm runtime gọi `document.createElement('script')` để chèn động thẻ `<script>` vào `<head>` tại thời điểm cần dùng. Vì thẻ này được tạo động lúc chạy (không nằm sẵn trong `index.html`) và mặc định tải bất đồng bộ, nó **tải ngầm mà không chặn HTML parser**. Tải xong, `Promise` hoàn tất (*resolve*) để code chạy tiếp.
+   - **Vite / Rollup:** Giữ nguyên `import()` ES Module gốc của trình duyệt, nhưng bọc thêm một hàm helper nhỏ để dùng `<link rel="modulepreload">` tải song song CSS và các chunk phụ thuộc, rồi resolve `Promise` với module vừa tải.
+
+      ::: details `<link rel="modulepreload">` là gì và tại sao Vite cần nó?
+      Với ES Module gốc, nếu `heavy-chart.js` lại `import` thêm `chart-utils.js` bên trong, trình duyệt bình thường sẽ phải **tải nối đuôi**: tải xong `heavy-chart.js` -> đọc code mới biết cần `chart-utils.js` -> lúc đó mới bắt đầu tải `chart-utils.js` (gọi là *waterfall* — tải từng nấc một, khá chậm).
+
+      `<link rel="modulepreload">` là thẻ HTML bảo trình duyệt **tải trước và chuẩn bị sẵn** các file JS module được chỉ định. Nhờ Vite biết trước `heavy-chart.js` cần những file nào khi build, helper của Vite sẽ tự động chèn các thẻ `<link rel="modulepreload">` để trình duyệt **tải song song cùng lúc** cả `heavy-chart.js`, `chart-utils.js` lẫn file CSS đi kèm, thay vì chờ từng bước.
+      :::
+
+::: code-group
+```javascript [Code bạn viết]
+button.addEventListener('click', async () => {
+  // Chỉ tải chunk khi người dùng thực sự bấm nút
+  const { renderChart } = await import('./heavy-chart.js');
+  renderChart();
+});
+```
+
+```javascript [Webpack (Minh họa lúc chạy)]
+button.addEventListener('click', async () => {
+  // Webpack thay import() bằng hàm runtime chèn <script> động
+  const { renderChart } = await new Promise((resolve, reject) => {
+    const script = document.createElement('script');
+    script.src = '/assets/heavy-chart-D8a3f1.js';
+    script.onload = () => resolve(window.__webpack_modules__['heavy-chart']);
+    script.onerror = reject;
+    document.head.appendChild(script); // Tải ngầm, không chặn HTML parser
+  });
+  renderChart();
+});
+```
+
+```javascript [Vite / Rollup (Minh họa lúc chạy)]
+button.addEventListener('click', async () => {
+  // Vite giữ nguyên import() ESM gốc, bọc thêm helper preload song song
+  // Helper tự chèn <link rel="modulepreload"> & <link rel="stylesheet"> vào <head>
+  const { renderChart } = await __vitePreload(
+    () => import('./assets/heavy-chart-D8a3f1.js'),
+    ['assets/heavy-chart-a1b2.css', 'assets/chart-utils-c3d4.js']
+  );
+  renderChart();
+});
+```
+:::
 
 ```mermaid
 flowchart LR
@@ -122,10 +166,32 @@ export default {
 };
 ```
 
+**Hình dung kết quả trong `dist/assets/` khi chạy `npm run build`:**
+- **Nếu không dùng `manualChunks` (và không `import()` động):** Toàn bộ code bạn viết và thư viện (`react`, `chart.js`...) bị gộp vào 1 file duy nhất `index-a1b2c3.js`. Chỉ cần sửa 1 dòng code UI rồi deploy lại, hash file đổi khiến trình duyệt phải tải lại toàn bộ kể cả các thư viện không hề thay đổi.
+- **Khi có `manualChunks` như trên:** Bundler xé thư viện ra thành các file riêng để tối ưu **Browser Cache**:
+  ```text
+  dist/assets/
+  ├── index-a1b2c3.js    (Code app bạn viết — thay đổi mỗi lần deploy)
+  ├── vendor-x7y8z9.js   (Chỉ chứa react, react-dom — ít đổi, cache lâu dài)
+  ├── charts-m1n2o3.js   (Chỉ chứa chart.js — cache riêng)
+  └── ...css             (Tách theo từng async chunk nhờ cssCodeSplit: true)
+  ```
+  Nhờ vậy, ở lần deploy sau khi bạn chỉ sửa code app, `index` đổi hash và được tải lại, còn `vendor` và `charts` giữ nguyên hash nên trình duyệt đọc thẳng từ Cache (`0 KB` qua mạng). Trong khi đó, `cssCodeSplit: true` giúp CSS của các trang `lazy()` (như `Dashboard.css`) chỉ được tải khi người dùng thực sự mở trang đó thay vì nhồi hết vào 1 file CSS ban đầu.
+
+::: info Tránh nhầm lẫn giữa tách chunk và lazy-load
+`manualChunks` chỉ **tách file để cache riêng**, không tự biến thư viện thành **lazy-load**. Nếu ở trang chủ bạn vẫn `import Chart from 'chart.js'` tĩnh, trình duyệt vẫn tải `charts-*.js` ngay từ đầu — muốn "khi nào dùng mới tải" thì vẫn cần kết hợp `lazy()` hoặc dynamic `import()`.
+:::
+
 ### Lỗi thường gặp & Góc nhìn Production
 - **Lỗi 1 (Over-splitting):** Tách hàng trăm file 1–2KB làm tăng chi phí quản lý request và giảm hiệu quả nén Brotli/Gzip.
 - **Lỗi 2:** Quên `Suspense` fallback hoặc thiếu xử lý lỗi khi mạng rớt / server vừa deploy bản mới làm đổi hash chunk cũ.
 - **Best Practice:** Tách theo **Route** trước, rồi dùng Chrome DevTools **Coverage Tab** (Bài 5.4) soi thư viện nặng chưa chạy lúc mở trang để tách tiếp bằng `import()`.
+
+::: details  Vì sao tách quá nhiều file nhỏ lại làm nén Brotli/Gzip kém đi?
+Trước khi gửi file `.js` qua mạng, server/CDN thường nén file bằng **Gzip** hoặc **Brotli** (chi tiết ở Bài 2.4). Nguyên lý của chúng là **tìm các đoạn chữ lặp đi lặp lại** trong cùng một file (như `function`, `return`, `const`, `className`...) rồi thay bằng ký hiệu viết tắt ngắn hơn:
+1. **Không dùng chung "từ điển" giữa các file:** Mỗi file `.js` được nén độc lập. Trong 1 file 50 KB, các từ khóa lặp lại hàng trăm lần nên nén cực gọn (thường giảm 70–80%). Nếu bạn xé nhỏ thành 50 file 1 KB, mỗi file quá ngắn nên thuật toán **không đủ mẫu lặp lại để rút gọn hiệu quả**.
+2. **Tốn thêm phần "bao bì" cho mỗi file:** Mỗi file khi gửi qua mạng đều phải kèm theo một ít dữ liệu phụ (như phần header / HTTP response headers). Tách ra 100 file nhỏ giống như gói lẻ từng viên kẹo vào 100 túi nilon riêng — **phần giấy gói** lặp đi lặp lại sẽ làm tổng dung lượng đội lên đáng kể.
+:::
 
 ::: details Góc nhìn thực tế: Bẫy Static + Dynamic Import, HTTP/2–3 & Vite 8 (Rolldown)
 - **Bẫy Static + Dynamic Import:** Nếu một file khác nằm trong initial bundle vẫn dùng `import ... from './heavy-chart.js'` (static), bundler **không thể tách** file đó ra khỏi gói đầu dù nơi khác gọi `import('./heavy-chart.js')`.
