@@ -161,8 +161,49 @@ Với chuẩn **Compression Dictionary Transport** (`dcb` cho Brotli, `dcz` cho 
 - **Lỗi 2:** Cố bật Gzip/Brotli cho ảnh/video/font đã nén sẵn (`.jpg`, `.png`, `.webp`, `.avif`, `.mp4`, `.woff2`) → tốn CPU vô ích.
 - **Best Practice:** Dùng `esbuild`/`terser` minify lúc build + `vite-plugin-compression2` tạo sẵn file `.br` (level 11) và `.gz` (level 9) cho assets tĩnh; dùng level vừa phải (`br` 4–5 / `zstd` / `gzip` 5–6) cho nội dung động (trên Cloudflare/Vercel/Netlify CDN thường tự nén sẵn). Luôn check header `Content-Encoding` trên DevTools Network Tab sau khi deploy.
 
+::: details Hướng dẫn cấu hình thực tế (Vite, Server/CDN & Cách kiểm tra)
+**1. Trong code Frontend (`vite.config.js` — tạo sẵn `.br` & `.gz` lúc `npm run build`):**
+```bash
+npm i -D vite-plugin-compression2
+```
+```javascript
+// vite.config.js
+import { defineConfig } from 'vite';
+import { compression } from 'vite-plugin-compression2';
+
+export default defineConfig({
+  plugins: [
+    // Tự nén sẵn file tĩnh (.js, .css, .svg...) thành .gz (mức 9) và .br (mức 11)
+    // Plugin mặc định tự bỏ qua ảnh/video/font đã nén (.jpg, .png, .woff2, .mp4)
+    compression({
+      algorithms: ['gzip', 'brotliCompress'],
+    }),
+  ],
+  build: {
+    minify: 'oxc',             // Làm gọn JS (dùng 'esbuild' nếu ở Vite 5–7)
+    cssMinify: 'lightningcss', // Làm gọn CSS (đặt true nếu ở Vite 5–7)
+  },
+});
+```
+
+**2. Trên Hosting / Server (xử lý khi phục vụ request):**
+- **Cloudflare, Vercel, Netlify, GitHub Pages:** Không cần tự cấu hình — nền tảng tự nén động mức hợp lý và tự bỏ qua ảnh/video/font.
+- **Tự thuê VPS chạy Nginx** (`/etc/nginx/nginx.conf` hoặc `sites-available/`): đặt `brotli_comp_level 4;` và `gzip_comp_level 5;` như mẫu Nginx ở trên, bật `brotli_static on;` / `gzip_static on;`, và **không** thêm `.jpg`, `.png`, `.woff2`, `.mp4` vào `*_types`.
+- **Backend API / SSR chạy trực tiếp không qua Nginx** (VD: Express):
+  ```javascript
+  import compression from 'compression';
+  // Đặt level vừa phải (4–6) để tránh ngốn CPU và làm chậm TTFB
+  app.use(compression({ level: 5 }));
+  ```
+
+**3. Kiểm tra lại sau khi deploy:**
+Mở `F12` → **Network** → chọn 1 file `.js`/`.css` → xem **Response Headers**: thấy `content-encoding: br` (hoặc `gzip`/`zstd`) là thành công; bấm thử ảnh `.jpg`/`.png` hoặc font `.woff2` phải **không** có header này.
+:::
+
 ::: tip Đặt đúng chỗ cho Minify, Static Brotli 11 và Dynamic Compression
-Kỹ sư kia đã bật **Brotli level 11 cho nén động** ngay trên server live khiến CPU quá tải giữa Flash Sale, còn người kia tắt Minify làm CPU client phải parse toàn bộ khoảng trắng và tên biến dài dòng. Cách chuẩn: luôn **Minify lúc build**, tạo sẵn file `.br` level 11 tĩnh (`brotli_static on`), và chỉ đặt mức `4`–`5` (hoặc Zstd) cho các response HTML/JSON sinh động.
+Kỹ sư kia đã bật **Brotli level 11 cho nén động** ngay trên server live khiến CPU quá tải giữa Flash Sale, còn người kia tắt Minify làm CPU client phải parse toàn bộ khoảng trắng và tên biến dài dòng.
+
+**Cách chuẩn:** luôn **Minify lúc build**, tạo sẵn file `.br` level 11 tĩnh (`brotli_static on`), và chỉ đặt mức `4`–`5` (hoặc Zstd) cho các response HTML/JSON sinh động.
 :::
 
 ### Bài tập tổng hợp Chương 2 (Kết quả đo Trước & Sau tối ưu)
