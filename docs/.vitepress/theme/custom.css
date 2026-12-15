@@ -1634,3 +1634,14 @@ html:not(.dark) .qc-status.err { color: #b91c1c; }
   font-size: 0.94rem;
   color: var(--vp-c-text-2);
 }
+
+/* Fix Mermaid node/edge label clipping caused by VitePress .vp-doc p line-height & margin */
+.vp-doc .mermaid p {
+  margin: 0;
+  line-height: 1.4;
+}
+
+.vp-doc .mermaid .nodeLabel,
+.vp-doc .mermaid .edgeLabel {
+  line-height: 1.4;
+}
