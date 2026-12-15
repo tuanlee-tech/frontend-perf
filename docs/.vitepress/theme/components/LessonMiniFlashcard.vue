@@ -2,7 +2,7 @@
 import { computed, ref, watch } from 'vue'
 import { Layers, RotateCw, CheckCircle2, ChevronLeft, ChevronRight } from 'lucide-vue-next'
 import { withBase } from 'vitepress'
-import { getFlashcardsForLesson } from '../../data/beginner/flashcards'
+import { getFlashcardsForLesson, formatFlashcardAnswer } from '../../data/beginner/flashcards'
 import { useCheckpoints } from '../storage/useCheckpoints'
 
 const props = withDefaults(
@@ -82,7 +82,7 @@ function stepCard(delta: number) {
 
     <button type="button" class="mini-fc-stage" :class="{ flipped }" @click="flipCard">
       <span :class="flipped ? 'mini-fc-a' : 'mini-fc-q'">
-        {{ flipped ? currentCard.a : currentCard.q }}
+        {{ flipped ? formatFlashcardAnswer(currentCard.a) : currentCard.q }}
       </span>
       <span class="mini-fc-hint">
         <RotateCw :size="13" />

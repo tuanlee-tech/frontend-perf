@@ -93,7 +93,7 @@ export const BEGINNER_FLASHCARDS: FlashcardItem[] = [
     ch: 'Chương 2',
     lessonIds: ['ch2_l3'],
     q: '4 điều kiện để Tree Shaking hoạt động hiệu quả?',
-    a: '(1) Dùng cú pháp ES Modules (import/export, không chuyển sang CommonJS), (2) Dùng Named Exports thay vì export default object lớn, (3) Khai báo "sideEffects" đúng trong package.json, (4) Build ở chế độ production.',
+    a: '(1) Dùng cú pháp ES Modules (import/export, không chuyển sang CommonJS)\n(2) Dùng Named Exports thay vì export default object lớn\n(3) Khai báo "sideEffects" đúng trong package.json\n(4) Build ở chế độ production.',
     legacyKey: '4 điều kiện để Tree Shaking hoạt động hiệu quả?',
   },
   {
@@ -228,4 +228,15 @@ export const BEGINNER_FLASHCARDS: FlashcardItem[] = [
 
 export function getFlashcardsForLesson(lessonId: string): FlashcardItem[] {
   return BEGINNER_FLASHCARDS.filter((fc) => fc.lessonIds.includes(lessonId))
+}
+
+/**
+ * Formats inline numbered lists like `(1) ..., (2) ..., và (3) ...` or `... → (2) ...`
+ * onto separate lines so multi-item flashcard answers are easy to scan.
+ */
+export function formatFlashcardAnswer(answer: string): string {
+  return answer
+    .replace(/\s*→\s*(?=\([2-9]\d*\))/g, ' →\n')
+    .replace(/(?:,\s*và|,\s*|\s+và)\s+(?=\([2-9]\d*\))/g, '\n')
+    .replace(/[ \t]+(?=\([2-9]\d*\))/g, '\n')
 }

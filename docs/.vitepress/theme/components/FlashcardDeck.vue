@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { ArrowLeft, ArrowRight, CheckCircle2, RotateCw, Layers } from 'lucide-vue-next'
-import { BEGINNER_FLASHCARDS } from '../../data/beginner/flashcards'
+import { BEGINNER_FLASHCARDS, formatFlashcardAnswer } from '../../data/beginner/flashcards'
 import { useCheckpoints } from '../storage/useCheckpoints'
 
 const props = withDefaults(
@@ -90,7 +90,7 @@ function nextCard() {
       <button type="button" class="fc-stage" :class="{ flipped }" @click="flipCard">
         <span class="fe-badge">{{ currentCard.ch }} • {{ flipped ? 'ĐÁP ÁN' : 'CÂU HỎI' }}</span>
         <span :class="flipped ? 'fc-answer' : 'fc-question'">
-          {{ flipped ? currentCard.a : currentCard.q }}
+          {{ flipped ? formatFlashcardAnswer(currentCard.a) : currentCard.q }}
         </span>
         <span class="fc-hint">
           <RotateCw :size="14" />
