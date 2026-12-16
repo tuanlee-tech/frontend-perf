@@ -58,8 +58,35 @@ Nhìn vào 3 làn chạy trên sơ đồ, bạn sẽ nhớ suốt đời bản c
 
 ::: details Góc nhìn thực tế: Script tạo động, độ ưu tiên mạng & Top-Level await
 - **Script tạo động bằng JS:** Thẻ tạo qua `document.createElement('script')` mặc định có `async = true` (chạy bất chấp thứ tự), trừ khi bạn gán tường minh `script.async = false`.
+
+  ```javascript
+  // Ví dụ: cần nạp vendor.js (300 KB) rồi mới được chạy plugin.js (12 KB)
+  ['vendor.js', 'plugin.js'].forEach((src) => {
+    const s = document.createElement('script');
+    s.src = src;
+    s.async = false; // ❌ Bỏ dòng này → plugin.js tải xong trước sẽ chạy trước & lỗi!
+                     // ✅ Đặt async = false → vẫn tải song song, nhưng chạy đúng thứ tự
+    document.head.appendChild(s);
+  });
+  ```
 - **Độ ưu tiên & TBT:** Trên Chrome, cả `<script async>` và `<script defer>` đều được hạ độ ưu tiên mạng xuống `Low` so với sync `<script>` ở `<head>` (`High`). Ngoài ra, `defer` không chặn HTML Parser nhưng **vẫn trì hoãn `DOMContentLoaded`** và vẫn thực thi trên Main Thread (góp vào TBT nếu script nặng).
 - **ES Module (`type="module"`):** Luôn fetch qua **CORS** (server khác domain cần header `Access-Control-Allow-Origin`) và nếu dùng **Top-Level `await`** có thể làm trễ dây chuyền các module phụ thuộc phía sau.
+
+  ```html
+  <!-- 1. Khác domain: server cdn.example.com BẮT BUỘC phải trả về header CORS -->
+  <!-- (VD: Access-Control-Allow-Origin: *), nếu thiếu trình duyệt sẽ chặn không chạy! -->
+  <script type="module" src="https://cdn.example.com/app.js"></script>
+  ```
+
+  ```javascript
+  // 2. Bẫy Top-Level await làm nghẽn cả dây chuyền module:
+  // config.js
+  export const settings = await fetch('/api/settings').then((r) => r.json()); // Tốn 600ms
+
+  // main.js (và bất kỳ file nào import config.js)
+  import { settings } from './config.js';
+  renderApp(settings); // <-- Toàn bộ main.js phải ĐỨNG CHỜ 600ms mới được chạy!
+  ```
 :::
 
 ::: tip Khóa chặt lỗi Race Condition giữa `vendor-config.js` và `app-plugin.js`
