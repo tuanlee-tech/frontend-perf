@@ -37,12 +37,29 @@ Mỗi lần trình duyệt lần đầu gọi tới một **cross-origin server*
 | **Thời gian tiết kiệm** | Rất cao (**100–500ms**) | Nhẹ hơn (~20–120ms) |
 | **Chi phí CPU & băng thông** | Đáng kể (giữ socket mở & tính toán TLS) | Cực kỳ nhỏ |
 | **Giới hạn khuyến nghị** | **Tối đa 2–4 origin quan trọng nhất** dùng ngay lập tức | Dùng được cho nhiều domain phụ ít khẩn cấp hơn |
-| **Vai trò hiện đại** | Ưu tiên chính cho domain critical (đã Baseline Widely Available) | Dành cho domain phụ (trước đây còn dùng làm fallback trình duyệt rất cũ) |
+| **Vai trò hiện đại** | Ưu tiên chính cho domain **critical** (tải font, ảnh Hero, API chính) — đã được mọi trình duyệt lớn hỗ trợ ổn định (*Baseline Widely Available*) | Dùng cho **domain phụ** ít khẩn cấp hơn (analytics, chat, thanh toán...) — không cần dùng làm dự phòng (*fallback*) cho `preconnect` nữa |
+
+::: details Giải thích chi tiết: "Baseline Widely Available" là gì & vai trò mới của `dns-prefetch`
+- **Baseline Widely Available là gì?** Đây là nhãn chính thức của chuẩn web hiện đại, đánh dấu một tính năng **đã được hỗ trợ ổn định trên tất cả các trình duyệt lớn (Chrome, Edge, Safari, Firefox) ít nhất 30 tháng trở lên**. `rel="preconnect"` đã đạt mức này từ lâu, nên bạn có thể yên tâm dùng trực tiếp cho người dùng phổ thông mà không sợ trình duyệt không hiểu.
+- **Vì sao trước đây `dns-prefetch` làm fallback, còn nay chỉ dùng cho domain phụ?**
+  - **Trước đây (thời IE11 / Safari cũ):** Không phải trình duyệt nào cũng hỗ trợ `preconnect`, nên dev thường gắn thêm `dns-prefetch` để "đỡ" cho trình duyệt cũ.
+  - **Ngày nay:** Vì `preconnect` đã chạy tốt trên mọi trình duyệt hiện đại, bạn **không cần viết `dns-prefetch` dự phòng cho cùng một domain đã `preconnect`** nữa. Thay vào đó, hãy dành `dns-prefetch` cho các **domain phụ** (ít khẩn cấp, không muốn tốn chi phí giữ kết nối TLS như `preconnect`, nhưng vẫn muốn tra trước DNS để tiết kiệm ~20–120ms).
+:::
 
 **3 quy tắc vàng khi dùng `preconnect`:**
 1. **KHÔNG bao giờ `preconnect` cho chính domain của trang hiện tại** (trình duyệt đã mở sẵn kết nối để tải HTML rồi!).
 2. **Giới hạn 2–4 domain tối quan trọng:** Mở quá nhiều TLS handshake lúc 0ms gây nghẽn tài nguyên quan trọng hơn; ngoài ra Chrome sẽ **tự đóng kết nối `preconnect` nếu không dùng trong vòng ~10 giây**!
 3. **Cảnh giác `crossorigin`:** Với domain trả tài nguyên cần CORS (như Web Fonts từ `fonts.gstatic.com`), bắt buộc thêm `crossorigin` vào `<link rel="preconnect">`; nếu thiếu, trình duyệt mở socket non-CORS rồi lúc tải font lại phải bắt tay mở thêm 1 kết nối CORS mới!
+
+**Khi nào chọn `preconnect`, khi nào chọn `preload` cho tài nguyên?**
+
+| Tiêu chí | `rel="preconnect"` | `rel="preload" as="..."` |
+| :--- | :--- | :--- |
+| **Việc trình duyệt làm** | Chỉ **mở sẵn kết nối** tới domain (DNS + TCP + TLS), chưa tải file nào | **Tải ngay file cụ thể** về trước khi trình duyệt kịp phát hiện trong CSS/JS |
+| **Có cần biết URL file cụ thể?** | **Không** — chỉ cần biết tên domain (VD: `https://fonts.gstatic.com`, `https://api.shop.com`) | **Có** — bắt buộc biết chính xác đường dẫn file (`as="font"`, `as="image"`, `as="style"`...) |
+| **Khi nào nên chọn?** | Tài nguyên ở **domain ngoài** có URL động hoặc gọi nhiều file (Google Fonts, API backend, CDN ảnh/video) | **1–3 file cực quan trọng bị ẩn sâu** trong CSS/JS (font tự host `/fonts/inter.woff2`, ảnh Hero trong CSS) |
+
+> **Quy tắc nhớ nhanh:** Biết chính xác URL file quan trọng bị ẩn trong CSS/JS → **`preload`**. Chỉ biết trước **domain ngoài** sắp gọi tới (hoặc URL thay đổi động) → **`preconnect`**.
 
 <QuickCheck id="ch3_l4" />
 
@@ -67,9 +84,39 @@ Mỗi lần trình duyệt lần đầu gọi tới một **cross-origin server*
 *Lưu ý:* Không gộp `rel="preconnect dns-prefetch"` trong cùng 1 thẻ `<link>`; nếu muốn kết hợp cả hai hãy tách thành 2 thẻ riêng theo hướng dẫn của [web.dev](https://web.dev/articles/efficiently-load-third-party-javascript).
 
 ::: details Góc nhìn thực tế: Socket Pool, HTTP/2 Coalescing & HTTP/3 (QUIC)
-- **Socket Pools & Credential Partitioning:** Chrome phân tách socket theo Origin, Protocol và chế độ Credentials/CORS. Thiếu `crossorigin` sẽ mở socket vào ngăn non-CORS, khiến lúc tải font (CORS) trình duyệt phải bắt tay mở kết nối mới từ đầu. Giới hạn tự đóng sau **10 giây** không dùng cũng là cơ chế bảo vệ tài nguyên của Chromium.
-- **HTTP/2 Connection Coalescing:** Nếu hai subdomain (VD: `static.example.com` và `img.example.com`) trỏ cùng IP và dùng chung chứng chỉ TLS (SAN/wildcard), trình duyệt có thể gộp chung 1 kết nối HTTP/2 — không cần `preconnect` dư thừa.
-- **HTTP/3 (QUIC):** Chạy trên UDP, gộp transport + TLS 1.3 handshake còn 1-RTT (hoặc 0-RTT khi quay lại); `preconnect` cũng hỗ trợ mở sớm kết nối QUIC khi máy chủ quảng bá qua header `Alt-Svc` hoặc bản ghi DNS `HTTPS`.
+- **1. Socket Pool & "chia ngăn" CORS (vì sao thiếu `crossorigin` lại mở nhầm ống):**
+  Trình duyệt quản lý các kết nối đã mở trong một "bể chứa" (*Socket Pool*) và **chia tách riêng ngăn non-CORS và ngăn CORS**. Nếu không dùng trong ~**10 giây**, Chrome tự đóng để tiết kiệm tài nguyên.
+  ```html
+  <!-- ❌ Thiếu crossorigin: mở kết nối vào ngăn non-CORS -->
+  <link rel="preconnect" href="https://fonts.gstatic.com" />
+  <!-- Lúc CSS @font-face tải font (luôn dùng CORS) → KHÔNG dùng lại được ống trên, phải bắt tay lại! -->
+
+  <!-- ✅ Đúng: mở sẵn đúng ngăn CORS để @font-face dùng lại ngay -->
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  ```
+
+- **2. HTTP/2 Connection Coalescing (2 subdomain cùng nhà dùng chung 1 kết nối):**
+  Nếu `static.example.com` và `img.example.com` trỏ **cùng một IP server** và dùng chung chứng chỉ SSL (wildcard `*.example.com`), trình duyệt có thể **gộp chung 1 kết nối HTTP/2** cho cả hai:
+  ```html
+  <!-- Nếu static.example.com và img.example.com cùng IP + cùng SSL: -->
+  <link rel="preconnect" href="https://static.example.com" />
+  <!-- Không cần gắn thêm preconnect cho img.example.com nữa (tránh dư thừa) -->
+  ```
+
+- **3. HTTP/3 (QUIC) — Bắt tay nhanh hơn & Bật ở đâu?**
+  HTTP/3 chạy trên giao thức UDP (QUIC), gộp bước mở kết nối + TLS 1.3 lại chỉ còn **1 lượt đi về (1-RTT)**, thậm chí **0-RTT** khi quay lại.
+  - **Cấu hình ở đâu?** Không set trong HTML/JS mà ở **CDN hoặc Web Server**: Vercel, Netlify, GitHub Pages, Cloudflare thường bật sẵn; nếu tự chạy Nginx trên VPS (1.25.0+) mới cần bật trong file cấu hình server:
+    ```nginx
+    server {
+      listen 443 ssl;
+      listen 443 quic reuseport; # QUIC chạy trên UDP 443 (nhớ mở UDP 443 ở Firewall!)
+      http2 on;
+      http3 on;
+      # Báo cho trình duyệt biết server hỗ trợ HTTP/3 ở lần kết nối sau
+      add_header Alt-Svc 'h3=":443"; ma=86400';
+    }
+    ```
+  - **Cách kiểm tra:** Mở DevTools → **Network Tab** → chuột phải vào thanh tiêu đề cột → bật cột **`Protocol`** (`h2` = HTTP/2, `h3` = HTTP/3, `http/1.1` = HTTP/1.1). Trên production HTTPS không nên dùng `http/1.1` cho người dùng cuối (vì chỉ tải tuần tự từng file trên mỗi kết nối TCP); `http/1.1` chỉ dùng làm fallback cho thiết bị quá cũ hoặc khi chạy dev trên `http://localhost`.
 :::
 
 ::: tip Cắt gọn 420ms bắt tay mà không làm nghẽn socket
