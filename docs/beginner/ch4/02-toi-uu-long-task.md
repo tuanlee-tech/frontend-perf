@@ -115,9 +115,108 @@ searchInput.addEventListener('input', debounce((e) => {
 - **Lỗi cấm kỵ:** Dùng `Promise.resolve().then(...)` để chia nhỏ Long Task → **vô tác dụng** vì Microtask xả hết trong cùng task! Và theo khuyến nghị mới nhất của web.dev, hãy dùng `scheduler.yield()` kèm fallback thay vì `isInputPending()` phức tạp.
 
 ::: details Góc nhìn thực tế: 4ms Clamping, Transferable Objects & LoAF API
-- **4ms Clamping ở `setTimeout(0)`:** Trên trình duyệt chưa có `scheduler.yield()` (như Safari), khi `setTimeout(resolve, 0)` chạy lồng nhau từ 5 lượt trở lên, trình duyệt ép độ trễ tối thiểu **4ms/lần** theo chuẩn HTML (thư viện tối ưu sâu thường dùng `MessageChannel` để tránh bị clamp 4ms).
-- **Web Worker & Transferable Objects:** Ngoài chi phí copy dữ liệu qua `postMessage`, với dữ liệu nhị phân lớn (`ArrayBuffer`, `ImageBitmap`, `OffscreenCanvas`), bạn có thể chuyển quyền sở hữu tức thì O(1) không copy bằng `worker.postMessage(data, [buffer])`.
-- **Long Tasks vs. Long Animation Frames (LoAF) API (Khóa Advanced):** Long Tasks API chỉ báo từng task đơn lẻ > 50ms và ít thông tin nguồn gốc. Từ Chrome 123+, **LoAF API** (`long-animation-frame`) đo trọn vẹn cả **khung hình** > 50ms (bao gồm nhiều task nhỏ cộng dồn + Style/Layout/Paint + chỉ đích danh script/hàm thủ phạm) để điều tra **INP** ngoài Production (RUM).
+- **4ms Clamping ở `setTimeout(0)` (và cách `MessageChannel` né nó):**
+  Trên trình duyệt chưa có `scheduler.yield()` (như Safari), nếu bạn chia việc nặng thành **100 mảnh** và dùng `setTimeout(resolve, 0)` để nghỉ giữa mỗi mảnh:
+  - **4 mảnh đầu:** `setTimeout(0)` chạy gần như ngay lập tức (~`0ms`).
+  - **Từ mảnh thứ 5 trở đi:** trình duyệt tự động **phạt chờ tối thiểu `4ms` mỗi mảnh** (gọi là *4ms Clamping* — luật chống code lặp vô hạn đốt CPU).
+  - → 95 mảnh còn lại bị mất oan `95 × 4ms = 380ms` chỉ để ngồi chờ đồng hồ!
+
+  Để né luật phạt `4ms` này, các thư viện (như React) dùng **`MessageChannel`** — tạo 1 kênh nhắn tin nội bộ (`port1` ↔ `port2`):
+  1. Khi gọi `port2.postMessage(null)`, trình duyệt **không** chạy `port1.onmessage` ngay lập tức, mà **xếp nó vào hàng đợi Macrotask** (lượt sau) rồi thoát hàm hiện tại ra ngay.
+  2. Nhờ Main Thread vừa được trống ra, trình duyệt tranh thủ **vẽ lại UI hoặc nhận cú click** của người dùng.
+  3. Ngay sau đó (~`0ms`), Event Loop lấy `port1.onmessage` ra chạy (`resolve()`) để làm tiếp mảnh tiếp theo — vì không phải đồng hồ `setTimeout`, nó **không bao giờ bị phạt chờ `4ms`**:
+
+  ```javascript
+  const channel = new MessageChannel();
+
+  function yieldFast() {
+    return new Promise((resolve) => {
+      channel.port1.onmessage = () => resolve(); // 3. Chạy tiếp ở lượt sau (~0ms)
+      channel.port2.postMessage(null);           // 1. Đẩy sang hàng đợi Macrotask
+    });
+  }
+
+  // Ứng dụng thực tế: chia nhỏ vòng lặp 10.000 phần tử
+  async function processItems(items) {
+    for (let i = 0; i < items.length; i++) {
+      heavyCompute(items[i]);
+      // Cứ xong 100 phần tử thì nhường Main Thread 1 nhịp (~0ms, không bị kẹt 4ms)
+      if (i % 100 === 0) await yieldFast();
+    }
+  }
+  ```
+- **Web Worker & Transferable Objects:** Mặc định `worker.postMessage(buffer)` sẽ **copy (nhân bản)** toàn bộ dữ liệu từ Main Thread sang Worker (tốn thời gian copy và tốn gấp đôi RAM). Với dữ liệu nhị phân lớn (`ArrayBuffer`, `ImageBitmap`, `OffscreenCanvas`), truyền thêm `[buffer]` ở tham số thứ 2 để **chuyển thẳng quyền sở hữu tức thì `O(1)`** (giống đưa luôn chìa khóa thay vì xây phòng mới) — không copy, không tốn thêm RAM, nhưng sau đó Main Thread không còn đọc được `buffer` cũ nữa:
+
+  ```javascript
+  // Main Thread → gửi sang Worker (O(1))
+  const buffer = new ArrayBuffer(50 * 1024 * 1024); // 50 MB
+  worker.postMessage(buffer, [buffer]);             // Chuyển quyền sở hữu tức thì O(1)
+  console.log(buffer.byteLength);                   // 0 (đã bàn giao hẳn cho Worker)
+
+  // Trong worker.js → xử lý xong, bàn giao ngược về Main Thread
+  self.onmessage = (e) => {
+    const data = e.data;
+    // ... xử lý dữ liệu nặng ...
+    self.postMessage(data, [data]);                 // Trả quyền sở hữu lại cho Main Thread
+  };
+  ```
+- **Long Tasks vs. Long Animation Frames (LoAF) API (Khóa Advanced):**
+  - **Long Tasks API (cũ):** Chỉ bắt từng task đơn lẻ > `50ms` và thường chỉ báo chung chung (`'self'`), không chỉ rõ hàm nào gây đơ. Nếu có 3 task nhỏ `25ms` chạy liền nhau + `15ms` Layout/Paint = tổng **`90ms` đơ màn hình**, Long Tasks API **bỏ sót hoàn toàn**.
+  - **LoAF API (`long-animation-frame`, từ Chrome 123+):** Đo **trọn vẹn cả khung hình** > `50ms` (gồm nhiều task nhỏ cộng dồn + Style/Layout/Paint) và **chỉ đích danh URL script + tên hàm thủ phạm** để điều tra **INP** ngoài Production (RUM):
+
+  ::: code-group
+  ```javascript [Long Tasks API (Cũ)]
+  // Chỉ bắt từng task đơn lẻ > 50ms; thông tin nguồn gốc rất mờ nhạt
+  new PerformanceObserver((list) => {
+    for (const entry of list.getEntries()) {
+      console.warn('Long Task:', Math.round(entry.duration), 'ms', {
+        name: entry.name, // Thường chỉ hiện 'self' hoặc 'unknown'
+        attribution: entry.attribution,
+      });
+    }
+  }).observe({ type: 'longtask', buffered: true });
+  ```
+
+  ```javascript [LoAF API (Chrome 123+)]
+  // Đo trọn cả khung hình > 50ms & chỉ đích danh file + hàm thủ phạm
+  new PerformanceObserver((list) => {
+    for (const entry of list.getEntries()) {
+      const culprits = entry.scripts.map((s) => ({
+        file: s.sourceURL,
+        fn: s.sourceFunctionName || '(anonymous)',
+        duration: Math.round(s.duration),
+      }));
+
+      console.warn('LoAF:', Math.round(entry.duration), 'ms', {
+        blockingMs: Math.round(entry.blockingDuration),
+        culprits,
+      });
+    }
+  }).observe({ type: 'long-animation-frame', buffered: true });
+  ```
+
+  ```javascript [Ứng dụng thực tế (Gửi RUM)]
+  // Đặt trong file khởi chạy app (VD: src/main.js hoặc src/utils/rum.js) khi chạy Production
+  // Gửi dữ liệu LoAF về server để điều tra hàm nào làm chậm INP của user thật
+  if ('PerformanceObserver' in window && PerformanceObserver.supportedEntryTypes?.includes('long-animation-frame')) {
+    new PerformanceObserver((list) => {
+      for (const entry of list.getEntries()) {
+        if (entry.blockingDuration <= 50 || entry.scripts.length === 0) continue;
+
+        // Lấy script tốn thời gian nhất trong khung hình bị đơ
+        const worstScript = entry.scripts.reduce((a, b) => (b.duration > a.duration ? b : a));
+        navigator.sendBeacon('/api/rum-loaf', JSON.stringify({
+          page: location.pathname,
+          frameMs: Math.round(entry.duration),
+          blockingMs: Math.round(entry.blockingDuration),
+          script: worstScript.sourceURL,
+          fn: worstScript.sourceFunctionName || '(anonymous)',
+        }));
+      }
+    }).observe({ type: 'long-animation-frame', buffered: true });
+  }
+  ```
+  
 :::
 
 ::: tip Giữ ô tìm kiếm mượt dưới 50ms ở mọi mili-giây
