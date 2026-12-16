@@ -65,6 +65,11 @@ console.log('2. Sync end');
 **Sửa lỗi Spinner không kịp hiện trước tác vụ nặng:**
 
 <ConceptFigure src="/images/concepts/spinner-blocked-event-loop.jpg" alt="So sánh Spinner bị nuốt khi chạy while đồng bộ vs hiện ngay ở 16ms nhờ await nextPaint()" caption="Vòng lặp đồng bộ 800ms khóa bước Paint khiến Spinner không bao giờ kịp hiện ra (trái); nhường 1 nhịp Event Loop giúp Spinner vẽ ngay ở 16ms (phải)." />
+
+Một khung hình (*frame*) diễn ra theo đúng thứ tự này:
+
+**`rAF` → `Style / Layout / Paint` (vẽ lên màn hình) → `Macrotask tiếp theo (setTimeout)`**
+
 ```javascript
 // SAI: Spinner KHÔNG BAO GIỜ kịp hiện lên trước khi heavySyncWork(1000) chạy!
 button.addEventListener('click', () => {
@@ -72,19 +77,24 @@ button.addEventListener('click', () => {
   heavySyncWork(1000);             // Khóa Main Thread 1 giây -> 1 giây sau spinner mới hiện!
 });
 
-// ĐÚNG: Nhường Main Thread để trình duyệt vẽ spinner ở khung hình tiếp theo trước khi chạy việc nặng
+// ĐÚNG: Trì hoãn `resolve` sang ngay SAU khi trình duyệt vẽ xong spinner
 function nextPaint() {
   return new Promise(resolve => {
     requestAnimationFrame(() => setTimeout(resolve, 0));
+    // 1. rAF chạy ngay TRƯỚC bước vẽ (Paint)
+    // 2. Đặt setTimeout(..., 0) để đẩy `resolve` sang lượt SAU khi Paint xong
+    //    để Browser có cơ hội vẽ spinner trước khi đi vào `heavySyncWork` và tốn 1 giây để xử lí nó 
   });
 }
 
 button.addEventListener('click', async () => {
   spinner.style.display = 'block';
-  await nextPaint();               // Đợi trình duyệt hoàn tất Paint spinner lên màn hình
+  await nextPaint();               // Tạm dừng ở đây cho tới khi resolve xong `nextPaint` spinner đã hiện lên màn hình
   heavySyncWork(1000);             // (Lý tưởng hơn: chia nhỏ việc này ở Bài 4.2!)
 });
 ```
+
+
 
 ::: details Góc nhìn thực tế: Multi-Queue Scheduler, nhịp Vsync 120Hz & cạm bẫy nextPaint()
 - **Không chỉ có 1 hàng đợi FIFO:** Theo chuẩn WHATWG HTML, trình duyệt có **nhiều Task Queue phân loại theo nguồn tác vụ (Task Source)** như User Interaction, Network, Timers, DOM. Bộ lập lịch trong Chrome (Blink Scheduler) chủ động ưu tiên sự kiện `click`/`keydown` trước `setTimeout` để giữ UI mượt (trong chuẩn gọi là *Task*, còn "Macrotask" là tên gọi cộng đồng).
