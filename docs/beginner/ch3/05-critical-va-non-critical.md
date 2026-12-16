@@ -29,8 +29,8 @@ Nghệ thuật tối thượng của Chương 3 gói gọn trong một nguyên t
 | **CSS** | Inline Critical CSS (< 10–14KB) hoặc `<link rel="stylesheet">` gọn nhẹ | Tải bất đồng bộ (hoặc tách bằng `media="..."` / CSS Code Splitting) |
 | **JavaScript** | `<script defer>` / `type="module"`, giữ bundle ban đầu nhỏ | Code Splitting (`import()`), tải khi user tương tác hoặc cuộn tới |
 | **Hình ảnh** | `<img src>` tường minh + `fetchpriority="high"` + `width`/`height` | `loading="lazy"` + `decoding="async"` + `width`/`height` |
-| **Web Fonts** | Tự host `.woff2`, `font-display: swap`, `preload` 1–2 font chính | Tải mặc định khi CSS dùng tới, subset ký tự tiếng Việt/Latin |
-| **Third-party (Chat, Maps, Video)** | Hạn chế tối đa trên đường găng | Facade Pattern, `loading="lazy"`, hoặc trì hoãn tới sau sự kiện `load` / tương tác |
+| **Web Fonts** | Tự host `.woff2`, `font-display: swap`, `preload` 1–2 font chính | Không cần `preload` (để trình duyệt tự tải khi CSS dùng tới), và chỉ giữ bộ ký tự cần dùng như tiếng Việt/Latin (*subset*) cho nhẹ file |
+| **Third-party (Chat, Maps, Video)** | Hạn chế tối đa | Facade Pattern, `loading="lazy"`, hoặc trì hoãn tới sau sự kiện `load` / tương tác |
 
 ### Bí mật đằng sau "TCP Slow-Start (~14KB)" & Critical CSS
 
@@ -67,7 +67,7 @@ Vì sao lại nhắm tới **~14KB đã nén**? Khi một kết nối TCP mới 
 Trong dự án lớn, không trích xuất thủ công mà dùng công cụ build như **`Beasties`** (hậu duệ chính thức của `Critters`), **`critical`**, **`criticalCSS`**, hoặc **`Penthouse`** ([web.dev](https://web.dev/articles/extract-critical-css)). Tuy nhiên web.dev cũng cảnh báo: nếu CSS của bạn đã gọn nhẹ (< 20–30KB nhờ Tailwind purge / CSS Modules), **chưa cần** nhúng Critical CSS để tránh tăng độ phức tạp build pipeline và vỡ giao diện khi chuyển trạng thái!
 
 ::: details Góc nhìn thực tế: Giới hạn 14KB hiện đại & Đánh đổi Cache
-- **Thực tế hiện đại về `initcwnd` & HTTP/3:** Con số ~14KB bắt nguồn từ RFC 6928 (2013). Ngày nay nhiều CDN lớn (Cloudflare, Fastly, Google) đã tăng cửa sổ khởi tạo `initcwnd` lên cao hơn (~16–32KB+) hoặc dùng kiểm soát nghẽn BBR; kết nối tái sử dụng đã mở sẵn cửa sổ rộng, và **HTTP/3 (QUIC)** chạy trên UDP.
+- **Thực tế hiện đại về `initcwnd` & HTTP/3:** Con số ~14KB bắt nguồn từ RFC 6928 (2013). Ngày nay nhiều CDN lớn (Cloudflare, Fastly, Google) đã tăng cửa sổ khởi tạo `initcwnd` lên cao hơn (~16–32KB+) hoặc dùng kiểm soát nghẽn BBR *(viết tắt của Bottleneck Bandwidth and Round-trip propagation time)* ; kết nối tái sử dụng đã mở sẵn cửa sổ rộng, và **HTTP/3 (QUIC)** chạy trên UDP.
 - **Đánh đổi Caching:** Inline Critical CSS vào HTML đồng nghĩa đoạn CSS đó **không được cache riêng** — mỗi lần người dùng chuyển trang hoặc tải lại đều phải tải lại phần CSS inline trong từng response HTML. Với site nhiều trang mà CSS đã gọn (< 20–30KB Brotli), file `.css` rời được cache lâu dài thường hiệu quả hơn về tổng thể.
 :::
 
