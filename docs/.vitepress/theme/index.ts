@@ -29,6 +29,7 @@ import ConceptFigure from './components/ConceptFigure.vue'
 import CompositorLayersDemo from './components/CompositorLayersDemo.vue'
 import BlockingRenderDemo from './components/BlockingRenderDemo.vue'
 import ViewTransitionsDemo from './components/ViewTransitionsDemo.vue'
+import ImageDecodingDemo from './components/ImageDecodingDemo.vue'
 
 export default {
   extends: DefaultTheme,
@@ -52,6 +53,7 @@ export default {
     app.component('CompositorLayersDemo', CompositorLayersDemo)
     app.component('BlockingRenderDemo', BlockingRenderDemo)
     app.component('ViewTransitionsDemo', ViewTransitionsDemo)
+    app.component('ImageDecodingDemo', ImageDecodingDemo)
   },
   setup() {
     const route = useRoute()
