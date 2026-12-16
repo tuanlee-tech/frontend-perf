@@ -78,13 +78,40 @@ flowchart TD
 ```
 
 - **Lỗi 1 — Quên `crossorigin` khi preload Font:** Trình duyệt luôn tải font qua CSS `@font-face` ở chế độ `anonymous` CORS ngay cả khi font nằm cùng domain! Thiếu `crossorigin` ở thẻ `preload` = trình duyệt tải font đó **2 LẦN**!
+
+  ::: details Vì sao thiếu crossorigin lại làm trình duyệt tải font 2 lần?
+  - **Cơ chế gây tải đúp (Không khớp Cache):** Thẻ `<link rel="preload" as="font">` thiếu `crossorigin` sẽ tải file font ở chế độ **non-CORS** (không gửi kèm thông tin CORS). Sau đó, khi đọc tới `@font-face` trong CSS, trình duyệt buộc phải tải font ở chế độ **CORS ẩn danh (`anonymous`, không kèm cookies)**. Do 2 loại request khác chế độ nhau, trình duyệt **không khớp được vào cache của lượt preload trước**, nên đành bỏ qua file vừa tải và gửi thêm một request thứ hai, đồng thời in cảnh báo *"was preloaded using link preload but not used..."* ở Console.
+  - **Cách sửa chuẩn:** Luôn thêm `crossorigin` (tương đương `crossorigin="anonymous"`), và **không** dùng `crossorigin="use-credentials"` vì cũng gây lệch chế độ tương tự. Kiểm tra lại ở DevTools **Network Tab** (chỉ còn 1 request font) và **Console** (hết cảnh báo).
+  :::
 - **Lỗi 2 — Preload tràn lan:** Gắn `preload` cho 10 ảnh và 5 font sẽ làm mất ý nghĩa ưu tiên — mọi thứ đều khẩn cấp thì thứ quan trọng thật (CSS chính, ảnh LCP) lại bị nghẽn!
 - **Best Practice:** Chỉ dùng `preload` cho **1–3 tài nguyên cực quan trọng nhưng khó phát hiện sớm** (font chính, ảnh Hero nằm trong CSS/JS). Nếu ảnh LCP đã nằm sẵn trong `<img src>` ở HTML, dùng `fetchpriority="high"` ngay trên thẻ `<img>` là đủ, không cần lặp lại bằng `<link rel="preload">`.
 
-::: details Góc nhìn thực tế: Tương thích Safari của prefetch & Speculation Rules API
-- **Safari chưa hỗ trợ `rel="prefetch"` mặc định:** Tính đến 2025–2026, `rel="prefetch"` hỗ trợ ổn định trên Chromium và Firefox nhưng vẫn tắt mặc định trên Safari/WebKit. Ngoài ra, do cơ chế **HTTP Cache Partitioning**, prefetch tài nguyên từ một origin khác cho điều hướng cross-site sẽ không tái sử dụng được cache.
-- **Chuẩn mới cho chuyển trang tức thì (Khóa Advanced):** Để tải trước hoặc dựng trước (*prerender*) toàn bộ trang HTML kế tiếp trên Chromium hiện đại, chuẩn mới là **Speculation Rules API** (`<script type="speculationrules">`) thay thế cho `rel="prerender"` cũ đã bị khai tử.
-:::
+:::: details Góc nhìn thực tế: Tương thích Safari của prefetch & Speculation Rules API
+- **Safari chưa hỗ trợ `rel="prefetch"` mặc định:** Tính đến 2025–2026, `rel="prefetch"` chạy ổn định trên Chromium và Firefox nhưng vẫn tắt mặc định trên Safari/WebKit (chỉ bật được thủ công trong *Feature Flags* trên máy cá nhân, website không tự bật bằng code cho người dùng được). Vì vậy trên thực tế, với người dùng Safari bình thường, hãy coi như `rel="prefetch"` không chạy.
+- **Cẩn thận bẫy `HTTP Cache Partitioning` khi prefetch khác domain:** Để chống theo dõi chéo trang, trình duyệt hiện đại **chia kho Cache thành từng ngăn riêng theo trang đang mở**. Nếu bạn đang ở `blog.com` và prefetch file cho `shop.com` (*cross-site*), file tải về bị cất vào ngăn Cache của `blog.com`; khi người dùng bấm sang `shop.com`, trình duyệt mở ngăn Cache mới của `shop.com` nên **không dùng lại được** mà phải tải lại từ đầu. *(Prefetch các trang **cùng một site** như `shop.com/cart` → `shop.com/checkout.js` vẫn dùng lại Cache bình thường.)*
+- **Chuẩn mới cho chuyển trang tức thì (Advanced):** Để tải trước hoặc dựng trước (*prerender*) toàn bộ trang HTML kế tiếp trên Chromium hiện đại, chuẩn mới là **Speculation Rules API** (`<script type="speculationrules">`) thay thế cho `rel="prerender"` cũ đã bị khai tử.
+
+  ::: details Giới thiệu nhanh: `rel="prerender"` cũ vs `<script type="speculationrules">`
+  - **`prerender` khác gì `prefetch`?**
+    - `prefetch` chỉ **tải sẵn file** cất vào Cache — khi bấm link, trình duyệt vẫn phải parse HTML, chạy JS và vẽ lại giao diện.
+    - `prerender` **dựng sẵn cả trang trong một tab ẩn chạy ngầm** (tải đủ HTML, CSS, JS, ảnh và chạy sẵn JS). Khi người dùng bấm link, trang mới hiện ra **tức thì (0ms)**!
+  - **Vì sao `<link rel="prerender">` cũ bị khai tử?** Vì nó ép dựng trước một URL cố định ngay khi mở trang, rất dễ **tốn RAM, CPU và dữ liệu mạng oan** nếu người dùng không bấm vào link đó.
+  - **Cơ chế của `<script type="speculationrules">`:** Cho phép khai báo luật bằng JSON để trình duyệt chỉ dựng trước khi có tín hiệu rõ ràng — ví dụ `eagerness: "moderate"` sẽ **chỉ bắt đầu `prerender` khi người dùng rê chuột (hover) vào link**, vừa nhanh tức thì vừa tiết kiệm tài nguyên:
+
+    ```html
+    <script type="speculationrules">
+    {
+      "prerender": [
+        {
+          "where": { "href_matches": "/products/*" },
+          "eagerness": "moderate"
+        }
+      ]
+    }
+    </script>
+    ```
+  :::
+::::
 
 ::: tip Vì sao file font bị tải 2 lần?
 File `inter.woff2` bị tải đúp chỉ vì thiếu duy nhất thuộc tính **`crossorigin`** trên thẻ `<link rel="preload">`: một lượt non-CORS do `preload` gọi và một lượt CORS anonymous do `@font-face` gọi lại. Thêm `crossorigin` vào thẻ `preload` và giữ `preload` tối đa 1–3 tài nguyên then chốt sẽ dẹp sạch request trùng lặp.
