@@ -197,7 +197,7 @@ export const BEGINNER_FLASHCARDS: FlashcardItem[] = [
     ch: 'Chương 5',
     lessonIds: ['ch5_l2'],
     q: 'Phân biệt dòng trên (Transferred) và dòng dưới (Resource) ở cột Size, và cột Priority 2 dòng trong Network Tab?',
-    a: 'Transferred = dung lượng thực sự truyền qua mạng (payload sau nén + HTTP Headers). Resource = dung lượng payload thực tế sau khi giải nén. Cột Priority hiển thị 2 dòng: mức ưu tiên ban đầu (trên) và mức ưu tiên sau khi thay đổi (dưới, ví dụ tăng cho ảnh LCP).',
+    a: 'Transferred (trên) = dung lượng thực sự truyền qua mạng (payload sau nén + HTTP Headers). Resource (dưới) = dung lượng payload thực tế sau khi giải nén. Cột Priority hiển thị 2 dòng: mức ưu tiên sau khi thay đổi/nâng hạng (trên) và mức ưu tiên ban đầu lúc gửi request (dưới, ví dụ ảnh Hero thiếu fetchpriority hiện High / Low).',
     legacyKey: 'fc-25',
   },
   {

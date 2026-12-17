@@ -42,8 +42,20 @@ Theo [Chrome DevTools - Network panel overview](https://developer.chrome.com/doc
    - `has-response-header:content-encoding` → Kiểm tra file nào đã bật nén.
 4. **Block Network Requests (Chặn thử để đo tác động):** Chuột phải vào script nghi phạm → **Block request URL** (hoặc **Block request domain**) → Reload để đo ngay mức cải thiện thực tế mà chưa cần đụng 1 dòng code!
 5. **Local Overrides & Export HAR:**
-   - **Local Overrides:** Sửa trực tiếp HTML/CSS/JS của website live ngay trong DevTools (thử chèn `fetchpriority="high"` hoặc `preload`) và giữ nguyên sau khi Reload để chứng minh giả thuyết bằng số liệu thật.
-   - **Export HAR:** Lưu toàn bộ trace mạng thành tệp `.har` làm bằng chứng báo cáo lỗi.
+   - **Local Overrides (Sửa thử file của web live trên máy bạn):** Thay vì sửa trong Elements rồi bấm `F5` bị mất, Chrome lưu bản sửa vào ổ cứng máy bạn và dùng nó thay cho file từ server mỗi lần Reload (chỉ có tác dụng trên máy bạn, không ảnh hưởng website thật). Cực kỳ tiện để thử chèn `fetchpriority="high"` hay `preload` và đo số liệu chứng minh trước khi sửa code thật.
+   - **Export HAR (Xuất nhật ký mạng thành 1 file `.har`):** Đóng gói toàn bộ danh sách request, Timing/TTFB, Waterfall và Headers thành một file `.har` để gửi cho Backend/đồng nghiệp; người nhận chỉ cần kéo thả file đó vào Network Tab là xem lại được y hệt.
+
+   ::: details Cách thao tác từng bước: Local Overrides & Export HAR
+   - **Cách bật & dùng Local Overrides:**
+     1. Ở **Network Tab**, chuột phải vào file muốn thử sửa (VD: `index.html` hoặc `styles.css`) → chọn **Override content**.
+     2. Lần đầu tiên, Chrome sẽ hỏi chọn một thư mục trống trên máy để lưu bản ghi đè → chọn thư mục và bấm **Allow**.
+     3. Chrome tự mở file đó ở tab **Sources** → bạn sửa thử (VD thêm `fetchpriority="high"`), nhấn **`Ctrl + S`** lưu lại → **Reload** trang để đo hiệu quả thật. *(Thử xong nhớ vào **Sources → Overrides** bỏ tích **Enable Local Overrides** để web trở lại bình thường.)*
+   - **Cách xuất & đọc file `.har`:**
+     1. Trên thanh công cụ **Network Tab**, bấm biểu tượng mũi tên tải xuống (**Export HAR...**) để lưu thành file `.har`.
+     2. Muốn mở lại (hoặc gửi đồng nghiệp xem): mở **Network Tab** và kéo thả thẳng file `.har` vào bảng request (hoặc bấm biểu tượng mũi tên tải lên **Import HAR...**).
+   :::
+
+<ConceptFigure src="/images/concepts/network-shift-hover-initiator.svg" alt="Giữ phím Shift và rê chuột trong Chrome DevTools Network Tab tô xanh lá file Initiator và tô đỏ các file phụ thuộc" caption="Minh họa Bước 2 — Giữ phím Shift + rê chuột lên styles.css: màu xanh lá chỉ file gọi ra nó (Initiator), màu đỏ chỉ các file phụ thuộc do nó kéo tải theo." />
 
 <QuickCheck id="ch5_l2" />
 
@@ -51,6 +63,8 @@ Theo [Chrome DevTools - Network panel overview](https://developer.chrome.com/doc
 - **Hai dòng trong cột Priority:** Khi bật *Use big request rows*, cột `Priority` hiện 2 dòng: dòng dưới là **độ ưu tiên ban đầu** lúc gửi request, dòng trên là **độ ưu tiên sau khi nâng hạng** (VD: ảnh Hero thiếu `fetchpriority="high"` thường hiện `High / Low` vì ban đầu bị tải ở `Low`, sau khi tính Layout mới nâng lên `High`).
 - **Bảo mật file `.har`:** Từ Chrome 130+, DevTools mặc định xuất **Sanitized HAR** (tự động lược bỏ `Cookie`, `Authorization`, `Set-Cookie`), nhưng hãy luôn kiểm tra kỹ trước khi chia sẻ công khai nếu bạn chọn xuất bản đầy đủ dữ liệu nhạy cảm.
 :::
+
+<ConceptFigure src="/images/concepts/network-big-rows-size-priority.svg" alt="Minh họa chế độ Use big request rows trong Chrome DevTools Network Tab cho cột Priority 2 dòng và cột Size 2 dòng" caption="Khi bật Use big request rows: cột Priority hiện mức ưu tiên cuối (trên) / ban đầu (dưới), còn cột Size hiện Transferred qua mạng (trên) / Resource sau giải nén (dưới)." />
 
 ::: tip Thu thập bằng chứng ngay trong DevTools trong 3 phút
 Bạn có thể lấy đủ số liệu thuyết phục ngay tại chỗ: dùng **Block request domain** chặn thử chat widget rồi chụp hai biểu đồ Waterfall trước/sau để thấy `Load` rút ngắn 1.5s; giữ **`Shift` + rê chuột** lên ảnh Hero để chỉ ra nó đang bị `app.css` khởi tạo muộn (cột Priority hiện `High / Low`), rồi bật **Local Overrides** gắn thử `fetchpriority="high"` đo lại ngay lập tức.

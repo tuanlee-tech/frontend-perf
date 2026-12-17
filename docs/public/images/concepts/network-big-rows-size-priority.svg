@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 430" width="920" height="430" role="img" aria-label="Minh họa chế độ Use big request rows trong Chrome DevTools Network Tab: đọc 2 dòng ở cột Priority và cột Size">
+  <defs>
+    <style>
+      .font-sans { font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+      .font-mono { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace; }
+    </style>
+  </defs>
+
+  <!-- Outer frame -->
+  <rect x="0" y="0" width="920" height="430" rx="14" fill="#0f172a" />
+
+  <!-- Top window bar -->
+  <rect x="0" y="0" width="920" height="42" rx="14" fill="#1e293b" />
+  <rect x="0" y="24" width="920" height="18" fill="#1e293b" />
+  <circle cx="24" cy="21" r="6" fill="#ef4444" opacity="0.85" />
+  <circle cx="44" cy="21" r="6" fill="#f59e0b" opacity="0.85" />
+  <circle cx="64" cy="21" r="6" fill="#22c55e" opacity="0.85" />
+  <text x="92" y="25" class="font-sans" font-size="13" font-weight="600" fill="#e2e8f0">Chrome DevTools — Network Tab (Chế độ 2 dòng)</text>
+
+  <!-- Big request rows pill -->
+  <rect x="682" y="9" width="218" height="24" rx="6" fill="#0f766e" fill-opacity="0.35" stroke="#2dd4bf" stroke-width="1" />
+  <text x="791" y="25" text-anchor="middle" class="font-sans" font-size="12" font-weight="600" fill="#ccfbf1">☑ Use big request rows</text>
+
+  <!-- Table Header -->
+  <rect x="16" y="54" width="888" height="32" rx="6" fill="#1e293b" />
+  <text x="34" y="75" class="font-sans" font-size="12" font-weight="700" fill="#94a3b8">Name</text>
+  <text x="235" y="75" class="font-sans" font-size="12" font-weight="700" fill="#94a3b8">Protocol</text>
+  <text x="325" y="75" class="font-sans" font-size="12" font-weight="700" fill="#f59e0b">Priority (2 dòng)</text>
+  <text x="462" y="75" class="font-sans" font-size="12" font-weight="700" fill="#38bdf8">Size (2 dòng)</text>
+  <text x="588" y="75" class="font-sans" font-size="12" font-weight="700" fill="#94a3b8">Chẩn đoán nhanh</text>
+
+  <!-- Row 1: app.js (Compressed OK) -->
+  <rect x="16" y="94" width="888" height="60" rx="8" fill="#1e293b" fill-opacity="0.7" stroke="#334155" stroke-width="1" />
+  <text x="34" y="119" class="font-mono" font-size="13" font-weight="600" fill="#f1f5f9">app.js</text>
+  <text x="34" y="139" class="font-mono" font-size="11.5" fill="#64748b">/assets/app-9a2f.js</text>
+  <text x="235" y="128" class="font-mono" font-size="12.5" fill="#cbd5e1">h2</text>
+  <!-- Priority 1 -->
+  <text x="325" y="128" class="font-mono" font-size="12.5" font-weight="600" fill="#e2e8f0">High</text>
+  <!-- Size 1 (2 lines highlighted) -->
+  <rect x="454" y="102" width="112" height="44" rx="6" fill="#0369a1" fill-opacity="0.25" stroke="#38bdf8" stroke-width="1" />
+  <text x="464" y="120" class="font-mono" font-size="12.5" font-weight="700" fill="#e0f2fe">62.4 kB</text>
+  <text x="464" y="138" class="font-mono" font-size="11.5" fill="#7dd3fc">250 kB</text>
+  <!-- Note 1 -->
+  <text x="588" y="120" class="font-sans" font-size="12.5" font-weight="600" fill="#4ade80">✓ Đã nén chuẩn (~75%)</text>
+  <text x="588" y="139" class="font-sans" font-size="11.5" fill="#94a3b8">Truyền mạng 62.4 kB → giải nén ra 250 kB</text>
+
+  <!-- Row 2: promo-banner.js (Uncompressed!) -->
+  <rect x="16" y="162" width="888" height="60" rx="8" fill="#1e293b" fill-opacity="0.7" stroke="#334155" stroke-width="1" />
+  <text x="34" y="187" class="font-mono" font-size="13" font-weight="600" fill="#f1f5f9">promo-banner.js</text>
+  <text x="34" y="207" class="font-mono" font-size="11.5" fill="#64748b">/assets/promo-banner.js</text>
+  <text x="235" y="196" class="font-mono" font-size="12.5" fill="#cbd5e1">h2</text>
+  <!-- Priority 2 -->
+  <text x="325" y="196" class="font-mono" font-size="12.5" font-weight="600" fill="#e2e8f0">Medium</text>
+  <!-- Size 2 (2 lines warning) -->
+  <rect x="454" y="170" width="112" height="44" rx="6" fill="#991b1b" fill-opacity="0.3" stroke="#f87171" stroke-width="1" />
+  <text x="464" y="188" class="font-mono" font-size="12.5" font-weight="700" fill="#fee2e2">251 kB</text>
+  <text x="464" y="206" class="font-mono" font-size="11.5" fill="#fca5a5">250 kB</text>
+  <!-- Note 2 -->
+  <text x="588" y="188" class="font-sans" font-size="12.5" font-weight="600" fill="#f87171">⚠ Chưa bật nén Gzip/Brotli!</text>
+  <text x="588" y="207" class="font-sans" font-size="11.5" fill="#94a3b8">Dòng trên lớn hơn dòng dưới vì +1 kB HTTP Headers</text>
+
+  <!-- Row 3: hero-banner.webp (Priority upgraded High / Low) -->
+  <rect x="16" y="230" width="888" height="62" rx="8" fill="#451a03" fill-opacity="0.32" stroke="#f59e0b" stroke-width="1.2" />
+  <text x="34" y="256" class="font-mono" font-size="13" font-weight="600" fill="#fef3c7">hero-banner.webp</text>
+  <text x="34" y="276" class="font-mono" font-size="11.5" fill="#fcd34d" opacity="0.75">/images/hero-banner.webp</text>
+  <text x="235" y="265" class="font-mono" font-size="12.5" fill="#fde68a">h3</text>
+  <!-- Priority 3 (2 lines highlighted!) -->
+  <rect x="317" y="239" width="118" height="44" rx="6" fill="#b45309" fill-opacity="0.35" stroke="#fbbf24" stroke-width="1.2" />
+  <text x="327" y="257" class="font-mono" font-size="12.5" font-weight="700" fill="#fef08a">High</text>
+  <text x="368" y="257" class="font-sans" font-size="11" fill="#fde68a">(sau nâng)</text>
+  <text x="327" y="275" class="font-mono" font-size="11.5" fill="#fdba74">Low</text>
+  <text x="368" y="275" class="font-sans" font-size="11" fill="#fdba74">(ban đầu)</text>
+  <!-- Size 3 -->
+  <text x="464" y="257" class="font-mono" font-size="12.5" font-weight="600" fill="#e2e8f0">94.2 kB</text>
+  <text x="464" y="275" class="font-mono" font-size="11.5" fill="#94a3b8">93.8 kB</text>
+  <!-- Note 3 -->
+  <text x="588" y="256" class="font-sans" font-size="12.5" font-weight="600" fill="#fbbf24">⚠ Ảnh LCP bị tải muộn ở Low!</text>
+  <text x="588" y="276" class="font-sans" font-size="11.5" fill="#fde68a" opacity="0.9">Thiếu fetchpriority="high" → sau Layout mới nâng High</text>
+
+  <!-- Bottom 2-column explanation cards -->
+  <rect x="16" y="308" width="436" height="106" rx="10" fill="#1e293b" stroke="#f59e0b" stroke-opacity="0.45" stroke-width="1" />
+  <text x="34" y="332" class="font-sans" font-size="13" font-weight="700" fill="#fbbf24">Cách đọc cột Priority (2 dòng)</text>
+  <text x="34" y="356" class="font-sans" font-size="12" fill="#f1f5f9">• <tspan font-weight="700">Dòng trên (đậm):</tspan> Mức ưu tiên <tspan font-weight="700">cuối cùng</tspan> sau khi nâng hạng.</text>
+  <text x="34" y="378" class="font-sans" font-size="12" fill="#cbd5e1">• <tspan font-weight="700">Dòng dưới (nhạt):</tspan> Mức ưu tiên <tspan font-weight="700">ban đầu</tspan> lúc mới gửi request.</text>
+  <text x="34" y="400" class="font-sans" font-size="11.5" fill="#94a3b8">→ Thấy ảnh Hero hiện High / Low = cần gắn fetchpriority="high".</text>
+
+  <rect x="468" y="308" width="436" height="106" rx="10" fill="#1e293b" stroke="#38bdf8" stroke-opacity="0.45" stroke-width="1" />
+  <text x="486" y="332" class="font-sans" font-size="13" font-weight="700" fill="#38bdf8">Cách đọc cột Size (2 dòng)</text>
+  <text x="486" y="356" class="font-sans" font-size="12" fill="#f1f5f9">• <tspan font-weight="700">Dòng trên (đậm) — Transferred:</tspan> Dữ liệu qua mạng (đã nén + Headers).</text>
+  <text x="486" y="378" class="font-sans" font-size="12" fill="#cbd5e1">• <tspan font-weight="700">Dòng dưới (nhạt) — Resource:</tspan> Dung lượng gốc sau khi giải nén.</text>
+  <text x="486" y="400" class="font-sans" font-size="11.5" fill="#94a3b8">→ Dòng trên ≈ hoặc &gt; dòng dưới = file JS/CSS chưa bật nén!</text>
+</svg>
