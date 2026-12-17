@@ -318,17 +318,17 @@ export const BEGINNER_QUICK_CHECKS: Record<string, QuickCheckItem> = {
   },
   ch5_l4: {
     id: 'ch5_l4',
-    promptLabel: 'Thấy 85% màu đỏ, bạn xử lý tiếp thế nào?',
+    promptLabel: 'Thấy 85% màu xám, bạn xử lý tiếp thế nào?',
     question:
-      'Vừa mở trang chủ lên, tab Coverage báo file `utils.js` có tới 85% mã màu đỏ (Unused). Hành động nào dưới đây dễ gây sự cố nhất nếu làm ngay?',
+      'Vừa mở trang chủ lên, tab Coverage báo file `utils.js` có tới 85% mã màu xám (Unused). Hành động nào dưới đây dễ gây sự cố nhất nếu làm ngay?',
     options: [
       'Kiểm tra xem trong 85% đó có hàm nào chỉ chạy khi bấm mở Modal, Giỏ hàng hoặc Đăng nhập hay không.',
-      'Copy toàn bộ phần code màu đỏ đó xóa thẳng tay ngay lập tức vì nghĩ rằng web không dùng tới.',
+      'Copy toàn bộ phần code màu xám đó xóa thẳng tay ngay lập tức vì nghĩ rằng web không dùng tới.',
       'Cân nhắc tách phần dùng khi bấm nút sang Dynamic `import()`.',
     ],
     answer: 1,
     explanation:
-      'Coverage chỉ ghi nhận những dòng code ĐÃ CHẠY tính tới thời điểm hiện tại. Một modal chưa bấm hay form thanh toán chưa mở sẽ hiện đỏ 100%. Xóa mù mà không bấm thử hết các luồng tương tác là cách nhanh nhất để làm sập tính năng.',
+      'Coverage chỉ ghi nhận những dòng code ĐÃ CHẠY tính tới thời điểm hiện tại. Một modal chưa bấm hay form thanh toán chưa mở sẽ hiện xám 100%. Xóa mù mà không bấm thử hết các luồng tương tác là cách nhanh nhất để làm sập tính năng.',
   },
   ch5_l5: {
     id: 'ch5_l5',

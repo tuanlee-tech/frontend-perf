@@ -1913,13 +1913,13 @@ export const LAB_DEVTOOLS_SCENARIOS: Record<string, DevToolsScenario> = {
     annotations: [
       {
         pin: 1,
-        title: 'chat-widget.js (JS — 92% đỏ): Đẩy sang tải khi người dùng tương tác',
+        title: 'chat-widget.js (JS — 92% xám): Đẩy sang tải khi người dùng tương tác',
         text: 'Widget hỗ trợ khách hàng chỉ nên dynamic import hoặc tải khi user bấm nút Chat / scroll xuống cuối trang.',
         tone: 'bad',
       },
       {
         pin: 2,
-        title: 'legacy-checkout.css (CSS — 84% đỏ): Đừng nhúng ở Trang chủ!',
+        title: 'legacy-checkout.css (CSS — 84% xám): Đừng nhúng ở Trang chủ!',
         text: 'File CSS của trang thanh toán nhưng bị gộp toàn cục khiến trình duyệt phải tải và chặn render trên mọi trang.',
         tone: 'warn',
       },

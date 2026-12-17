@@ -212,8 +212,8 @@ export const BEGINNER_FLASHCARDS: FlashcardItem[] = [
     id: 'fc-27',
     ch: 'Chương 5',
     lessonIds: ['ch5_l4'],
-    q: 'Màu đỏ và xanh trong Coverage Tab có ý nghĩa gì, và quy tắc an toàn trước khi xóa code đỏ?',
-    a: 'Màu đỏ = các byte mã JS/CSS chưa được thực thi tại thời điểm ghi; màu xanh = mã đã chạy. KHÔNG xóa mù code màu đỏ nếu chưa bấm thử mọi luồng tương tác (Modal, Tab, Checkout, Responsive) — tốt hơn là tách chúng sang Dynamic import().',
+    q: 'Màu xám và xanh trong Coverage Tab có ý nghĩa gì, và quy tắc an toàn trước khi xóa code chưa dùng?',
+    a: 'Màu xám = các byte mã JS/CSS chưa được thực thi tại thời điểm ghi; màu xanh = mã đã chạy. KHÔNG xóa mù code màu xám nếu chưa bấm thử mọi luồng tương tác (Modal, Tab, Checkout, Responsive) — tốt hơn là tách chúng sang Dynamic import().',
     legacyKey: 'fc-27',
   },
   {

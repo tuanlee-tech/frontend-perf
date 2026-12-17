@@ -104,7 +104,7 @@ function statusSummary(lane: CoverageLane): string {
               <div class="cov-type">Type</div>
               <div class="cov-total">Total Bytes</div>
               <div class="cov-unused">Unused Bytes</div>
-              <div class="cov-bar-col">Usage Visualization (Đỏ = Chưa dùng • Xanh = Đã dùng)</div>
+              <div class="cov-bar-col">Usage Visualization (Xám = Chưa dùng • Xanh = Đã dùng)</div>
             </div>
 
             <div

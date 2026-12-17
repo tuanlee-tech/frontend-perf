@@ -1357,7 +1357,7 @@ html:not(.dark) .dt-window {
   align-self: stretch;
 }
 .src-gutter.st-used { background: #34a853; }
-.src-gutter.st-unused { background: #ea4335; }
+.src-gutter.st-unused { background: #9aa0a6; }
 .src-gutter.st-neutral { background: transparent; }
 .src-num {
   width: 26px;
@@ -1371,7 +1371,7 @@ html:not(.dark) .dt-window {
   padding: 0 !important;
 }
 .dt-src-line.st-unused {
-  background: #fef2f2;
+  background: #f1f3f4;
 }
 .src-note {
   margin-left: 10px;
@@ -1492,7 +1492,7 @@ html:not(.dark) .dt-window {
 }
 .cov-bar-unused {
   height: 100%;
-  background: #ea4335;
+  background: #bdbdbd;
 }
 .cov-bar-used {
   height: 100%;

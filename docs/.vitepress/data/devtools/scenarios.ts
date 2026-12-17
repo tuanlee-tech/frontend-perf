@@ -1352,7 +1352,7 @@ const BASE_DEVTOOLS_SCENARIOS: Record<string, DevToolsScenario> = {
     id: 'ch5-coverage',
     panel: 'coverage',
     title: 'Chrome DevTools — Coverage Tab: Truy vết từng dòng mã thừa',
-    subtitle: 'Thanh màu đỏ = byte chưa từng chạy khi tải trang; thanh màu xanh = byte đã chạy. Click vào file để soi chi tiết vạch đỏ/xanh ở Sources.',
+    subtitle: 'Thanh màu xám = byte chưa từng chạy khi tải trang; thanh màu xanh = byte đã chạy. Click vào file để soi chi tiết vạch xám/xanh ở Sources.',
     toolbarChips: ['Ctrl+Shift+P → Coverage', 'Reload & Record', 'Sources Gutter'],
     durationMs: 1000,
     milestones: [
@@ -1362,14 +1362,14 @@ const BASE_DEVTOOLS_SCENARIOS: Record<string, DevToolsScenario> = {
     annotations: [
       {
         pin: 1,
-        title: 'File 100% Đỏ = Ứng cử viên số 1 cho Dynamic import()',
+        title: 'File 100% Xám = Ứng cử viên số 1 cho Dynamic import()',
         text: 'export-pdf.js chưa chạy dòng nào khi mới mở trang chủ → tách thành async chunk chỉ tải khi người dùng bấm nút.',
         tone: 'bad',
       },
       {
         pin: 2,
-        title: 'Soi Gutter Đỏ / Xanh trong Sources Panel',
-        text: 'Vạch xanh bên trái là dòng code đã chạy; vạch đỏ là code chưa chạy — cẩn thận đừng xóa nhầm nhánh if/else của tình huống khác!',
+        title: 'Soi Gutter Xám / Xanh trong Sources Panel',
+        text: 'Vạch xanh bên trái là dòng code đã chạy; vạch xám là code chưa chạy — cẩn thận đừng xóa nhầm nhánh if/else của tình huống khác!',
         tone: 'info',
       },
     ],
