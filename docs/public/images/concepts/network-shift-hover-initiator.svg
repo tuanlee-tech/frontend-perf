@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 430" width="920" height="430" role="img" aria-label="Minh họa giữ phím Shift và rê chuột trong Chrome DevTools Network Tab: tô xanh lá file Initiator và tô đỏ các file phụ thuộc">
+  <defs>
+    <style>
+      .font-sans { font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+      .font-mono { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace; }
+    </style>
+  </defs>
+
+  <!-- Outer background -->
+  <rect x="0" y="0" width="920" height="430" rx="14" fill="#0f172a" />
+
+  <!-- Window top bar -->
+  <rect x="0" y="0" width="920" height="42" rx="14" fill="#1e293b" />
+  <rect x="0" y="24" width="920" height="18" fill="#1e293b" />
+  <circle cx="24" cy="21" r="6" fill="#ef4444" opacity="0.85" />
+  <circle cx="44" cy="21" r="6" fill="#f59e0b" opacity="0.85" />
+  <circle cx="64" cy="21" r="6" fill="#22c55e" opacity="0.85" />
+  <text x="92" y="25" class="font-sans" font-size="13" font-weight="600" fill="#e2e8f0">Chrome DevTools — Network Tab</text>
+
+  <!-- Shift + Hover key pill in top-right -->
+  <rect x="652" y="9" width="248" height="24" rx="6" fill="#1d4ed8" fill-opacity="0.3" stroke="#60a5fa" stroke-width="1" />
+  <text x="776" y="25" text-anchor="middle" class="font-sans" font-size="12" font-weight="600" fill="#bfdbfe">Giữ phím [Shift] + Rê chuột lên styles.css</text>
+
+  <!-- Table Header -->
+  <rect x="16" y="54" width="888" height="32" rx="6" fill="#1e293b" />
+  <text x="34" y="75" class="font-sans" font-size="12" font-weight="700" fill="#94a3b8">Name</text>
+  <text x="235" y="75" class="font-sans" font-size="12" font-weight="700" fill="#94a3b8">Status</text>
+  <text x="295" y="75" class="font-sans" font-size="12" font-weight="700" fill="#94a3b8">Type</text>
+  <text x="382" y="75" class="font-sans" font-size="12" font-weight="700" fill="#94a3b8">Initiator</text>
+  <text x="505" y="75" class="font-sans" font-size="12" font-weight="700" fill="#94a3b8">Size</text>
+  <text x="580" y="75" class="font-sans" font-size="12" font-weight="700" fill="#94a3b8">Waterfall &amp; Vai trò khi giữ Shift</text>
+
+  <!-- Row 1: index.html (GREEN = Initiator) -->
+  <rect x="16" y="94" width="888" height="46" rx="6" fill="#14532d" fill-opacity="0.55" stroke="#22c55e" stroke-width="1.2" />
+  <rect x="16" y="94" width="5" height="46" rx="2" fill="#22c55e" />
+  <text x="34" y="122" class="font-mono" font-size="13" font-weight="600" fill="#dcfce7">index.html</text>
+  <text x="235" y="122" class="font-mono" font-size="12.5" fill="#bbf7d0">200</text>
+  <text x="295" y="122" class="font-mono" font-size="12.5" fill="#bbf7d0">document</text>
+  <text x="382" y="122" class="font-mono" font-size="12.5" fill="#86efac">Other</text>
+  <text x="505" y="122" class="font-mono" font-size="12.5" fill="#bbf7d0">14 kB</text>
+  <!-- Waterfall bar 1 -->
+  <rect x="580" y="111" width="52" height="10" rx="3" fill="#22c55e" />
+  <!-- Role badge 1 -->
+  <rect x="652" y="105" width="236" height="24" rx="12" fill="#16a34a" fill-opacity="0.35" stroke="#4ade80" stroke-width="1" />
+  <text x="770" y="121" text-anchor="middle" class="font-sans" font-size="12" font-weight="600" fill="#dcfce7">Xanh lá: Initiator (gọi styles.css)</text>
+
+  <!-- Row 2: styles.css (HOVERED TARGET) -->
+  <rect x="16" y="148" width="888" height="48" rx="6" fill="#1e3a8a" fill-opacity="0.5" stroke="#60a5fa" stroke-width="1.8" />
+  <rect x="16" y="148" width="5" height="48" rx="2" fill="#60a5fa" />
+  <text x="34" y="177" class="font-mono" font-size="13" font-weight="700" fill="#ffffff">styles.css</text>
+  <text x="235" y="177" class="font-mono" font-size="12.5" fill="#dbeafe">200</text>
+  <text x="295" y="177" class="font-mono" font-size="12.5" fill="#dbeafe">stylesheet</text>
+  <text x="382" y="177" class="font-mono" font-size="12.5" fill="#93c5fd">index.html:8</text>
+  <text x="505" y="177" class="font-mono" font-size="12.5" fill="#dbeafe">28 kB</text>
+  <!-- Waterfall bar 2 -->
+  <rect x="626" y="167" width="60" height="10" rx="3" fill="#60a5fa" />
+  <!-- Hovered badge -->
+  <rect x="704" y="160" width="184" height="24" rx="12" fill="#2563eb" fill-opacity="0.45" stroke="#93c5fd" stroke-width="1" />
+  <text x="796" y="176" text-anchor="middle" class="font-sans" font-size="12" font-weight="700" fill="#ffffff">↖ Đang giữ Shift + Hover</text>
+
+  <!-- Row 3: inter-var.woff2 (RED = Dependency) -->
+  <rect x="16" y="204" width="888" height="46" rx="6" fill="#7f1d1d" fill-opacity="0.52" stroke="#f87171" stroke-width="1.2" />
+  <rect x="16" y="204" width="5" height="46" rx="2" fill="#ef4444" />
+  <text x="34" y="232" class="font-mono" font-size="13" font-weight="600" fill="#fee2e2">inter-var.woff2</text>
+  <text x="235" y="232" class="font-mono" font-size="12.5" fill="#fecaca">200</text>
+  <text x="295" y="232" class="font-mono" font-size="12.5" fill="#fecaca">font</text>
+  <text x="382" y="232" class="font-mono" font-size="12.5" fill="#fca5a5">styles.css</text>
+  <text x="505" y="232" class="font-mono" font-size="12.5" fill="#fecaca">32 kB</text>
+  <!-- Waterfall bar 3 -->
+  <rect x="682" y="222" width="64" height="10" rx="3" fill="#ef4444" />
+  <!-- Role badge 3 -->
+  <rect x="756" y="215" width="132" height="24" rx="12" fill="#dc2626" fill-opacity="0.35" stroke="#f87171" stroke-width="1" />
+  <text x="822" y="231" text-anchor="middle" class="font-sans" font-size="12" font-weight="600" fill="#fee2e2">Đỏ: File phụ thuộc</text>
+
+  <!-- Row 4: hero-banner.webp (RED = Dependency) -->
+  <rect x="16" y="258" width="888" height="46" rx="6" fill="#7f1d1d" fill-opacity="0.52" stroke="#f87171" stroke-width="1.2" />
+  <rect x="16" y="258" width="5" height="46" rx="2" fill="#ef4444" />
+  <text x="34" y="286" class="font-mono" font-size="13" font-weight="600" fill="#fee2e2">hero-banner.webp</text>
+  <text x="235" y="286" class="font-mono" font-size="12.5" fill="#fecaca">200</text>
+  <text x="295" y="286" class="font-mono" font-size="12.5" fill="#fecaca">webp</text>
+  <text x="382" y="286" class="font-mono" font-size="12.5" fill="#fca5a5">styles.css</text>
+  <text x="505" y="286" class="font-mono" font-size="12.5" fill="#fecaca">118 kB</text>
+  <!-- Waterfall bar 4 -->
+  <rect x="682" y="276" width="88" height="10" rx="3" fill="#ef4444" />
+  <!-- Role badge 4 -->
+  <rect x="778" y="269" width="110" height="24" rx="12" fill="#dc2626" fill-opacity="0.35" stroke="#f87171" stroke-width="1" />
+  <text x="833" y="285" text-anchor="middle" class="font-sans" font-size="12" font-weight="600" fill="#fee2e2">Đỏ: Bị CSS gọi</text>
+
+  <!-- Row 5: analytics.js (NEUTRAL / Unrelated) -->
+  <rect x="16" y="312" width="888" height="40" rx="6" fill="#1e293b" fill-opacity="0.55" />
+  <text x="34" y="337" class="font-mono" font-size="12.5" fill="#64748b">analytics.js</text>
+  <text x="235" y="337" class="font-mono" font-size="12.5" fill="#64748b">200</text>
+  <text x="295" y="337" class="font-mono" font-size="12.5" fill="#64748b">script</text>
+  <text x="382" y="337" class="font-mono" font-size="12.5" fill="#64748b">index.html:19</text>
+  <text x="505" y="337" class="font-mono" font-size="12.5" fill="#64748b">18 kB</text>
+  <rect x="626" y="327" width="44" height="10" rx="3" fill="#475569" />
+  <text x="684" y="337" class="font-sans" font-size="12" fill="#64748b">(Không liên quan — giữ nguyên màu)</text>
+
+  <!-- Bottom Legend Bar -->
+  <rect x="16" y="366" width="888" height="48" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1" />
+  <circle cx="42" cy="390" r="7" fill="#22c55e" />
+  <text x="57" y="394" class="font-sans" font-size="12.5" font-weight="600" fill="#dcfce7">Xanh lá = Initiator</text>
+  <text x="180" y="394" class="font-sans" font-size="12" fill="#94a3b8">(file gọi ra nó)</text>
+
+  <circle cx="308" cy="390" r="7" fill="#ef4444" />
+  <text x="323" y="394" class="font-sans" font-size="12.5" font-weight="600" fill="#fee2e2">Đỏ = Dependencies</text>
+  <text x="454" y="394" class="font-sans" font-size="12" fill="#94a3b8">(file do nó gọi thêm)</text>
+
+  <text x="612" y="394" class="font-sans" font-size="12.5" font-weight="600" fill="#93c5fd">→ Nhìn ra ngay Critical Request Chain!</text>
+</svg>

@@ -20,13 +20,13 @@ Khách phàn nàn trang **ShopFast** quay vòng tròn cả 2 giây trước khi 
 *Nhìn vào hai con số `Waiting 1.4s` và `251 kB / 250 kB`, đâu là việc của Backend và đâu là việc của Frontend?*
 :::
 
-### "Kính hiển vi mạng" trên DevTools Simulator & Quy trình đọc 4 bước
+### "Kính hiển vi mạng" trên DevTools Simulator & Quy trình đọc 5 bước
 
 Hãy bấm **`▶ Xem hoạt họa`** để quan sát từng thanh màu Waterfall và hai vạch mốc thời gian trên Simulator:
 
 <DevToolsSim preset="ch5-network-basic" />
 
-Theo [Chrome DevTools - Network panel overview](https://developer.chrome.com/docs/devtools/network/overview), quy trình đọc một lần tải trang trong **Network Tab** chỉ gồm 4 bước cực gọn:
+Theo [Chrome DevTools - Network panel overview](https://developer.chrome.com/docs/devtools/network/overview), quy trình đọc một lần tải trang trong **Network Tab** gồm 5 bước cực gọn:
 
 1. **Thiết lập chuẩn:** Tích **`Disable cache`** (mô phỏng khách vào lần đầu — Cold Cache), chọn Throttling (`Slow 4G` hoặc `Fast 4G`), rồi Reload (`Ctrl+R` / `Cmd+R`). *(Khi cần kiểm tra khách quay lại — Warm Cache — mới bỏ tích `Disable cache`).*
 2. **Đọc Summary Bar (thanh dưới cùng):** Xem tổng số request, tổng `kB transferred`, tổng `MB resources`, `Finish`, `DOMContentLoaded` (**đường dọc xanh dương** — parse xong HTML & chạy xong script `defer`) và `Load` (**đường dọc đỏ** — toàn bộ ảnh, CSS, iframe ban đầu đã tải xong).
@@ -40,6 +40,12 @@ Theo [Chrome DevTools - Network panel overview](https://developer.chrome.com/doc
    - **SSL / TLS:** Đàm phán chứng chỉ HTTPS → *Chữa:* `preconnect`, TLS 1.3 & HTTP/3.
    - **Waiting for server response (TTFB — màu xanh lá):** Chờ máy chủ xử lý và trả byte đầu tiên → *Chữa:* **CDN, server cache, tối ưu DB query, giảm redirect**.
    - **Content Download (màu xanh dương):** Tải thân dữ liệu → *Chữa:* **Code Splitting, Tree Shaking, Minify, Brotli/Gzip, nén ảnh WebP/AVIF** (Chương 2).
+5. **Soi nhanh chuỗi phụ thuộc (`Critical Request Chain`) bằng phím `Shift`:** Giữ phím **`Shift`** và rê chuột lên một request bất kỳ trong danh sách:
+   - Các dòng tô **màu xanh lá** là **Initiator** (file cấp trên đã khởi tạo/gọi ra request đó).
+   - Các dòng tô **màu đỏ** là **Dependencies** (các file cấp dưới bị request đó kéo tải theo).
+   - Đây là cách nhanh nhất để nhìn ra chuỗi tải nối đuôi (VD: `index.html` → `styles.css` → `inter-var.woff2` + `hero-banner.webp`) đang kéo chậm LCP.
+
+<ConceptFigure src="/images/concepts/network-shift-hover-initiator.svg" alt="Giữ phím Shift và rê chuột trong Chrome DevTools Network Tab tô xanh lá file Initiator và tô đỏ các file phụ thuộc" caption="Giữ phím Shift + rê chuột lên styles.css: DevTools lập tức tô xanh lá file gọi ra nó (index.html) và tô đỏ các file phụ thuộc do nó kéo theo (inter-var.woff2, hero-banner.webp)." />
 
 <QuickCheck id="ch5_l1" />
 
